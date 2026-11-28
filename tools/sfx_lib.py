@@ -132,3 +132,40 @@ class Mix:
         g[max(0, a - f):a] = np.linspace(1, low, a - max(0, a - f))
         g[b:b + f] = np.linspace(low, 1, len(g[b:b + f]))
         return g
+
+
+def footstep(d=0.5, heavy=1.0):
+    """Dragging zombie footstep: low thud + scrape."""
+    t = t_(d)
+    thud = np.sin(2 * np.pi * 70 * t) * np.exp(-t * 22) * heavy
+    scrape = lowpass(rng.standard_normal(len(t)), 1800) * np.exp(-((t - .18) / .09) ** 2) * .5
+    return thud + scrape
+
+
+def tummy(d=1.4):
+    """Comedic stomach growl: wobbling low tone through a resonant low-pass."""
+    t = t_(d)
+    f = 120 + 60 * np.sin(2 * np.pi * 3.2 * t) + 40 * np.sin(2 * np.pi * 7.7 * t)
+    tone = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR))
+    return lowpass(tone, 500) * np.sin(np.pi * t / d) ** 1.2
+
+
+def click(d=0.12):
+    t = t_(d)
+    return (np.sin(2 * np.pi * 1800 * t) * np.exp(-t * 60) + rng.standard_normal(len(t)) * np.exp(-t * 90) * .3)
+
+
+def pop(d=0.3):
+    t = t_(d)
+    f = 400 + 900 * np.exp(-t * 25)
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 14)
+
+
+def jingle(d=2.4):
+    """Cheerful subscribe sting: rising major arpeggio + bell."""
+    out = np.zeros(int(d * SR))
+    for i, f in enumerate([523.25, 659.25, 783.99, 1046.5]):
+        t = t_(d - i * .12)
+        n = np.sin(2 * np.pi * f * t) * np.exp(-t * 3.5) * .5 + np.sin(2 * np.pi * f * 2 * t) * np.exp(-t * 6) * .15
+        out[int(i * .12 * SR):int(i * .12 * SR) + len(n)] += n
+    return out

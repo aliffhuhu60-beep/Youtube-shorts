@@ -1,0 +1,153 @@
+// 100 Days: Cat Apocalypse — shared sets & helpers (from Day 2 on). Needs cats.js loaded first.
+// All functions return SVG strings in world space; z = camera zoom (keeps outlines constant on screen).
+
+const ow = (z) => OUTLINE / z;
+const st = (z, w = 1) => `stroke="${INK}" stroke-width="${ow(z) * w}" stroke-linejoin="round" stroke-linecap="round"`;
+const blinkAt = (t, off) => ((t * 0.8 + off) % 3.4) < 0.12 ? 1 : 0;
+
+// Stage-level defs every scene can use (put once inside the root <svg>).
+const STAGE_DEFS = `<defs>
+  <filter id="sil"><feColorMatrix values="0 0 0 0 .09  0 0 0 0 .07  0 0 0 0 .11  0 0 0 1 0"/></filter>
+  <filter id="night"><feColorMatrix values=".28 0 0 0 0  0 .30 0 0 .01  0 0 .42 0 .03  0 0 0 1 0"/></filter>
+  <filter id="dusk"><feColorMatrix values=".55 0 0 0 .02  0 .5 0 0 .01  0 0 .65 0 .04  0 0 0 1 0"/></filter>
+  <radialGradient id="glowY" r=".5"><stop offset="0" stop-color="#F4FF9A"/><stop offset=".35" stop-color="#C8FF4D" stop-opacity=".8"/><stop offset="1" stop-color="#7CFF4D" stop-opacity="0"/></radialGradient>
+</defs>`;
+
+// Tapetum-lucidum eye shine for a cat drawn with cat(name, {x, y, s}).
+function eyeShine(name, x, y, s, amt = 1, look = 0) {
+  const k = s * CAST[name].size, ey = y - 211 * k, dx = 36 * k, r = (name === 'bean' ? 30 : 26) * k;
+  return [-1, 1].map(sx => `<circle cx="${x + sx * dx + look * 8 * k}" cy="${ey}" r="${r * 2.2}" fill="url(#glowY)" opacity="${.85 * amt}"/>
+    <ellipse cx="${x + sx * dx + look * 8 * k}" cy="${ey}" rx="${r * .55}" ry="${r * .75}" fill="#F7FFB0" opacity="${amt}"/>`).join('');
+}
+
+// Biscuit's back half sticking out from under the bed (he doesn't fit).
+function biscuitRear(x, y, s, z, tail = 0) {
+  const c = CAST.biscuit, k = s * c.size, o = OUTLINE / (k * z);
+  const sw = 26 * Math.sin(tail);
+  const tailD = `M120 -60 Q230 ${-110 + sw} 260 ${-210 + sw * 1.6}`;
+  return `<g transform="translate(${x} ${y}) scale(${k})">
+    <ellipse cx="80" cy="6" rx="150" ry="16" fill="#000" opacity=".35"/>
+    <path d="${tailD}" fill="none" stroke="${INK}" stroke-width="${20 + 2 * o}" stroke-linecap="round"/>
+    <path d="${tailD}" fill="none" stroke="${c.fur}" stroke-width="20" stroke-linecap="round"/>
+    <path d="M150 -78 q14 -14 26 -2 M190 -110 q14 -12 26 0 M222 -150 q14 -10 24 2" fill="none" stroke="${c.stripe}" stroke-width="8" stroke-linecap="round"/>
+    <path d="M-10 0 Q-10 -150 80 -150 Q170 -150 170 -40 Q170 0 140 0 Z" fill="${c.fur}"/>
+    <path d="M90 -150 Q170 -150 170 -40 Q170 0 140 0 L100 0 Q150 -60 90 -150Z" fill="${c.shade}" opacity=".7"/>
+    ${[40, 80, 120].map(xx => `<path d="M${xx} -150 q8 30 -4 50" fill="none" stroke="${c.stripe}" stroke-width="10" stroke-linecap="round"/>`).join('')}
+    <path d="M-10 0 Q-10 -150 80 -150 Q170 -150 170 -40 Q170 0 140 0 Z" fill="none" stroke="${INK}" stroke-width="${o}" stroke-linejoin="round"/>
+    <ellipse cx="40" cy="-4" rx="34" ry="16" fill="${c.fur}" stroke="${INK}" stroke-width="${o}"/>
+    <ellipse cx="120" cy="-4" rx="34" ry="16" fill="${c.fur}" stroke="${INK}" stroke-width="${o}"/>
+    <ellipse cx="40" cy="-2" rx="12" ry="7" fill="#FF8FA3"/><ellipse cx="120" cy="-2" rx="12" ry="7" fill="#FF8FA3"/>
+  </g>`;
+}
+
+function skyGrad(id, top, mid, low) {
+  return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="${top}"/><stop offset=".55" stop-color="${mid}"/><stop offset="1" stop-color="${low}"/></linearGradient>
+    <radialGradient id="moon" r=".5"><stop offset="0" stop-color="#F3F7FF"/><stop offset=".3" stop-color="#BFD7FF" stop-opacity=".8"/><stop offset="1" stop-color="#7FA8FF" stop-opacity="0"/></radialGradient></defs>`;
+}
+
+// Exterior of the house at night (owners gone: windows dark).
+function extNight(t, z) {
+  let s = skyGrad('skyN', '#0B1028', '#2A1F4F', '#7A3B5E') + `<rect x="-1200" y="-800" width="4400" height="2100" fill="url(#skyN)"/>
+    <circle cx="300" cy="420" r="300" fill="url(#moon)"/><circle cx="300" cy="420" r="70" fill="#F3F7FF"/>
+    ${Array.from({length: 40}, (_, i) => `<circle cx="${(i * 397) % 2400 - 600}" cy="${(i * 211) % 900 - 200}" r="${2 + i % 3}" fill="#fff" opacity="${.3 + (i % 5) * .12}"/>`).join('')}
+    <path d="M-1200 1250 ${Array.from({length: 40}, (_, i) => `L${-1200 + i * 110} ${1190 - ((i * 37) % 7) * 28} L${-1200 + i * 110 + 80} ${1190 - ((i * 37) % 7) * 28}`).join(' ')} L3200 1250 Z" fill="#1A1430"/>
+    <rect x="-1200" y="1440" width="4400" height="1400" fill="#15121F"/>
+    <path d="M300 760 L800 420 L1300 760 Z" fill="#241634" ${st(z)}/>
+    <rect x="360" y="740" width="880" height="720" fill="#3A2C4E" ${st(z)}/>
+    <rect x="900" y="740" width="340" height="720" fill="#2C213C"/>
+    <rect x="360" y="740" width="880" height="720" fill="none" stroke="#9FC3FF" stroke-width="12" opacity=".25" transform="translate(-6 0)"/>
+    <rect x="610" y="880" width="380" height="290" fill="#0E0B16" ${st(z)}/>
+    <path d="M800 880 v290 M610 1025 h380" ${st(z, 1.4)}/>
+    <rect x="590" y="1160" width="420" height="34" fill="#241634" ${st(z)}/>
+    <rect x="420" y="1180" width="140" height="280" fill="#241634" ${st(z)}/>
+    ${Array.from({length: 22}, (_, i) => `<rect x="${-200 + i * 80}" y="1470" width="26" height="120" fill="#0E0B16" ${st(z, .7)}/>`).join('')}`;
+  return s;
+}
+
+// Bedroom at night. opts: cats (bool), dim (0..1 extra darkness under bed), litBiscuit, zombieX (null = none), zTurn
+function bedroom(t, z, o = {}) {
+  const { zombieX = null, litBiscuit = false, eyes = 1, tailWag = 1 } = o;
+  let s = `<defs><linearGradient id="bwall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121B33"/><stop offset="1" stop-color="#22355C"/></linearGradient>
+      <linearGradient id="bflr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A3226"/><stop offset="1" stop-color="#24170F"/></linearGradient>
+      <linearGradient id="beam" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#BFD7FF" stop-opacity=".35"/><stop offset="1" stop-color="#BFD7FF" stop-opacity="0"/></linearGradient>
+      <pattern id="quilt" width="90" height="90" patternUnits="userSpaceOnUse"><rect width="90" height="90" fill="#2F6F7A"/><rect width="45" height="45" fill="#357F8B"/><rect x="45" y="45" width="45" height="45" fill="#357F8B"/></pattern></defs>
+    <rect x="-900" y="-400" width="3800" height="1900" fill="url(#bwall)"/>
+    <rect x="-900" y="1500" width="3800" height="900" fill="url(#bflr)"/>
+    ${Array.from({length: 12}, (_, i) => `<path d="M-900 ${1540 + i * 52 + i * i * 4} H2900" stroke="#1A0F09" stroke-width="${ow(z) * .5}" opacity=".7"/>`).join('')}
+    <rect x="-900" y="1470" width="3800" height="34" fill="#0C1428" ${st(z)}/>
+    <rect x="-420" y="520" width="380" height="480" fill="#0B1028" ${st(z)}/><circle cx="-230" cy="690" r="60" fill="#F3F7FF"/>
+    <path d="M-230 520 v480 M-420 760 h380" ${st(z, 1.2)}/>
+    <path d="M-60 560 L1500 1500 L600 1500 L-420 1000Z" fill="url(#beam)"/>
+    <rect x="1700" y="900" width="260" height="600" fill="#3B2A55" ${st(z)}/><rect x="1730" y="940" width="200" height="200" fill="#2C1F42" ${st(z, .6)}/>`;
+  // under-bed darkness + cats inside
+  s += `<rect x="300" y="1200" width="1200" height="300" fill="#06050A"/>`;
+  const under = [['sage', 650, 'determined'], ['pickles', 880, 'scared'], ['bean', 1080, 'scared'], ['biscuit', 1330, 'scared']];
+  for (const [n, x, f] of under) {
+    const lit = n === 'biscuit' && litBiscuit;
+    if (n === 'biscuit' && !lit) { if (eyes) s += eyeShine(n, x, 1500, .75, eyes * .8, .5); continue; }  // only his eyes show in the dark
+    s += `<g filter="${lit ? 'url(#dusk)' : 'url(#night)'}">${cat(n, { x, y: 1500, s: .75, cam: z, face: f, blink: blinkAt(t, x), tail: t * 2, breathe: t * 3, look: n === 'sage' ? 1 : .5, light: 'cool' })}</g>`;
+    if (eyes) s += eyeShine(n, x, 1500, .75, eyes * (lit ? .4 : 1), n === 'sage' ? 1 : .5);
+  }
+  // bed
+  s += `<rect x="260" y="880" width="80" height="620" rx="10" fill="#6B4630" ${st(z)}/>
+    <rect x="1460" y="960" width="70" height="540" rx="10" fill="#6B4630" ${st(z)}/>
+    <rect x="300" y="960" width="1200" height="90" rx="30" fill="#EDE6F2" ${st(z)}/>
+    <path d="M300 1030 H1500 V1170 ${Array.from({length: 12}, (_, i) => `Q${1500 - i * 100 - 50} 1230 ${1500 - (i + 1) * 100} 1170`).join(' ')} Z" fill="url(#quilt)" ${st(z)}/>
+    <path d="M300 1030 H1500 V1080 H300Z" fill="#245760" opacity=".6"/>
+    <rect x="360" y="900" width="300" height="90" rx="40" fill="#FFF8EE" ${st(z)}/>`;
+  s += biscuitRear(1505, 1500, .75, z, t * (tailWag ? 6 : 0) + (tailWag ? 0 : .3));
+  if (zombieX !== null) s += zombie({ x: zombieX, y: 1510, s: 1.15, cam: z, sway: t * 1.2, turn: -.4, light: 'cool' });
+  return s;
+}
+
+// Front door (hallway) — door swings open, red light + a silhouette outside.
+function doorScene(t, z, open) {
+  const w = 300 * (1 - .82 * open);
+  return `<rect x="-900" y="-400" width="3800" height="1900" fill="#1A2747"/>
+    <rect x="-900" y="1500" width="3800" height="900" fill="#2E1F17"/>
+    <rect x="620" y="760" width="360" height="740" fill="#5A1E3F"/>
+    <rect x="620" y="1150" width="360" height="350" fill="#2B1B3F"/>
+    <circle cx="900" cy="980" r="90" fill="#FF7A59" opacity=".8"/>
+    <g filter="url(#sil)">${zombie({ x: 820, y: 1500, s: .95, cam: z, sway: t, turn: 0 })}</g>
+    <path d="M620 1500 L980 1500 L${1400 + 600 * open} 2400 L${200 - 400 * open} 2400 Z" fill="#FF5E5B" opacity="${.35 * open}"/>
+    <polygon points="620,760 ${620 + w},${760 + 30 * open} ${620 + w},${1500 - 30 * open} 620,1500" fill="#8A5634" ${st(z)}/>
+    <circle cx="${620 + w * .88}" cy="1150" r="14" fill="#FFC93C" ${st(z, .7)}/>
+    <rect x="600" y="740" width="400" height="780" fill="none" ${st(z, 2)}/>
+    <rect x="-900" y="1490" width="3800" height="24" fill="#0C1428" ${st(z)}/>`;
+}
+
+// Under-the-bed POV: bed underside above, room floor beyond, near floor below.
+// legsX: zombie feet position (null = none), step: walk phase, face: 0..1 zombie face bending in.
+function pov(t, z, o = {}) {
+  const { legsX = null, step = 0, face = 0, tailOut = true } = o;
+  let s = `<rect x="-600" y="-600" width="2300" height="3200" fill="#06050A"/>
+    <path d="M-600 760 H1700 V1240 H-600Z" fill="#1E2E52"/>
+    <path d="M-600 1060 H1700 V1240 H-600Z" fill="#3A2A22"/>
+    <path d="M-600 1240 L1700 1240 L2400 2600 L-1300 2600Z" fill="#2A1C14"/>
+    ${Array.from({length: 9}, (_, i) => `<path d="M${-600 + i * 300} 1240 L${-1700 + i * 560} 2600" stroke="#150D08" stroke-width="${ow(z) * .6}"/>`).join('')}`;
+  if (legsX !== null) {
+    const leg = (dx, ph) => {
+      const lift = Math.max(0, Math.sin(ph)) * 40, fx = dx + 40 * Math.cos(ph);
+      return `<path d="M${legsX + dx} 640 L${legsX + fx} ${1140 - lift}" stroke="${INK}" stroke-width="${70 + 2 * ow(z)}" stroke-linecap="round"/>
+        <path d="M${legsX + dx} 640 L${legsX + fx} ${1140 - lift}" stroke="#3D405B" stroke-width="70" stroke-linecap="round"/>
+        <path d="M${legsX + fx - 50} ${1150 - lift} q0 -60 70 -60 q70 0 90 60 z" fill="#2B2D42" ${st(z)}/>`;
+    };
+    s += leg(-70, step) + leg(70, step + Math.PI);
+  }
+  // upside-down shambler peeking under the bed (body hidden behind the bed underside drawn below)
+  if (face > 0) s += `<g transform="translate(560 ${330 - 420 * (1 - face)}) rotate(180)">${zombie({ x: 0, y: 0, s: 1.9, cam: z, sway: .3, turn: -.3, glow: face })}</g>`;
+  if (tailOut) {
+    const sw = 20 * Math.sin(t * 2);
+    s += `<path d="M1300 2000 Q1050 ${1500 + sw} 900 ${1300 + sw}" fill="none" stroke="${INK}" stroke-width="${70 + 2 * ow(z)}" stroke-linecap="round"/>
+      <path d="M1300 2000 Q1050 ${1500 + sw} 900 ${1300 + sw}" fill="none" stroke="#FF9F43" stroke-width="70" stroke-linecap="round"/>
+      <path d="M1180 1720 q40 -40 70 0 M1060 1520 q40 -40 70 -6" fill="none" stroke="#C85A22" stroke-width="22" stroke-linecap="round"/>`;
+  }
+  // bed underside (slats) + blanket fringe framing the top of the gap
+  s += `<path d="M-600 -600 H1700 V760 H-600Z" fill="#0D0A12"/>
+    ${Array.from({length: 7}, (_, i) => `<rect x="-600" y="${80 + i * 100}" width="2300" height="50" fill="#1A1220" ${st(z, .5)}/>`).join('')}
+    <path d="M-600 760 ${Array.from({length: 16}, (_, i) => `Q${-600 + i * 150 + 75} 830 ${-600 + (i + 1) * 150} 760`).join(' ')} V700 H-600Z" fill="#245760" ${st(z)}/>`;
+  return s;
+}
+
+if (typeof module !== 'undefined') module.exports = { STAGE_DEFS, eyeShine, biscuitRear, extNight, bedroom, doorScene, pov, blinkAt };

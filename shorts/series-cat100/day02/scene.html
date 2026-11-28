@@ -1,0 +1,160 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- 100 Days: Cat Apocalypse — Day 2 ("You chose A: hide under the bed"). Rendered by tools/render_frames.js. -->
+<style>
+  html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+  #stage{position:absolute;inset:0}
+  .ov{position:absolute;left:0;right:0;font-family:Inter,sans-serif;text-align:center;pointer-events:none}
+  #title{top:470px;font-weight:900;color:#FFF4E0;font-size:190px;letter-spacing:-6px;line-height:.9;
+         text-shadow:0 10px 0 #17131C,0 0 40px #7FA8FF99;-webkit-text-stroke:10px #17131C;paint-order:stroke fill}
+  #title small{display:block;font-size:64px;letter-spacing:12px;-webkit-text-stroke:6px #17131C;margin-top:18px;color:#BFD7FF}
+  #chose{top:860px;left:170px;right:170px;font-weight:900;font-size:54px;color:#17131C;background:#FFC26B;border:7px solid #17131C;
+         border-radius:30px;padding:14px 10px;box-shadow:0 10px 0 #17131C}
+  #hud{top:96px;left:48px;right:auto;text-align:left;font-weight:900;font-size:40px;color:#FFF4E0;
+       background:#17131Ccc;border:5px solid #FFC26B;border-radius:22px;padding:10px 22px;letter-spacing:2px}
+  #hud i{display:block;height:10px;margin-top:8px;border-radius:5px;background:linear-gradient(90deg,#FF5E5B 2%,#ffffff33 2%)}
+  #fact{top:250px;left:70px;right:70px;background:#FFF4E0;border:7px solid #17131C;border-radius:36px;padding:24px 30px;
+        box-shadow:0 14px 0 #17131C;transform-origin:50% 0}
+  #fact b{display:inline-block;background:#FF5E5B;color:#fff;border:5px solid #17131C;border-radius:18px;padding:6px 18px;
+          font-size:38px;letter-spacing:4px;font-weight:900}
+  #fact div{font-size:50px;font-weight:900;color:#17131C;margin-top:14px;line-height:1.05}
+  #fact svg{display:block;margin:10px auto 0}
+  #growl{top:420px;font-weight:900;font-size:150px;color:#FF9F43;-webkit-text-stroke:11px #17131C;paint-order:stroke fill;text-shadow:0 12px 0 #17131C}
+  #grade{position:absolute;inset:0;pointer-events:none}
+</style></head>
+<body>
+<svg id="stage" xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<canvas id="grade" width="1080" height="1920"></canvas>
+<div id="title" class="ov">DAY 2<small>OF 100</small></div>
+<div id="chose" class="ov">YOU CHOSE: A</div>
+<div id="hud" class="ov">DAY 2/100<i></i></div>
+<div id="fact" class="ov"><b>CAT FACT</b><div>Cats see in light<br>~6x dimmer than we can</div>
+  <svg width="600" height="150" viewBox="0 0 600 150"><circle cx="420" cy="75" r="62" fill="#fff" stroke="#17131C" stroke-width="7"/>
+  <circle cx="420" cy="75" r="34" fill="#C8FF4D"/><path d="M462 30 A62 62 0 0 1 462 120" fill="none" stroke="#7CFF4D" stroke-width="14"/>
+  <path d="M40 60 H380" stroke="#FFC300" stroke-width="10" stroke-dasharray="22 12"/><path d="M380 60 l-24 -14 v28z" fill="#FFC300"/>
+  <path d="M460 90 H120" stroke="#7CFF4D" stroke-width="10" stroke-dasharray="22 12"/><path d="M120 90 l24 -14 v28z" fill="#7CFF4D"/>
+  <text x="40" y="138" font-family="Inter" font-weight="800" font-size="22" fill="#17131C">light in → bounced back by the tapetum lucidum</text></svg></div>
+<div id="growl" class="ov">GRRRBLE</div>
+<script src="../cats.js"></script>
+<script src="../world.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const lerp = (a, b, k) => a + (b - a) * k;
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ease = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const easeOut = (x) => 1 - Math.pow(1 - x, 3);
+const back = (x) => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+
+function endCard(t) {
+  const pulse = 1 + .04 * Math.sin(t * 6);
+  return `<rect x="-2000" y="-2000" width="6000" height="6000" fill="#17131C"/>
+    <rect x="40" y="380" width="485" height="900" rx="40" fill="#2F6F7A" stroke="#FFC26B" stroke-width="8"/>
+    <rect x="555" y="380" width="485" height="900" rx="40" fill="#5A1E3F" stroke="#FF5E5B" stroke-width="8"/>
+    ${cat('biscuit', { x: 282, y: 1110, s: .85, face: 'determined', blink: blinkAt(t, 0), tail: t * 3 })}
+    <rect x="740" y="640" width="230" height="440" rx="26" fill="#D9E2EC" stroke="${INK}" stroke-width="7"/>
+    <path d="M740 800 H970" stroke="${INK}" stroke-width="7"/><rect x="760" y="700" width="16" height="70" rx="8" fill="${INK}"/><rect x="760" y="830" width="16" height="90" rx="8" fill="${INK}"/>
+    ${cat('pickles', { x: 660, y: 1110, s: .55, face: 'happy', look: 1, blink: blinkAt(t, 1) })}
+    <text x="282" y="520" text-anchor="middle" font-family="Inter" font-weight="900" font-size="150" fill="#FFC26B" stroke="${INK}" stroke-width="8" paint-order="stroke">A</text>
+    <text x="797" y="520" text-anchor="middle" font-family="Inter" font-weight="900" font-size="150" fill="#FF5E5B" stroke="${INK}" stroke-width="8" paint-order="stroke">B</text>
+    <text x="282" y="1200" text-anchor="middle" font-family="Inter" font-weight="900" font-size="40" fill="#FFF4E0">FIGHT WITH</text>
+    <text x="282" y="1244" text-anchor="middle" font-family="Inter" font-weight="900" font-size="40" fill="#FFF4E0">THE COLANDER</text>
+    <text x="797" y="1200" text-anchor="middle" font-family="Inter" font-weight="900" font-size="40" fill="#FFF4E0">RUN FOR</text>
+    <text x="797" y="1244" text-anchor="middle" font-family="Inter" font-weight="900" font-size="40" fill="#FFF4E0">THE KITCHEN</text>
+    <g transform="translate(540 1400) scale(${pulse})"><rect x="-430" y="-70" width="860" height="120" rx="60" fill="#FFC300" stroke="${INK}" stroke-width="8"/>
+    <text y="18" text-anchor="middle" font-family="Inter" font-weight="900" font-size="58" fill="${INK}">COMMENT A or B</text></g>
+    <text x="540" y="300" text-anchor="middle" font-family="Inter" font-weight="900" font-size="64" fill="#FFF4E0">WHAT SHOULD THEY DO?</text>`;
+}
+
+// Subscribe scene: Bean hops onto the button and presses it; the bell rings.
+function subscribe(t, lt) {
+  const press = lt > 1.9, hop = clamp((lt - 1.2) / .7);
+  const bx = lerp(900, 640, easeOut(hop)), by = 1330 - Math.sin(Math.PI * hop) * 260 + (press ? 0 : 0);
+  const sq = press ? 1 - .12 * Math.exp(-(lt - 1.9) * 10) : 1;
+  const ring = lt > 2.6 ? 18 * Math.sin((lt - 2.6) * 30) * Math.exp(-(lt - 2.6) * 2.5) : 0;
+  return `<defs><linearGradient id="sub" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB36B"/><stop offset="1" stop-color="#FF6F91"/></linearGradient></defs>
+    <rect x="-2000" y="-2000" width="6000" height="6000" fill="url(#sub)"/>
+    ${Array.from({length: 26}, (_, i) => `<rect x="${(i * 173) % 1080}" y="${((i * 97 + lt * 260 * (1 + i % 3)) % 2100) - 200}" width="18" height="30" rx="4" fill="${['#FFF4E0', '#FFC300', '#3A86FF', '#17131C'][i % 4]}" transform="rotate(${i * 37 + lt * 90} ${(i * 173) % 1080} ${((i * 97 + lt * 260 * (1 + i % 3)) % 2100) - 200})" opacity=".85"/>`).join('')}
+    <text x="540" y="330" text-anchor="middle" font-family="Inter" font-weight="900" font-size="92" fill="#FFF4E0" stroke="${INK}" stroke-width="10" paint-order="stroke">DON'T MISS</text>
+    <text x="540" y="450" text-anchor="middle" font-family="Inter" font-weight="900" font-size="120" fill="#FFC300" stroke="${INK}" stroke-width="12" paint-order="stroke">DAY 3</text>
+    ${cat('sage', { x: 200, y: 1250, s: .72, face: 'happy', blink: blinkAt(t, 0), tail: t * 3 })}
+    ${cat('biscuit', { x: 430, y: 1250, s: .72, face: 'happy', blink: blinkAt(t, 1), tail: t * 3.3 })}
+    ${cat('pickles', { x: 660, y: 1250, s: .72, face: 'happy', blink: blinkAt(t, 2), tail: t * 3.6, look: 1 })}
+    <g transform="translate(540 1480) scale(${sq})">
+      <rect x="-330" y="-85" width="660" height="170" rx="85" fill="${press ? '#8E8E99' : '#E53935'}" stroke="${INK}" stroke-width="9"/>
+      <text y="26" text-anchor="middle" font-family="Inter" font-weight="900" font-size="70" fill="#fff">${press ? 'SUBSCRIBED ✓' : 'SUBSCRIBE'}</text></g>
+    <g transform="translate(900 1480) rotate(${ring})"><circle r="80" fill="#FFC300" stroke="${INK}" stroke-width="9"/>
+      <path d="M-34 22 Q-34 -40 0 -44 Q34 -40 34 22 L44 34 H-44 Z" fill="#fff" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><circle cy="44" r="10" fill="#fff" stroke="${INK}" stroke-width="6"/></g>
+    ${cat('bean', { x: bx, y: Math.min(by, press ? 1395 : by), s: .72, face: press ? 'happy' : 'determined', tail: t * 4 })}`;
+}
+
+// ---------------------------------------------------------------- shots (one per narration line)
+// cam: [k, x, y, zoom, rotDeg]
+const SHOTS = [
+  { scene: 'ext',   cam: [[0, 800, 1080, .72, 0], [1, 800, 1000, 1.4, 0]] },                                         // 0 DAY 2 / YOU CHOSE A
+  { scene: 'bed',   cam: [[0, 640, 1340, 1.6, 0], [1, 1100, 1340, 1.6, 0]] },                                        // 1 pan along the cats
+  { scene: 'bed',   cam: [[0, 1100, 1340, 1.6, 0], [.22, 1600, 1390, 1.9, 3], [1, 1610, 1390, 2.0, 0]] },           // 2 whip-pan: 3 and a half
+  { scene: 'bed',   cam: [[0, 1610, 1390, 2.0, 0], [.3, 1620, 1410, 2.7, -3], [1, 1625, 1410, 2.8, -3]], shake: .08 }, // 3 zoom on Biscuit's rear
+  { scene: 'door',  cam: [[0, 800, 1150, 1.0, 0], [1, 800, 1120, 1.35, -2]], open: [.05, .85] },                      // 4 front door creaks open
+  { scene: 'pov',   cam: [[0, 540, 960, 1.0, 0], [1, 540, 980, 1.08, 0]], walk: [1050, 520] },                        // 5 footsteps
+  { scene: 'bed',   cam: [[0, 860, 1360, 2.3, 0], [1, 980, 1350, 2.5, 0]], dark: true },                              // 6 pitch black but not for cats
+  { scene: 'bed',   cam: [[0, 650, 1330, 3.2, -1], [1, 650, 1320, 3.6, 1]], dark: true, fact: true },                 // 7 CAT FACT on Sage
+  { scene: 'pov',   cam: [[0, 540, 960, 1.08, 0], [1, 540, 960, 1.2, 0]], walk: [520, 380] },                         // 8 Sage watches the feet
+  { scene: 'bed',   cam: [[0, 1200, 1200, .85, 0], [1, 1600, 1330, 1.5, 2]], zombieX: 1780, pulse: true },           // 9 stops next to the tail
+  { scene: 'bed',   cam: [[0, 1690, 1360, 2.9, 2], [1, 1690, 1360, 3.2, 2]], zombieX: 1780, still: true, pulse: true }, // 10 [silence] tail freezes
+  { scene: 'bed',   cam: [[0, 1330, 1310, 3.0, 0], [1, 1330, 1300, 3.3, 0]], zombieX: 1780, litBiscuit: true, growl: true, shake: .12 }, // 11 growl
+  { scene: 'pov',   cam: [[0, 540, 960, 1.05, 0], [.2, 540, 900, 1.55, -5], [1, 540, 900, 1.65, -5]], face: true, shake: .3, pulse: true }, // 12 it bends down
+  { scene: 'end',   cam: [[0, 540, 960, 1, 0], [1, 540, 960, 1, 0]] },                                                // 13 A or B
+  { scene: 'sub',   cam: [[0, 540, 1000, 1.06, 0], [1, 540, 960, 1, 0]] },                                            // 14 SUBSCRIBE
+];
+
+let STARTS = [], DURS = [];
+window.setup = (d) => { DURS = d.durations; let a = 0; STARTS = DURS.map(x => (a += x) - x); };
+function camAt(shot, k) {
+  const c = shot.cam; let i = 0; while (i < c.length - 2 && k > c[i + 1][0]) i++;
+  const [k0, ...a] = c[i], [k1, ...b] = c[i + 1];
+  const e = ease(clamp((k - k0) / (k1 - k0 || 1)));
+  return a.map((v, j) => lerp(v, b[j], e));
+}
+
+window.renderFrame = (t) => {
+  let i = STARTS.length - 1; while (i > 0 && t < STARTS[i]) i--;
+  const sh = SHOTS[i], d = DURS[i], lt = t - STARTS[i], k = clamp(lt / d);
+  let [cx, cy, z, r] = camAt(sh, k);
+  if (sh.shake) { const a = sh.shake * 30 * Math.exp(-lt * 3); cx += a * Math.sin(lt * 61); cy += a * Math.cos(lt * 47); r += a * .05 * Math.sin(lt * 33); }
+  // subtle handheld drift everywhere except graphic cards
+  if (sh.scene !== 'end' && sh.scene !== 'sub') { cx += 4 * Math.sin(t * 1.3); cy += 3 * Math.sin(t * 1.7); }
+
+  let w = '';
+  if (sh.scene === 'ext') w = extNight(t, z);
+  if (sh.scene === 'bed') w = bedroom(sh.still ? 0 : t, z, { zombieX: sh.zombieX ?? null, litBiscuit: !!sh.litBiscuit, eyes: 1, tailWag: !sh.still });
+  if (sh.scene === 'door') w = doorScene(t, z, lerp(sh.open[0], sh.open[1], easeOut(k)));
+  if (sh.scene === 'pov') {
+    const lx = sh.walk ? lerp(sh.walk[0], sh.walk[1], k) : 560;
+    w = pov(t, z, { legsX: sh.face ? null : lx, step: sh.walk ? lt * 3.2 : 0, face: sh.face ? easeOut(clamp(lt / .5)) : 0 });
+  }
+  if (sh.scene === 'end') w = endCard(t);
+  if (sh.scene === 'sub') w = subscribe(t, lt);
+
+  $('stage').innerHTML = STAGE_DEFS + `<g transform="translate(540 960) rotate(${r}) scale(${z}) translate(${-cx} ${-cy})">${w}</g>`;
+
+  const tk = clamp(lt / .45);
+  $('title').style.opacity = i === 0 ? 1 : 0;
+  $('title').style.transform = `scale(${i === 0 ? back(tk) : 1}) rotate(-3deg)`;
+  const ck = clamp((lt - 1.2) / .35);
+  $('chose').style.opacity = i === 0 ? ck : 0;
+  $('chose').style.transform = `scale(${i === 0 ? back(ck) : 1}) rotate(2deg)`;
+  $('hud').style.opacity = i > 0 && i < 13 ? 1 : 0;
+  $('fact').style.opacity = sh.fact ? clamp(lt / .3) * clamp((d - lt) / .3) : 0;
+  $('fact').style.transform = `scale(${sh.fact ? back(clamp(lt / .4)) : 1})`;
+  $('growl').style.opacity = sh.growl ? clamp(lt / .15) * clamp((d - lt) / .3) : 0;
+  $('growl').style.transform = `scale(${sh.growl ? back(clamp(lt / .3)) : 1}) rotate(${6 * Math.sin(lt * 25)}deg)`;
+
+  const g = $('grade').getContext('2d');
+  g.clearRect(0, 0, 1080, 1920);
+  const v = g.createRadialGradient(540, 820, 280, 540, 960, 1150);
+  const pulse = sh.pulse ? .2 + .2 * Math.max(0, Math.sin(lt * 8.7)) : 0;
+  const base = sh.scene === 'sub' || sh.scene === 'end' ? .25 : .6;
+  v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, pulse ? `rgba(120,0,20,${.5 + pulse})` : `rgba(5,5,20,${base})`);
+  g.fillStyle = v; g.fillRect(0, 0, 1080, 1920);
+};
+</script></body></html>
