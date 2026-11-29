@@ -67,7 +67,8 @@ function extNight(t, z) {
 
 // Bedroom at night. opts: cats (bool), dim (0..1 extra darkness under bed), litBiscuit, zombieX (null = none), zTurn
 function bedroom(t, z, o = {}) {
-  const { zombieX = null, litBiscuit = false, eyes = 1, tailWag = 1 } = o;
+  const { zombieX = null, litBiscuit = false, eyes = 1, tailWag = 1, under = ['sage', 'pickles', 'bean', 'biscuit'], rear = true,
+          biscuitFace = 'scared', biscuitNoAcc = false, front = '', windowOpen = 0, zSway = null, zx = 0 } = o;
   let s = `<defs><linearGradient id="bwall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121B33"/><stop offset="1" stop-color="#22355C"/></linearGradient>
       <linearGradient id="bflr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A3226"/><stop offset="1" stop-color="#24170F"/></linearGradient>
       <linearGradient id="beam" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#BFD7FF" stop-opacity=".35"/><stop offset="1" stop-color="#BFD7FF" stop-opacity="0"/></linearGradient>
@@ -79,14 +80,21 @@ function bedroom(t, z, o = {}) {
     <rect x="-420" y="520" width="380" height="480" fill="#0B1028" ${st(z)}/><circle cx="-230" cy="690" r="60" fill="#F3F7FF"/>
     <path d="M-230 520 v480 M-420 760 h380" ${st(z, 1.2)}/>
     <path d="M-60 560 L1500 1500 L600 1500 L-420 1000Z" fill="url(#beam)"/>
-    <rect x="1700" y="900" width="260" height="600" fill="#3B2A55" ${st(z)}/><rect x="1730" y="940" width="200" height="200" fill="#2C1F42" ${st(z, .6)}/>`;
+    <rect x="1740" y="420" width="220" height="230" fill="#0B1028" ${st(z)}/>
+    <path d="M1740 420 h220 v230 h-220z" fill="#FF7A59" opacity="${.55 * windowOpen}"/>
+    <polygon points="1740,420 ${1740 + 110 * (1 - windowOpen)},${420 + 14 * windowOpen} ${1740 + 110 * (1 - windowOpen)},${650 - 14 * windowOpen} 1740,650" fill="#22355C" ${st(z, .8)}/>
+    <path d="M1850 420 v230" ${st(z, 1.1)}/>
+    <rect x="1640" y="780" width="340" height="720" fill="#3B2A55" ${st(z)}/><rect x="1810" y="780" width="170" height="720" fill="#2C1F42"/>
+    <rect x="1670" y="820" width="130" height="300" rx="10" fill="none" ${st(z, .6)}/><rect x="1830" y="820" width="130" height="300" rx="10" fill="none" ${st(z, .6)}/>
+    <rect x="1620" y="760" width="380" height="30" fill="#4A3768" ${st(z)}/>`;
   // under-bed darkness + cats inside
   s += `<rect x="300" y="1200" width="1200" height="300" fill="#06050A"/>`;
-  const under = [['sage', 650, 'determined'], ['pickles', 880, 'scared'], ['bean', 1080, 'scared'], ['biscuit', 1330, 'scared']];
-  for (const [n, x, f] of under) {
+  const UNDER = [['sage', 650, 'determined'], ['pickles', 880, 'scared'], ['bean', 1080, 'scared'], ['biscuit', 1330, 'scared']];
+  for (const [n, x, f0] of UNDER.map(([n, x, f]) => [n, x, n === 'biscuit' ? biscuitFace : f]).filter(([n]) => under.includes(n))) {
+    const f = f0;
     const lit = n === 'biscuit' && litBiscuit;
     if (n === 'biscuit' && !lit) { if (eyes) s += eyeShine(n, x, 1500, .75, eyes * .8, .5); continue; }  // only his eyes show in the dark
-    s += `<g filter="${lit ? 'url(#dusk)' : 'url(#night)'}">${cat(n, { x, y: 1500, s: .75, cam: z, face: f, blink: blinkAt(t, x), tail: t * 2, breathe: t * 3, look: n === 'sage' ? 1 : .5, light: 'cool' })}</g>`;
+    s += `<g filter="${lit ? 'url(#dusk)' : 'url(#night)'}">${cat(n, { x, y: 1500, s: .75, cam: z, face: f, noAcc: n === 'biscuit' && biscuitNoAcc, blink: blinkAt(t, x), tail: t * 2, breathe: t * 3, look: n === 'sage' ? 1 : .5, light: 'cool' })}</g>`;
     if (eyes) s += eyeShine(n, x, 1500, .75, eyes * (lit ? .4 : 1), n === 'sage' ? 1 : .5);
   }
   // bed
@@ -96,8 +104,9 @@ function bedroom(t, z, o = {}) {
     <path d="M300 1030 H1500 V1170 ${Array.from({length: 12}, (_, i) => `Q${1500 - i * 100 - 50} 1230 ${1500 - (i + 1) * 100} 1170`).join(' ')} Z" fill="url(#quilt)" ${st(z)}/>
     <path d="M300 1030 H1500 V1080 H300Z" fill="#245760" opacity=".6"/>
     <rect x="360" y="900" width="300" height="90" rx="40" fill="#FFF8EE" ${st(z)}/>`;
-  s += biscuitRear(1505, 1500, .75, z, t * (tailWag ? 6 : 0) + (tailWag ? 0 : .3));
-  if (zombieX !== null) s += zombie({ x: zombieX, y: 1510, s: 1.15, cam: z, sway: t * 1.2, turn: -.4, light: 'cool' });
+  if (rear) s += biscuitRear(1505, 1500, .75, z, t * (tailWag ? 6 : 0) + (tailWag ? 0 : .3));
+  if (zombieX !== null) s += zombie({ x: zombieX + zx, y: 1510, s: 1.15, cam: z, sway: zSway ?? t * 1.2, turn: -.4, light: 'cool' });
+  s += front;
   return s;
 }
 
@@ -150,4 +159,16 @@ function pov(t, z, o = {}) {
   return s;
 }
 
-if (typeof module !== 'undefined') module.exports = { STAGE_DEFS, eyeShine, biscuitRear, extNight, bedroom, doorScene, pov, blinkAt };
+// The colander as a prop (Biscuit's helmet / weapon).
+function colanderProp(x, y, s, z, rot = 0) {
+  const o = OUTLINE / (s * z);
+  return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">
+    <path d="M-80 0 Q0 -110 80 0 Z" fill="#D5DBE3" stroke="${INK}" stroke-width="${o}" stroke-linejoin="round"/>
+    <path d="M10 -80 Q60 -60 72 -6 L30 -6Z" fill="#9AA3B0" opacity=".7"/>
+    <path d="M-50 -50 q20 -20 40 -24" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".8"/>
+    <path d="M-95 0 h190" stroke="${INK}" stroke-width="${o * 1.5}" stroke-linecap="round"/>
+    ${[-40, -10, 20, 50, -25, 5, 35].map((dx, i) => `<circle cx="${dx}" cy="${-18 - (i > 3 ? 26 : 0)}" r="5" fill="${INK}"/>`).join('')}
+    <path d="M-95 0 q-30 4 -40 -14 M95 0 q30 4 40 -14" fill="none" stroke="${INK}" stroke-width="${o}" stroke-linecap="round"/></g>`;
+}
+
+if (typeof module !== 'undefined') module.exports = { STAGE_DEFS, eyeShine, biscuitRear, extNight, bedroom, doorScene, pov, blinkAt, colanderProp };

@@ -1,0 +1,211 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- 100 Days: Cat Apocalypse — Day 3 (no votes: Biscuit decided A — fight with the colander). Rendered by tools/render_frames.js. -->
+<style>
+  html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+  #stage{position:absolute;inset:0}
+  .ov{position:absolute;left:0;right:0;font-family:Inter,sans-serif;text-align:center;pointer-events:none}
+  #title{top:470px;font-weight:900;color:#FFF4E0;font-size:190px;letter-spacing:-6px;line-height:.9;
+         text-shadow:0 10px 0 #17131C,0 0 40px #7FA8FF99;-webkit-text-stroke:10px #17131C;paint-order:stroke fill}
+  #title small{display:block;font-size:64px;letter-spacing:12px;-webkit-text-stroke:6px #17131C;margin-top:18px;color:#BFD7FF}
+  #chose{top:860px;left:120px;right:120px;line-height:1.05;font-weight:900;font-size:54px;color:#17131C;background:#FFC26B;border:7px solid #17131C;
+         border-radius:30px;padding:14px 10px;box-shadow:0 10px 0 #17131C}
+  #hud{top:96px;left:48px;right:auto;text-align:left;font-weight:900;font-size:40px;color:#FFF4E0;
+       background:#17131Ccc;border:5px solid #FFC26B;border-radius:22px;padding:10px 22px;letter-spacing:2px}
+  #hud i{display:block;height:10px;margin-top:8px;border-radius:5px;background:linear-gradient(90deg,#FF5E5B 3%,#ffffff33 3%)}
+  #fact{top:250px;left:70px;right:70px;background:#FFF4E0;border:7px solid #17131C;border-radius:36px;padding:24px 30px;
+        box-shadow:0 14px 0 #17131C;transform-origin:50% 0}
+  #fact b{display:inline-block;background:#FF5E5B;color:#fff;border:5px solid #17131C;border-radius:18px;padding:6px 18px;
+          font-size:38px;letter-spacing:4px;font-weight:900}
+  #fact div{font-size:50px;font-weight:900;color:#17131C;margin-top:14px;line-height:1.05}
+  #fact svg{display:block;margin:10px auto 0}
+  #growl{top:360px;font-weight:900;font-size:200px;color:#D5DBE3;-webkit-text-stroke:11px #17131C;paint-order:stroke fill;text-shadow:0 12px 0 #17131C}
+  #grade{position:absolute;inset:0;pointer-events:none}
+</style></head>
+<body>
+<svg id="stage" xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<canvas id="grade" width="1080" height="1920"></canvas>
+<div id="title" class="ov">DAY 3<small>OF 100</small></div>
+<div id="chose" class="ov">NOBODY VOTED…<br>BISCUIT DECIDED</div>
+<div id="hud" class="ov">DAY 3/100<i></i></div>
+<div id="fact" class="ov"><b>CAT FACT</b><div>A cat can jump up to<br>5x its own height</div>
+  <svg width="600" height="150" viewBox="0 0 600 150"><rect x="430" y="20" width="22" height="120" fill="#17131C"/>
+  <path d="M110 140 Q270 -60 430 30" fill="none" stroke="#FF5E5B" stroke-width="8" stroke-dasharray="18 12"/>
+  <circle cx="110" cy="128" r="14" fill="#FF9F43" stroke="#17131C" stroke-width="5"/>
+  <text x="470" y="90" font-family="Inter" font-weight="900" font-size="40" fill="#17131C">5x</text></svg></div>
+<div id="growl" class="ov">BONK!</div>
+<script src="../cats.js"></script>
+<script src="../world.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const lerp = (a, b, k) => a + (b - a) * k;
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ease = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const easeOut = (x) => 1 - Math.pow(1 - x, 3);
+const back = (x) => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+
+// --- floor + wardrobe positions (world) ---
+const FLOOR = 1600, TOP = 760;
+const OUT = { sage: [700, 'determined'], pickles: [850, 'scared'], bean: [980, 'scared'], biscuit: [1100, 'determined'] };
+const ON_TOP = { pickles: 1850, sage: 1760, bean: 1940, biscuit: 1660 };
+// leap windows in absolute seconds, filled in setup() from line starts
+let LEAPS = {};
+
+function catAt(name, t, z, extra = {}) {
+  const L = LEAPS[name];
+  let x = OUT[name][0], y = FLOOR, s = .75, face = OUT[name][1];
+  if (L) {
+    const p = clamp((t - L[0]) / (L[1] - L[0]));
+    if (p > 0) { x = lerp(OUT[name][0], ON_TOP[name], p); y = lerp(FLOOR, TOP, p) - 260 * 4 * p * (1 - p); s = lerp(.75, .62, p); face = p < 1 ? 'determined' : 'scared'; }
+  }
+  return { x, y, s, face, ...extra };
+}
+function drawCats(t, z, list, opts = {}) {
+  return list.map(n => {
+    const c = catAt(n, t, z, opts[n] || {});
+    return cat(n, { x: c.x, y: c.y, s: c.s, cam: z, face: c.face, look: c.look ?? (c.y < 1000 ? 0 : .6), blink: blinkAt(t, c.x), tail: t * 3, breathe: t * 2.6, light: 'cool' });
+  }).join('');
+}
+
+function endCard(t) {
+  const pulse = 1 + .04 * Math.sin(t * 6);
+  return `<rect x="-2000" y="-2000" width="6000" height="6000" fill="#17131C"/>
+    <rect x="40" y="380" width="485" height="900" rx="40" fill="#22355C" stroke="#FFC26B" stroke-width="8"/>
+    <rect x="555" y="380" width="485" height="900" rx="40" fill="#3B2A55" stroke="#FF5E5B" stroke-width="8"/>
+    <circle cx="400" cy="640" r="60" fill="#F3F7FF"/>
+    <path d="M70 1000 L282 820 L500 1000 Z" fill="#241634" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>
+    ${cat('pickles', { x: 282, y: 860, s: .45, face: 'determined', blink: blinkAt(t, 0), tail: t * 3 })}
+    ${cat('sage', { x: 200, y: 930, s: .4, face: 'determined', blink: blinkAt(t, 1), tail: t * 3 })}
+    <rect x="640" y="720" width="320" height="440" fill="#3B2A55" stroke="${INK}" stroke-width="7"/><rect x="620" y="700" width="360" height="30" fill="#4A3768" stroke="${INK}" stroke-width="7"/>
+    ${cat('biscuit', { x: 720, y: 700, s: .42, face: 'scared', blink: blinkAt(t, 2) })}${cat('bean', { x: 880, y: 700, s: .42, face: 'neutral', blink: blinkAt(t, 3) })}
+    <text x="282" y="520" text-anchor="middle" font-family="Inter" font-weight="900" font-size="150" fill="#FFC26B" stroke="${INK}" stroke-width="8" paint-order="stroke">A</text>
+    <text x="797" y="520" text-anchor="middle" font-family="Inter" font-weight="900" font-size="150" fill="#FF5E5B" stroke="${INK}" stroke-width="8" paint-order="stroke">B</text>
+    <text x="282" y="1200" text-anchor="middle" font-family="Inter" font-weight="900" font-size="40" fill="#FFF4E0">CLIMB OUT</text>
+    <text x="282" y="1244" text-anchor="middle" font-family="Inter" font-weight="900" font-size="40" fill="#FFF4E0">ONTO THE ROOF</text>
+    <text x="797" y="1200" text-anchor="middle" font-family="Inter" font-weight="900" font-size="40" fill="#FFF4E0">WAIT IT OUT</text>
+    <text x="797" y="1244" text-anchor="middle" font-family="Inter" font-weight="900" font-size="40" fill="#FFF4E0">UP HERE</text>
+    <g transform="translate(540 1400) scale(${pulse})"><rect x="-430" y="-70" width="860" height="120" rx="60" fill="#FFC300" stroke="${INK}" stroke-width="8"/>
+    <text y="18" text-anchor="middle" font-family="Inter" font-weight="900" font-size="58" fill="${INK}">COMMENT A or B</text></g>
+    <text x="540" y="300" text-anchor="middle" font-family="Inter" font-weight="900" font-size="64" fill="#FFF4E0">WHAT SHOULD THEY DO?</text>`;
+}
+// Subscribe scene: Bean hops onto the button and presses it; the bell rings.
+function subscribe(t, lt) {
+  const press = lt > 1.9, hop = clamp((lt - 1.2) / .7);
+  const bx = lerp(900, 640, easeOut(hop)), by = 1330 - Math.sin(Math.PI * hop) * 260 + (press ? 0 : 0);
+  const sq = press ? 1 - .12 * Math.exp(-(lt - 1.9) * 10) : 1;
+  const ring = lt > 2.6 ? 18 * Math.sin((lt - 2.6) * 30) * Math.exp(-(lt - 2.6) * 2.5) : 0;
+  return `<defs><linearGradient id="sub" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB36B"/><stop offset="1" stop-color="#FF6F91"/></linearGradient></defs>
+    <rect x="-2000" y="-2000" width="6000" height="6000" fill="url(#sub)"/>
+    ${Array.from({length: 26}, (_, i) => `<rect x="${(i * 173) % 1080}" y="${((i * 97 + lt * 260 * (1 + i % 3)) % 2100) - 200}" width="18" height="30" rx="4" fill="${['#FFF4E0', '#FFC300', '#3A86FF', '#17131C'][i % 4]}" transform="rotate(${i * 37 + lt * 90} ${(i * 173) % 1080} ${((i * 97 + lt * 260 * (1 + i % 3)) % 2100) - 200})" opacity=".85"/>`).join('')}
+    <text x="540" y="330" text-anchor="middle" font-family="Inter" font-weight="900" font-size="92" fill="#FFF4E0" stroke="${INK}" stroke-width="10" paint-order="stroke">DON'T MISS</text>
+    <text x="540" y="450" text-anchor="middle" font-family="Inter" font-weight="900" font-size="120" fill="#FFC300" stroke="${INK}" stroke-width="12" paint-order="stroke">DAY 4</text>
+    ${cat('sage', { x: 200, y: 1250, s: .72, face: 'happy', blink: blinkAt(t, 0), tail: t * 3 })}
+    ${cat('biscuit', { x: 430, y: 1250, s: .72, face: 'happy', blink: blinkAt(t, 1), tail: t * 3.3 })}
+    ${cat('pickles', { x: 660, y: 1250, s: .72, face: 'happy', blink: blinkAt(t, 2), tail: t * 3.6, look: 1 })}
+    <g transform="translate(540 1480) scale(${sq})">
+      <rect x="-330" y="-85" width="660" height="170" rx="85" fill="${press ? '#8E8E99' : '#E53935'}" stroke="${INK}" stroke-width="9"/>
+      <text y="26" text-anchor="middle" font-family="Inter" font-weight="900" font-size="70" fill="#fff">${press ? 'SUBSCRIBED ✓' : 'SUBSCRIBE'}</text></g>
+    <g transform="translate(900 1480) rotate(${ring})"><circle r="80" fill="#FFC300" stroke="${INK}" stroke-width="9"/>
+      <path d="M-34 22 Q-34 -40 0 -44 Q34 -40 34 22 L44 34 H-44 Z" fill="#fff" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><circle cy="44" r="10" fill="#fff" stroke="${INK}" stroke-width="6"/></g>
+    ${cat('bean', { x: bx, y: Math.min(by, press ? 1395 : by), s: .72, face: press ? 'happy' : 'determined', tail: t * 4 })}`;
+}
+
+// ---------------------------------------------------------------- shots (one per narration line)
+const SHOTS = [
+  { scene: 'ext', cam: [[0, 800, 1080, .72, 0], [1, 800, 1000, 1.4, 0]] },                                         // 0 DAY 3 / nobody voted
+  { scene: 'pov', cam: [[0, 540, 960, 1.4, -5], [1, 540, 930, 1.6, -5]], face: 'stare', pulse: true },              // 1 the face fills the dark
+  { scene: 'bed', cam: [[0, 1330, 1310, 3.0, 0], [1, 1330, 1300, 3.3, 0]], under: 'all', biscuitFace: 'determined' }, // 2 except Biscuit
+  { scene: 'bed', cam: [[0, 1330, 1300, 3.3, 0], [1, 1340, 1260, 2.5, 0]], under: 'all', biscuitFace: 'determined', lift: true }, // 3 colander off
+  { scene: 'pov', cam: [[0, 540, 960, 1.5, -5], [1, 540, 940, 1.5, -5]], face: 'bonk', bonk: true, shake: .35 },   // 4 BONK
+  { scene: 'bed', cam: [[0, 1100, 1250, .82, 0], [1, 1200, 1250, .9, 2]], out: true, zx: [0, 180] },               // 5 stumbles back
+  { scene: 'bed', cam: [[0, 700, 1450, 2.5, 0], [1, 700, 1420, 2.85, -2]], out: true, zx: [180, 180] },             // 6 Sage: up!
+  { scene: 'bed', cam: [[0, 1250, 1200, .82, 0], [1, 1350, 1150, .88, 0]], out: true, zx: [180, 220], fact: true }, // 7 CAT FACT + first leap
+  { scene: 'bed', cam: [[0, 1350, 1150, .88, 0], [1, 1780, 900, 1.45, 0]], out: true, zx: [220, 260] },            // 8 one by one
+  { scene: 'bed', cam: [[0, 1780, 900, 1.45, 0], [1, 1620, 1420, 2.2, 0]], out: true, zx: [260, 280], biscuitWaits: true }, // 9 except Biscuit
+  { scene: 'bed', cam: [[0, 1620, 1420, 2.0, 0], [1, 1680, 860, 1.6, 0]], out: true, zx: [280, 300], pull: true },   // 10 hauled up by the scruff
+  { scene: 'bed', cam: [[0, 1650, 1150, .8, 0], [1, 1650, 1100, .86, 0]], out: true, reach: true, pulse: true },    // 11 just too short
+  { scene: 'bed', cam: [[0, 1780, 820, 1.3, 0], [1, 1830, 620, 1.9, 0]], out: true, reach: true, window: true },    // 12 the window is open
+  { scene: 'end', cam: [[0, 540, 960, 1, 0], [1, 540, 960, 1, 0]] },                                                // 13 A or B
+  { scene: 'sub', cam: [[0, 540, 1000, 1.06, 0], [1, 540, 960, 1, 0]] },                                            // 14 SUBSCRIBE
+];
+
+let STARTS = [], DURS = [];
+window.setup = (d) => {
+  DURS = d.durations; let a = 0; STARTS = DURS.map(x => (a += x) - x);
+  LEAPS = { pickles: [STARTS[7] + 1.4, STARTS[7] + 2.2], sage: [STARTS[8] + .2, STARTS[8] + 1.0], bean: [STARTS[8] + 1.2, STARTS[8] + 2.0] };
+};
+function camAt(shot, k) {
+  const c = shot.cam; let i = 0; while (i < c.length - 2 && k > c[i + 1][0]) i++;
+  const [k0, ...a] = c[i], [k1, ...b] = c[i + 1];
+  const e = ease(clamp((k - k0) / (k1 - k0 || 1)));
+  return a.map((v, j) => lerp(v, b[j], e));
+}
+
+window.renderFrame = (t) => {
+  let i = STARTS.length - 1; while (i > 0 && t < STARTS[i]) i--;
+  const sh = SHOTS[i], d = DURS[i], lt = t - STARTS[i], k = clamp(lt / d);
+  let [cx, cy, z, r] = camAt(sh, k);
+  if (sh.shake) { const a = sh.shake * 30 * Math.exp(-Math.max(0, lt - .3) * 3) * (lt > .3 ? 1 : 0); cx += a * Math.sin(lt * 61); cy += a * Math.cos(lt * 47); r += a * .05 * Math.sin(lt * 33); }
+  if (sh.scene !== 'end' && sh.scene !== 'sub') { cx += 4 * Math.sin(t * 1.3); cy += 3 * Math.sin(t * 1.7); }
+
+  let w = '';
+  if (sh.scene === 'ext') w = extNight(t, z);
+  if (sh.scene === 'pov') {
+    let face = 1, prop = '';
+    if (sh.face === 'bonk') {
+      const sw = clamp((lt - .05) / .3);                       // colander swings in, hits at ~.35 s
+      face = lt < .35 ? 1 : 1 - .35 * easeOut(clamp((lt - .35) / .4));
+      prop = colanderProp(lerp(1000, 620, easeOut(sw)), lerp(1700, 1080, easeOut(sw)), 1.7, z, lerp(-60, 10, sw));
+    }
+    w = pov(t, z, { legsX: null, face }) + prop;
+  }
+  if (sh.scene === 'bed') {
+    const zx = sh.zx ? lerp(sh.zx[0], sh.zx[1], easeOut(k)) : 0;
+    let front = '', zombieX = sh.out ? 1250 : 1780;
+    if (sh.reach) zombieX = 1520;
+    if (sh.lift) front = colanderProp(lerp(1330, 1420, easeOut(k)), lerp(1250, 1150, easeOut(k)), .84, z, lerp(0, 35, easeOut(k)));
+    if (sh.out) {
+      const names = ['sage', 'pickles', 'bean'];
+      front += drawCats(t, z, names, { sage: i === 6 ? { face: 'determined', look: 1 } : {} });
+      // Biscuit: on the floor, then waiting at the wardrobe, then hauled up by the scruff
+      let bx = OUT.biscuit[0], by = FLOOR, bs = .75, bf = 'scared', rot = 0;
+      if (i >= 9) { bx = 1600; }
+      if (i === 9) bf = 'scared';
+      if (sh.pull) { const p = easeOut(clamp((lt - .5) / (d - .9))); by = lerp(FLOOR, TOP, p); bs = lerp(.75, .62, p); bx = lerp(1600, 1660, p); rot = 8 * Math.sin(lt * 9) * (1 - p); }
+      if (i >= 11) { bx = 1660; by = TOP; bs = .62; }
+      front += `<g transform="rotate(${rot} ${bx} ${by - 120})">${cat('biscuit', { x: bx, y: by, s: bs, cam: z, face: bf, look: by < 1000 ? 0 : -.6, blink: blinkAt(t, 9), tail: t * 4, light: 'cool' })}</g>`;
+    }
+    w = bedroom(t, z, {
+      zombieX: sh.scene === 'bed' && (sh.out || i >= 2) ? zombieX : null, zx, zSway: sh.reach ? t * 4 : null,
+      litBiscuit: !sh.out, biscuitFace: sh.biscuitFace || 'scared', biscuitNoAcc: !!sh.lift,
+      under: sh.out ? [] : ['sage', 'pickles', 'bean', 'biscuit'], rear: !sh.out, front,
+      windowOpen: sh.window ? easeOut(clamp(k * 1.5)) : (i > 12 ? 1 : 0),
+    });
+  }
+  if (sh.scene === 'end') w = endCard(t);
+  if (sh.scene === 'sub') w = subscribe(t, lt);
+
+  $('stage').innerHTML = STAGE_DEFS + `<g transform="translate(540 960) rotate(${r}) scale(${z}) translate(${-cx} ${-cy})">${w}</g>`;
+
+  const tk = clamp(lt / .45);
+  $('title').style.opacity = i === 0 ? 1 : 0;
+  $('title').style.transform = `scale(${i === 0 ? back(tk) : 1}) rotate(-3deg)`;
+  const ck = clamp((lt - 1.4) / .35);
+  $('chose').style.opacity = i === 0 ? ck : 0;
+  $('chose').style.transform = `scale(${i === 0 ? back(ck) : 1}) rotate(2deg)`;
+  $('hud').style.opacity = i > 0 && i < 13 ? 1 : 0;
+  $('fact').style.opacity = sh.fact ? clamp(lt / .3) * clamp((d - lt) / .3) : 0;
+  $('fact').style.transform = `scale(${sh.fact ? back(clamp(lt / .4)) : 1})`;
+  const bk = clamp((lt - .35) / .2);
+  $('growl').style.opacity = sh.bonk ? bk * clamp((d - lt) / .25) : 0;
+  $('growl').style.transform = `scale(${sh.bonk ? back(bk) : 1}) rotate(${-8 + 6 * Math.sin(lt * 25)}deg)`;
+
+  const g = $('grade').getContext('2d');
+  g.clearRect(0, 0, 1080, 1920);
+  const v = g.createRadialGradient(540, 820, 280, 540, 960, 1150);
+  const pulse = sh.pulse ? .2 + .2 * Math.max(0, Math.sin(lt * 8.7)) : 0;
+  const base = sh.scene === 'sub' || sh.scene === 'end' ? .25 : .6;
+  v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, pulse ? `rgba(120,0,20,${.5 + pulse})` : `rgba(5,5,20,${base})`);
+  g.fillStyle = v; g.fillRect(0, 0, 1080, 1920);
+};
+</script></body></html>

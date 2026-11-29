@@ -3,7 +3,7 @@
 //
 // cat(name, opts) / zombie(opts) return an SVG <g> string.
 // Outline is a constant OUTLINE px on screen for every character at any size (pass the camera zoom as `cam`).
-// opts: x, y, s (scale), face (neutral|scared|determined|happy|sleep), look (-1..1), blink (0..1),
+// opts: x, y, s (scale), face (neutral|scared|determined|happy|sleep), look (-1..1), blink (0..1), noAcc (hide colander),
 //       tail (phase), breathe (phase), ear (0..1 ear swivel), flip, light ('warm'|'cool'|'red'), cam (camera zoom)
 
 const INK = '#17131C';
@@ -30,7 +30,7 @@ let UID = 0;
 function cat(name, o = {}) {
   const c = CAST[name];
   const { x = 0, y = 0, s = 1, face = 'neutral', look = 0, blink = 0, tail = 0, breathe = 0, ear = 0,
-          flip = false, light = 'warm', cam = 1 } = o;
+          flip = false, light = 'warm', cam = 1, noAcc = false } = o;
   const id = 'c' + (UID++);
   const k = s * c.size, w = c.chubby;
   const ow = OUTLINE / (k * cam);                // outline width in local units -> constant on screen
@@ -106,7 +106,7 @@ function cat(name, o = {}) {
   g += `<path d="${mouth}" fill="${face === 'scared' ? '#5B1F2A' : 'none'}" stroke="${INK}" stroke-width="${ow * .75}" stroke-linecap="round" stroke-linejoin="round"/>
         <path d="M-40 ${hy + 28} l-50 -8 M-40 ${hy + 36} l-48 6 M40 ${hy + 28} l50 -8 M40 ${hy + 36} l48 6" stroke="${INK}" stroke-width="${ow * .4}" opacity=".75"/>`;
   // accessories
-  if (c.acc === 'colander') g += `<path d="M-80 ${hy - 40} Q0 ${hy - 150} 80 ${hy - 40} Z" fill="#D5DBE3" ${st}/>
+  if (c.acc === 'colander' && !noAcc) g += `<path d="M-80 ${hy - 40} Q0 ${hy - 150} 80 ${hy - 40} Z" fill="#D5DBE3" ${st}/>
       <path d="M10 ${hy - 120} Q60 ${hy - 100} 72 ${hy - 46} L30 ${hy - 46}Z" fill="#9AA3B0" opacity=".7"/>
       <path d="M-50 ${hy - 90} q20 -20 40 -24" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".8"/>
       <path d="M-95 ${hy - 40} h190" stroke="${INK}" stroke-width="${ow * 1.5}" stroke-linecap="round"/>

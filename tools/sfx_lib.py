@@ -169,3 +169,16 @@ def jingle(d=2.4):
         n = np.sin(2 * np.pi * f * t) * np.exp(-t * 3.5) * .5 + np.sin(2 * np.pi * f * 2 * t) * np.exp(-t * 6) * .15
         out[int(i * .12 * SR):int(i * .12 * SR) + len(n)] += n
     return out
+
+
+def clang(d=1.6):
+    """Metal colander BONK: inharmonic partials + hit transient."""
+    t = t_(d)
+    x = sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t * dec) for f, a, dec in
+            [(523, 1.0, 5), (1187, .6, 7), (1873, .45, 9), (2944, .3, 12), (4110, .2, 16)])
+    return x * .5 + rng.standard_normal(len(t)) * np.exp(-t * 60) * .6
+
+
+def leap(d=0.35):
+    """Quick upward swish for a cat jump."""
+    return whoosh(d, up=True) * .8
