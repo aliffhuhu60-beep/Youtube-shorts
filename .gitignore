@@ -4,3 +4,4 @@ shorts/*/frames/
 __pycache__/
 models/
 .venv/
+.claude/settings.local.json
