@@ -159,6 +159,46 @@ function pov(t, z, o = {}) {
   return s;
 }
 
+// Rooftop at night. Ridge at y=1000 (x -400..1500), dormer window ~x1200, street far below (y>1650),
+// far light beacon at (2700,1380). o.front = extra SVG drawn on top (cats), o.inWindow = SVG clipped to the window opening.
+function roofNight(t, z, o = {}) {
+  const { front = '', inWindow = '', tile = 0, beacon = 1, crowd = 1 } = o;
+  let s = skyGrad('skyR', '#060A1E', '#1C1840', '#4A2A55') + `
+    <rect x="-1500" y="-900" width="5200" height="3800" fill="url(#skyR)"/>
+    <circle cx="380" cy="330" r="380" fill="url(#moon)"/><circle cx="380" cy="330" r="95" fill="#F3F7FF"/>
+    <circle cx="350" cy="310" r="18" fill="#D9E3F5"/><circle cx="410" cy="360" r="12" fill="#D9E3F5"/>
+    ${Array.from({length: 70}, (_, i) => `<circle cx="${(i * 397) % 4200 - 1200}" cy="${(i * 211) % 1100 - 300}" r="${1.5 + i % 3}" fill="#fff" opacity="${(.3 + (i % 5) * .12) * (.7 + .3 * Math.sin(t * 2 + i))}"/>`).join('')}`;
+  // far city + beacon
+  s += `<path d="M-1500 1450 ${Array.from({length: 60}, (_, i) => `L${-1500 + i * 95} ${1380 - ((i * 53) % 9) * 22} L${-1500 + i * 95 + 70} ${1380 - ((i * 53) % 9) * 22}`).join(' ')} L4200 1450 Z" fill="#14112A"/>
+    <circle cx="2700" cy="1330" r="${160 + 20 * Math.sin(t * 3)}" fill="url(#glowY)" opacity="${.55 * beacon}"/>
+    <rect x="2650" y="1290" width="100" height="90" fill="#0E0B1C"/><rect x="2680" y="1310" width="40" height="40" fill="#FFE7A8" opacity="${beacon}"/>`;
+  // street below
+  s += `<rect x="-1500" y="1600" width="5200" height="1500" fill="#120F1F"/>
+    ${Array.from({length: 16}, (_, i) => `<path d="M${-1200 + i * 300} 1820 L${-1080 + i * 300} 1700 L${-960 + i * 300} 1820 Z" fill="#221A36" ${st(z, .6)}/><rect x="${-1180 + i * 300}" y="1820" width="200" height="160" fill="#2A2140" ${st(z, .6)}/><rect x="${-1120 + i * 300}" y="1860" width="50" height="50" fill="#0B0912"/>`).join('')}
+    <rect x="-1500" y="2000" width="5200" height="260" fill="#1D1A26"/>
+    ${Array.from({length: 26}, (_, i) => `<rect x="${-1500 + i * 200}" y="2122" width="90" height="12" fill="#4A4458"/>`).join('')}
+    ${Array.from({length: 8}, (_, i) => `<path d="M${-900 + i * 600} 2000 V1880 h40" ${st(z, .8)}/><circle cx="${-860 + i * 600}" cy="1885" r="16" fill="#FFC26B" opacity=".8"/>`).join('')}`;
+  if (crowd) s += `<g filter="url(#dusk)">${Array.from({length: 22}, (_, i) => zombie({ x: -1100 + i * 210 + 40 * Math.sin(i * 7), y: 2180 + (i % 3) * 30, s: .34, cam: z, sway: t * 1.2 + i, flip: i % 2 === 0, light: 'cool' })).join('')}</g>
+    ${Array.from({length: 22}, (_, i) => `<circle cx="${-1100 + i * 210 + 40 * Math.sin(i * 7) - 8}" cy="${2180 + (i % 3) * 30 - 125}" r="4" fill="#E9FF70" opacity="${.6 * crowd}"/><circle cx="${-1100 + i * 210 + 40 * Math.sin(i * 7) + 9}" cy="${2180 + (i % 3) * 30 - 124}" r="3" fill="#E9FF70" opacity="${.6 * crowd}"/>`).join('')}`;
+  // the roof (face + tiles + ridge cap) and the dormer
+  s += `<defs><clipPath id="roofc"><path d="M-500 1000 H1500 L1700 1560 H-300 Z"/></clipPath>
+      <linearGradient id="tiles" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5A3B5E"/><stop offset="1" stop-color="#2E2140"/></linearGradient>
+      <clipPath id="dwin"><rect x="1130" y="1230" width="160" height="150"/></clipPath></defs>
+    <path d="M-500 1000 H1500 L1700 1560 H-300 Z" fill="url(#tiles)" ${st(z)}/>
+    <g clip-path="url(#roofc)">${Array.from({length: 10}, (_, r) => `<path d="M-600 ${1050 + r * 56} H1800" stroke="${INK}" stroke-width="${ow(z) * .5}" opacity=".7"/>` +
+      Array.from({length: 26}, (_, c) => `<path d="M${-560 + c * 90 + (r % 2) * 45} ${1050 + r * 56} v-56" stroke="${INK}" stroke-width="${ow(z) * .4}" opacity=".5"/>`).join('')).join('')}
+      <path d="M-500 1000 H1500 L1520 1060 H-490Z" fill="#9FC3FF" opacity=".18"/></g>
+    <rect x="-520" y="985" width="2040" height="30" rx="14" fill="#6E4A72" ${st(z)}/>
+    <path d="M1080 1410 V1200 L1210 1090 L1340 1200 V1410 Z" fill="#3A2C4E" ${st(z)}/>
+    <path d="M1060 1205 L1210 1075 L1360 1205" fill="none" stroke="#6E4A72" stroke-width="${26}" stroke-linecap="round"/>
+    <path d="M1060 1205 L1210 1075 L1360 1205" fill="none" ${st(z)}/>
+    <rect x="1130" y="1230" width="160" height="150" fill="#1A2747" ${st(z)}/>
+    <g clip-path="url(#dwin)">${inWindow}</g>
+    <path d="M1130 1230 h160 v150 h-160z" fill="none" ${st(z, 1.3)}/>`;
+  if (tile > 0 && tile < 1) s += `<g transform="translate(${900 + 200 * tile} ${1300 + 700 * tile * tile}) rotate(${tile * 400})"><rect x="-40" y="-18" width="80" height="36" fill="#5A3B5E" ${st(z)}/></g>`;
+  return s + front;
+}
+
 // The colander as a prop (Biscuit's helmet / weapon).
 function colanderProp(x, y, s, z, rot = 0) {
   const o = OUTLINE / (s * z);
@@ -171,4 +211,4 @@ function colanderProp(x, y, s, z, rot = 0) {
     <path d="M-95 0 q-30 4 -40 -14 M95 0 q30 4 40 -14" fill="none" stroke="${INK}" stroke-width="${o}" stroke-linecap="round"/></g>`;
 }
 
-if (typeof module !== 'undefined') module.exports = { STAGE_DEFS, eyeShine, biscuitRear, extNight, bedroom, doorScene, pov, blinkAt, colanderProp };
+if (typeof module !== 'undefined') module.exports = { STAGE_DEFS, eyeShine, biscuitRear, extNight, bedroom, doorScene, pov, blinkAt, colanderProp, roofNight };
