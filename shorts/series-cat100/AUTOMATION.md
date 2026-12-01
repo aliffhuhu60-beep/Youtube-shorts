@@ -3,6 +3,10 @@
 Series rules: `SERIES_PROMPT.md` (this series only). Runbook followed by the scheduled tasks (Malaysia time, UTC+8). Branch: `claude/cool-goldberg-8xy8t5`.
 Channel: Wondrift (`UCO8v8jQ9nmlJ-igC-THuZdw`), playlist `PLZNG7U0wk7sY`.
 
+> **Sejak Day 6 (2 Dis 2026):** kedua-dua tugasan berjalan sebagai sesi baharu dalam Claude Project "YOUTUBE", jadi tiada fail yang dikongsi antara 5 petang dan 7:07 malam.
+> 5 petang: hasilkan episod, kemudian upload **private** sekali sahaja dan simpan `day<NN>/upload.json` (`video_id`, `title`, `uploaded_at`), commit dan push.
+> 7:07 malam: **jangan upload semula**. Baca `upload.json`, tukar video itu kepada public, tambah ke playlist, tambah baris tracker, commit dan push.
+
 ## 17:00 MYT — decide & produce Day N+1
 1. `git fetch origin claude/cool-goldberg-8xy8t5 && git checkout claude/cool-goldberg-8xy8t5 && git pull`.
 2. Find the latest episode `C<N>` in `tracker/video-tracker.csv` (video id in `notes`).
