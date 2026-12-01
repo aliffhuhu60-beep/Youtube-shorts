@@ -61,3 +61,14 @@ Arahan ini HANYA untuk siri 100 Days: Cat Apocalypse di channel Wondrift. Jangan
 - Tajuk: "Day X/100: <hook> 🐱🧟". Kategori Film & Animation (1). Public. Masukkan ke playlist PLZNG7U0wk7sY. Deskripsi: imbas undian, soalan A/B, fakta kucing, kredit "AI voice · original animation, music & sound", hashtag #shorts #cats #zombieapocalypse #100days #catapocalypse #animation #wondrift.
 - Jadual automatik dan langkah terperinci: shorts/series-cat100/AUTOMATION.md (5 petang: undian dan pengeluaran; 7:07 malam: upload).
 - Catat setiap episod dalam tracker/video-tracker.csv (ID baris C<N>).
+
+9. RENTAK MODERN STORY ARC (rujukan: "Panduan Lengkap Modern Story Arc.pdf" dalam Project YOUTUBE)
+Lapisan rentak sahaja. Susunan format di bahagian 5 tetap sama; ini menetapkan masa dan tenaga setiap bahagian.
+- Hook 0–5 s (tenaga 70): cop "DAY X OF 100" + lencana undian, dan baris ke-2 terus letak bahaya/pertaruhan di skrin (sambungan cliffhanger). Tiada baris suasana yang tenang.
+- Peak pertama 5–15 s (90): satu kejutan sebelum saat ke-15 (Shambler muncul, sesuatu runtuh, Biscuit tersangkut, loceng Bean). Kamera kejutan.
+- Release 15–28 s (50): perlahankan; kad CAT FACT di sini, menerangkan CARA mereka survive peak tadi. Close-up stabil + orbit perlahan.
+- Re-hook / mini-peak ~25–32 s (85): halangan atau twist baharu (bunyi baru, laluan tertutup, petunjuk tuan rumah / cahaya). Tukar sudut dan tenaga kamera.
+- Resolusi pantas, 5–7 s terakhir cerita (90): cliffhanger tajam (push-in ke objek misteri) terus ke kad A/B. Baris A/B ≤ 4 s; baris Subscribe ≤ 4 s.
+- Pencetus peak: momen kontras, pendapat kontrarian yang disokong fakta kucing benar, atau angka spesifik yang mengejutkan.
+- Semak sebelum render penuh: 5 s pertama terus pada bahaya; ada kejutan sebelum 15 s; rentak berubah setiap 20–30 s; penutup tidak meleret.
+- Laporan kepada Aliff: senaraikan setiap beat arc dengan cap masanya (dari durations.txt).

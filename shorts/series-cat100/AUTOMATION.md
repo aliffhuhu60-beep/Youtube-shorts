@@ -14,6 +14,8 @@ Channel: Wondrift (`UCO8v8jQ9nmlJ-igC-THuZdw`), playlist `PLZNG7U0wk7sY`.
    `DAY N. You chose: <option>` — or `DAY N.` when decided by Wondrift — one real cat fact, cliffhanger, A/B choice line
    with `|| -`, and the subscribe line `Subscribe, so you don't miss day <N+1>. ... || -`).
    Keep continuity with previous episodes (characters, Bean's bell, Biscuit's colander, the missing humans).
+   **Pace it with the Modern Story Arc** (`SERIES_PROMPT.md` §9): danger in the first 5 s, a shock before 15 s, cat fact as the
+   release (15–28 s), a re-hook around 25–32 s, and a tight ending (A/B line ≤ 4 s, subscribe ≤ 4 s). Report each beat's timestamp.
 5. Tooling (fresh container): `python3 -m venv .venv && .venv/bin/pip install -q kokoro-onnx soundfile`, then download
    `kokoro-v1.0.onnx` + `voices-v1.0.bin` from https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 into `models/`.
 6. Voice: `.venv/bin/python tools/voice_kokoro.py $E/script.txt --out $E --voice af_heart --lang en-us --speed 0.92`.
