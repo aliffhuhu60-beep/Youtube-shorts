@@ -162,7 +162,7 @@ function pov(t, z, o = {}) {
 // Rooftop at night. Ridge at y=1000 (x -400..1500), dormer window ~x1200, street far below (y>1650),
 // far light beacon at (2700,1380). o.front = extra SVG drawn on top (cats), o.inWindow = SVG clipped to the window opening.
 function roofNight(t, z, o = {}) {
-  const { front = '', inWindow = '', tile = 0, beacon = 1, crowd = 1 } = o;
+  const { front = '', inWindow = '', tile = 0, beacon = 1, crowd = 1, vent = false, crowdLook = 0 } = o;
   let s = skyGrad('skyR', '#060A1E', '#1C1840', '#4A2A55') + `
     <rect x="-1500" y="-900" width="5200" height="3800" fill="url(#skyR)"/>
     <circle cx="380" cy="330" r="380" fill="url(#moon)"/><circle cx="380" cy="330" r="95" fill="#F3F7FF"/>
@@ -195,7 +195,46 @@ function roofNight(t, z, o = {}) {
     <rect x="1130" y="1230" width="160" height="150" fill="#1A2747" ${st(z)}/>
     <g clip-path="url(#dwin)">${inWindow}</g>
     <path d="M1130 1230 h160 v150 h-160z" fill="none" ${st(z, 1.3)}/>`;
+  if (vent) s += `<rect x="260" y="1160" width="220" height="150" rx="10" fill="#241634" ${st(z)}/>
+    ${[0, 1, 2, 3].map(i => `<rect x="${280 + i * 50}" y="1178" width="26" height="114" fill="#0B0912" ${st(z, .6)}/>`).join('')}
+    <path d="M430 1178 l26 0 l-30 114 l-26 0z" fill="#3A2C4E" ${st(z, .6)}/>
+    <path d="M396 1176 v118" stroke="#FFC26B" stroke-width="4" opacity=".0"/>`;
+  if (crowdLook > 0) s += `<g opacity="${crowdLook}">${Array.from({length: 22}, (_, i) => `<circle cx="${-1100 + i * 210 + 40 * Math.sin(i * 7)}" cy="${2180 + (i % 3) * 30 - 150}" r="34" fill="url(#glowY)"/>`).join('')}</g>`;
   if (tile > 0 && tile < 1) s += `<g transform="translate(${900 + 200 * tile} ${1300 + 700 * tile * tile}) rotate(${tile * 400})"><rect x="-40" y="-18" width="80" height="36" fill="#5A3B5E" ${st(z)}/></g>`;
+  return s + front;
+}
+
+// Attic at night: beams, boxes, moonlight shafts through the vent slats, floating dust, the humans' note.
+// o.front = SVG on top (cats); o.note (0..1 glow of the note); o.eyes (0..1 the stranger's eyes; blink by o.blink)
+function atticNight(t, z, o = {}) {
+  const { front = '', note = 0, eyes = 0, blink = 0 } = o;
+  let s = `<defs><linearGradient id="atw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140F1E"/><stop offset="1" stop-color="#251A30"/></linearGradient>
+      <linearGradient id="shaft" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#BFD7FF" stop-opacity=".42"/><stop offset="1" stop-color="#BFD7FF" stop-opacity="0"/></linearGradient></defs>
+    <rect x="-1200" y="-800" width="4200" height="3600" fill="url(#atw)"/>
+    <path d="M-600 1500 L900 200 L2400 1500" fill="none" stroke="#3B2A40" stroke-width="90"/>
+    <path d="M-600 1500 L900 200 L2400 1500" fill="none" ${st(z)}/>
+    ${[-200, 200, 600, 1200, 1600, 2000].map(x => `<path d="M${x} ${1500 - Math.max(0, 1300 - Math.abs(x - 900) * 1.15)} V1500" stroke="#2E2236" stroke-width="40"/>`).join('')}
+    <rect x="-1200" y="1500" width="4200" height="1200" fill="#1B1322"/>
+    ${Array.from({length: 10}, (_, i) => `<path d="M-1200 ${1540 + i * 60 + i * i * 4} H3000" stroke="#0E0A12" stroke-width="${ow(z) * .5}"/>`).join('')}
+    <rect x="1320" y="760" width="200" height="140" fill="#0B1028" ${st(z)}/>
+    ${[0, 1, 2, 3].map(i => `<rect x="${1335 + i * 46}" y="772" width="22" height="116" fill="#9FC3FF" opacity=".55"/>`).join('')}
+    <path d="M1320 760 L1520 760 L700 1700 L120 1700 Z" fill="url(#shaft)"/>
+    <rect x="1400" y="1260" width="300" height="240" fill="#4A3426" ${st(z)}/><path d="M1400 1340 h300" ${st(z, .7)}/>
+    <rect x="1560" y="1080" width="220" height="180" fill="#5A3E2C" ${st(z)}/>
+    <path d="M-150 1500 v-260 h220 v260 M-150 1300 h220 M-130 1240 v-180" fill="#3A2A22" ${st(z)}/>
+    <rect x="-450" y="1180" width="260" height="320" fill="#2C2033" ${st(z)}/>`;
+  // the note on the floor, in the moonlight
+  s += `<g transform="translate(620 1560) rotate(-8)"><circle r="${150 + 30 * note}" fill="url(#glowY)" opacity="${.35 * note}"/>
+      <rect x="-120" y="-70" width="240" height="140" rx="6" fill="#F4EDE1" ${st(z)}/>
+      ${[-35, -5, 25].map(y => `<path d="M-90 ${y} q40 -10 80 0 t80 0" fill="none" stroke="#3A2A55" stroke-width="5" opacity=".75"/>`).join('')}
+      <path d="M60 40 q12 -16 22 0 q10 -16 22 0 q-10 18 -22 26 q-12 -8 -22 -26z" fill="#E63946"/></g>`;
+  // floating dust in the moonlight
+  s += Array.from({length: 60}, (_, i) => { const x = 200 + ((i * 197) % 1300), y = 800 + ((i * 331 + t * 30 * (1 + i % 3)) % 900);
+    return `<circle cx="${x + 10 * Math.sin(t + i)}" cy="${y}" r="${2 + i % 3}" fill="#DCE8FF" opacity="${.2 + (i % 4) * .1}"/>`; }).join('');
+  // the stranger's eyes in the far dark corner
+  if (eyes > 0) { const open = Math.max(.06, 1 - blink);
+    s += [[-40, 0], [40, 0]].map(([dx]) => `<circle cx="${2050 + dx}" cy="1260" r="70" fill="url(#glowY)" opacity="${.8 * eyes}"/>
+      <ellipse cx="${2050 + dx}" cy="1260" rx="22" ry="${26 * open}" fill="#F4FF9A" opacity="${eyes}"/><ellipse cx="${2050 + dx}" cy="1260" rx="6" ry="${22 * open}" fill="#17131C" opacity="${eyes}"/>`).join(''); }
   return s + front;
 }
 
@@ -211,4 +250,4 @@ function colanderProp(x, y, s, z, rot = 0) {
     <path d="M-95 0 q-30 4 -40 -14 M95 0 q30 4 40 -14" fill="none" stroke="${INK}" stroke-width="${o}" stroke-linecap="round"/></g>`;
 }
 
-if (typeof module !== 'undefined') module.exports = { STAGE_DEFS, eyeShine, biscuitRear, extNight, bedroom, doorScene, pov, blinkAt, colanderProp, roofNight };
+if (typeof module !== 'undefined') module.exports = { STAGE_DEFS, eyeShine, biscuitRear, extNight, bedroom, doorScene, pov, blinkAt, colanderProp, roofNight, atticNight };
