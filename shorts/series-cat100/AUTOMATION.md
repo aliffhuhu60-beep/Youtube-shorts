@@ -1,6 +1,6 @@
 # Daily automation — 100 Days: Cat Apocalypse
 
-Runbook followed by the scheduled tasks (Malaysia time, UTC+8). Branch: `claude/cool-goldberg-8xy8t5`.
+Series rules: `SERIES_PROMPT.md` (this series only). Runbook followed by the scheduled tasks (Malaysia time, UTC+8). Branch: `claude/cool-goldberg-8xy8t5`.
 Channel: Wondrift (`UCO8v8jQ9nmlJ-igC-THuZdw`), playlist `PLZNG7U0wk7sY`.
 
 ## 17:00 MYT — decide & produce Day N+1

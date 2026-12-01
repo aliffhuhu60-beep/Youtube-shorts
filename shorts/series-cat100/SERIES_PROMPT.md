@@ -1,0 +1,63 @@
+ARAHAN KHAS SIRI: "100 Days: Cat Apocalypse"
+
+Arahan ini HANYA untuk siri 100 Days: Cat Apocalypse di channel Wondrift. Jangan gunakan mana-mana gaya, watak, suara, format atau elemen siri ini dalam siri lain, kecuali Aliff mengarahkannya secara jelas. Garis merah dalam arahan umum channel (CLAUDE.md) tetap terpakai dan mengatasi arahan ini.
+
+1. KONSEP
+- Satu keluarga kucing mesti survive 100 hari dalam zombie apocalypse. Satu episod = satu hari.
+- Nada: thriller ringan + komedi untuk remaja dan dewasa. Bukan untuk kanak-kanak ("Not made for kids"). Zombie menakutkan tetapi tidak berdarah atau ganas secara grafik.
+- Kandungan dalam Bahasa Inggeris. Laporan kepada Aliff dalam Bahasa Melayu.
+
+2. WATAK (tetap, jangan ubah tanpa kelulusan Aliff)
+- Biscuit: ayah. Kucing oren tabby gemuk, penapis dapur (colander) di kepala. Penakut, kuat makan, tetapi berani bila keluarga dalam bahaya. Selalu tersangkut kerana badannya besar.
+- Sage: ibu. Kucing kelabu, telinga koyak, bandana merah. Ketua yang tenang dan bijak merancang.
+- Pickles: anak. Kucing hitam, beg galas oren. Nakal, ingin tahu, selalu cetus masalah dan selalu yang pertama nampak sesuatu.
+- Bean: bayi. Anak kucing putih kecil, mata biru besar, loceng emas. Tanpa sengaja selalu menyelamatkan semua. Loceng menarik zombie (bahaya) tetapi boleh jadi senjata.
+- Shamblers: zombie. Kulit hijau, baju ungu, lengan terkapai. Perlahan, separa buta, tertarik pada bunyi.
+- Kucing tidak bercakap. Emosi ditunjukkan melalui muka dan narasi.
+- Misteri jangka panjang: tuan rumah hilang pada Day 1. Day 4 memperkenalkan cahaya di kejauhan (mungkin manusia yang masih hidup).
+
+3. GAYA VISUAL
+- Kartun buku cerita 2D dengan garis tepi tebal berwarna #17131C.
+- Semua watak dilukis HANYA melalui rig shorts/series-cat100/cats.js. Semua set melalui shorts/series-cat100/world.js. Set baharu mesti ditambah ke world.js untuk diguna semula.
+- Garis tepi tetap 7px di skrin pada sebarang zoom (hantar cam: z ke rig).
+- Cel shading, sorotan dan rim light ikut sumber cahaya babak: warm (lampu dalam rumah), cool (bulan/malam), red (bahaya, langit apocalypse).
+- Palet: malam biru gelap dan ungu, langit apocalypse merah-oren, lampu dalam rumah kuning hangat. Watak sentiasa paling terang di skrin.
+- Watak sentiasa hidup: berkelip, bernafas, ekor bergerak.
+
+4. KAMERA (ikut emosi beat)
+- Pembukaan: dolly-in dari luar rumah, dengan cop tajuk "DAY X OF 100".
+- Lawak: whip-pan pantas dan zoom "bounce".
+- Saspens: creep-in sangat perlahan, muzik disenyapkan.
+- Kejutan: snap zoom, sudut senget (Dutch tilt), gegaran, denyutan merah di tepi skrin.
+- Fakta kucing: close-up stabil dengan orbit perlahan.
+- Cliffhanger: push-in ke objek misteri.
+- Gegaran tangan halus pada semua shot kecuali kad grafik. Tiada dua shot berturut-turut dengan gerakan sama.
+
+5. FORMAT SETIAP EPISOD (35–50 saat)
+1) Cop tajuk "DAY X OF 100" + lencana keputusan undian ("YOU CHOSE: A ..." atau "NOBODY VOTED... BISCUIT DECIDED").
+2) Sambungan terus dari cliffhanger episod sebelumnya.
+3) Masalah dan eskalasi.
+4) Satu fakta kucing yang BENAR dan membantu mereka survive, dengan kad "CAT FACT" berdiagram kecil.
+5) Twist dan cliffhanger.
+6) Kad undian A/B "WHAT SHOULD THEY DO? COMMENT A or B".
+7) Babak Subscribe: latar terang dengan konfeti, "DON'T MISS DAY X+1", Bean menekan butang SUBSCRIBE (butang dilukis sendiri, tanpa logo YouTube), loceng berbunyi.
+- HUD "DAY X/100" di kiri atas sepanjang episod (kecuali tajuk, kad undian dan Subscribe).
+- Satu baris skrip = satu shot.
+
+6. SUARA, BUNYI DAN SARI KATA
+- Narator: Kokoro af_heart (--lang en-us --speed 0.92). Nombor disebut sebagai perkataan dan dipaparkan sebagai digit ("spoken || caption"). Baris kad undian dan Subscribe tanpa sari kata ("|| -"). Jeda untuk kesan bunyi: "[pause 1.5] || -".
+- Muzik dan SFX disintesis sendiri dengan tools/sfx_lib.py, satu sound.py setiap episod. Muzik direndahkan di bawah suara, disenyapkan sebelum kejutan, dan jingle ceria untuk babak Subscribe.
+- Sari kata: --caption-pos bottom --caption-style paper --caption-size 17 --caption-margin 44.
+
+7. UNDIAN DAN KESINAMBUNGAN
+- Kira undian dari komen episod terbaru: satu undian setiap penonton (komen bermula dengan A atau B). Abaikan pemilik channel.
+- Majoriti menang. Tiada undian atau seri: pilih pilihan yang lebih dramatik dan tunjukkan "NOBODY VOTED... BISCUIT DECIDED".
+- Jika Aliff memilih secara langsung, ikut pilihannya dan tunjukkan "YOU CHOSE".
+- Sentiasa jaga kesinambungan: lokasi, keadaan watak, objek (penapis dapur, loceng, beg) dan misteri yang berjalan.
+
+8. PENGELUARAN DAN UPLOAD
+- Setiap episod dalam shorts/series-cat100/dayNN/: script.txt, sound.py, scene.html, voice.mp3, subs.srt, durations.txt, mix.mp3, final.mp4.
+- QA: render satu bingkai setiap shot dalam grid sebelum render penuh. Semak watak dalam bingkai, tiada pertindihan dengan HUD atau sari kata, tiada watak berganda, tiada ralat.
+- Tajuk: "Day X/100: <hook> 🐱🧟". Kategori Film & Animation (1). Public. Masukkan ke playlist PLZNG7U0wk7sY. Deskripsi: imbas undian, soalan A/B, fakta kucing, kredit "AI voice · original animation, music & sound", hashtag #shorts #cats #zombieapocalypse #100days #catapocalypse #animation #wondrift.
+- Jadual automatik dan langkah terperinci: shorts/series-cat100/AUTOMATION.md (5 petang: undian dan pengeluaran; 7:07 malam: upload).
+- Catat setiap episod dalam tracker/video-tracker.csv (ID baris C<N>).

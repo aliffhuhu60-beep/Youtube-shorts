@@ -1,4 +1,6 @@
-# 100 Days: Cat Apocalypse — Series Bible
+# 100 Days: Cat Apocalypse — Series Bible (nota latar)
+
+> Arahan rasmi siri ini ialah `SERIES_PROMPT.md`. Fail ini menyimpan latar dan sejarah; jika bercanggah, `SERIES_PROMPT.md` menang.
 
 Siri cerita bersambung di channel **Wondrift**. Satu keluarga kucing perlu survive 100 hari dalam zombie apocalypse.
 Semua watak dilukis dalam kod (`cats.js`) supaya rupa mereka **sama tepat** dalam setiap episod.
