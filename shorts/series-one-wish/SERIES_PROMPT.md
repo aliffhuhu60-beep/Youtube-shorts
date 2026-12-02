@@ -34,9 +34,10 @@ Belum ditetapkan (tanya Aliff): jadual upload, hari upload.
 - PENUTUP: kad nota kertas "ONE WISH / PART N+1" + cop getah merah "SUBSCRIBE" menghentak, bertukar hijau "SUBSCRIBED ✓" (~1.6 s). Tiada logo YouTube.
 
 6. SUARA, BUNYI DAN KAPSYEN
-- Narator: Kokoro am_puck (--lang en-us --speed 1.1), kemudian suara budak:
-  ffmpeg -af "asetrate=48000*1.25,aresample=44100,rubberband=pitch=1.22:tempo=0.8:formant=preserved:pitchq=quality,highpass=f=90,equalizer=f=250:t=q:w=1:g=-3,equalizer=f=4000:t=q:w=1:g=2,loudnorm=I=-14:TP=-1.5"
-  Sasaran: pitch median ~185 Hz, ~190 perkataan/minit. JANGAN suara dalam atau perlahan.
+- Narator (dipilih Aliff, sampel A): Kokoro am_puck (--lang en-us --speed 0.88), kemudian HANYA naikkan pitch secara ringan dengan resample:
+  ffmpeg -af "asetrate=<SR>*1.3,aresample=44100,loudnorm=I=-14:TP=-1.5"  (SR = sample rate voice.mp3 dari voice_kokoro.py, biasanya 48000)
+  Selepas itu bahagikan setiap nilai durations.txt dan masa subs.srt dengan 1.3.
+  JANGAN guna rubberband atau naikkan pitch lebih tinggi: bunyinya jadi robot (ditolak Aliff 2 Dis 2026).
 - Jeda hanya dengan "[pause 0.8] || -" sebelum reveal.
 - Muzik disintesis dalam sound.py: celesta + pad + pizzicato bass, D minor, 110 bpm; nipis selepas peraturan; senyap sebelum reveal; pad gelap selepas reveal.
 - SFX: whoosh + boom (hook), pop, ding, boing, pensel, desing jatuh, percikan bergema, burung, kertas berkeriuk, degupan jantung, boom pada "Run", detik jam, boom akhir, hentakan cop + loceng.
