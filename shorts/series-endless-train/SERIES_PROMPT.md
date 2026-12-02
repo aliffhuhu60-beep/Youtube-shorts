@@ -36,7 +36,7 @@ Pakej gaya asal: skill "blocky-pov-story-shorts" (gaya penyampaian sahaja; jalan
 - Episod baharu dibuka dengan sambungan terus dari misteri episod sebelumnya.
 
 6. SUARA, BUNYI DAN KAPSYEN
-- Narator: Kokoro am_liam (--lang en-us --speed 0.95), kemudian pitch ×1.19 dengan ffmpeg (asetrate=24000*1.19,aresample=44100,atempo=1/1.19) supaya berbunyi seperti budak remaja (~150 Hz).
+- Narator (diubah atas permintaan Aliff, 2 Dis 2026): VoxCPM2 (Apache-2.0), suara budak remaja ~13 tahun (~220 Hz), diklon dari voice/tobi_ref.wav supaya sama dalam setiap ayat dan episod. Jana dengan: .venv-voxcpm/bin/python shorts/series-endless-train/voice/voice_tobi.py epNN (CPU, ~35 s setiap ayat; perlu ~7 GB RAM, tambah swap jika perlu). Jangan guna Kokoro atau ubah pitch untuk siri ini.
 - Ayat sangat pendek (purata 4–6 perkataan). Nombor: "spoken || caption". Baris tanpa kapsyen: "|| -". Jeda: "[pause 1.0] || -".
 - Muzik disintesis dalam sound.py: kotak muzik + pad (Ab major), versi gelap selepas insiden, versi bintang selepas reveal, pad sahaja semasa twist. Bunyi roda "tak-tak" berterusan selagi kereta api bergerak.
 - SFX: whoosh+boom pada hook, pop pada fakta lucu, ding pada jenaka, 3 ketukan, creak pintu, senyap sebelum reveal, boom + shimmer pada reveal, sub-drop pada twist, degupan jantung, boom akhir, jingle subscribe.
