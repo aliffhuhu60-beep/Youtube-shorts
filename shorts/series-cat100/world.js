@@ -207,7 +207,7 @@ function roofNight(t, z, o = {}) {
 // Attic at night: beams, boxes, moonlight shafts through the vent slats, floating dust, the humans' note.
 // o.front = SVG on top (cats); o.note (0..1 glow of the note); o.eyes (0..1 the stranger's eyes; blink by o.blink)
 function atticNight(t, z, o = {}) {
-  const { front = '', note = 0, eyes = 0, blink = 0 } = o;
+  const { front = '', note = 0, eyes = 0, blink = 0, hatch = -1, noteOn = true } = o;
   let s = `<defs><linearGradient id="atw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140F1E"/><stop offset="1" stop-color="#251A30"/></linearGradient>
       <linearGradient id="shaft" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#BFD7FF" stop-opacity=".42"/><stop offset="1" stop-color="#BFD7FF" stop-opacity="0"/></linearGradient></defs>
     <rect x="-1200" y="-800" width="4200" height="3600" fill="url(#atw)"/>
@@ -223,8 +223,10 @@ function atticNight(t, z, o = {}) {
     <rect x="1560" y="1080" width="220" height="180" fill="#5A3E2C" ${st(z)}/>
     <path d="M-150 1500 v-260 h220 v260 M-150 1300 h220 M-130 1240 v-180" fill="#3A2A22" ${st(z)}/>
     <rect x="-450" y="1180" width="260" height="320" fill="#2C2033" ${st(z)}/>`;
+  // the attic hatch in the floor (Day 6): hatch >= 0 draws it, value = how far it jumps up (0..1)
+  if (hatch >= 0) s += atticHatch(t, z, hatch);
   // the note on the floor, in the moonlight
-  s += `<g transform="translate(620 1560) rotate(-8)"><circle r="${150 + 30 * note}" fill="url(#glowY)" opacity="${.35 * note}"/>
+  if (noteOn) s += `<g transform="translate(620 1560) rotate(-8)"><circle r="${150 + 30 * note}" fill="url(#glowY)" opacity="${.35 * note}"/>
       <rect x="-120" y="-70" width="240" height="140" rx="6" fill="#F4EDE1" ${st(z)}/>
       ${[-35, -5, 25].map(y => `<path d="M-90 ${y} q40 -10 80 0 t80 0" fill="none" stroke="#3A2A55" stroke-width="5" opacity=".75"/>`).join('')}
       <path d="M60 40 q12 -16 22 0 q10 -16 22 0 q-10 18 -22 26 q-12 -8 -22 -26z" fill="#E63946"/></g>`;
@@ -250,4 +252,77 @@ function colanderProp(x, y, s, z, rot = 0) {
     <path d="M-95 0 q-30 4 -40 -14 M95 0 q30 4 40 -14" fill="none" stroke="${INK}" stroke-width="${o}" stroke-linecap="round"/></g>`;
 }
 
-if (typeof module !== 'undefined') module.exports = { STAGE_DEFS, eyeShine, biscuitRear, extNight, bedroom, doorScene, pov, blinkAt, colanderProp, roofNight, atticNight };
+
+// Attic floor hatch (Day 6). lift 0..1: the lid jumps up and dust puffs out.
+function atticHatch(t, z, lift = 0) {
+  const a = -14 * lift, dy = -26 * lift;
+  return `<path d="M880 1640 L1180 1640 L1220 1720 L840 1720 Z" fill="#07050A" ${st(z)}/>
+    ${lift > .05 ? `<path d="M880 1640 L1180 1640 L1220 1720 L840 1720 Z" fill="#FF5E5B" opacity="${.25 * lift}"/>` : ''}
+    <g transform="translate(0 ${dy}) rotate(${a} 1030 1720)">
+      <path d="M880 1636 L1180 1636 L1220 1716 L840 1716 Z" fill="#4A3426" ${st(z)}/>
+      <path d="M900 1662 H1192 M890 1690 H1205" stroke="${INK}" stroke-width="${ow(z) * .5}"/>
+      <rect x="1010" y="1670" width="44" height="16" rx="8" fill="#9AA3B0" ${st(z, .6)}/></g>
+    ${lift > .05 ? Array.from({length: 10}, (_, i) => `<circle cx="${860 + i * 38}" cy="${1700 - 40 * lift - (i % 3) * 18}" r="${14 + (i % 4) * 6}" fill="#B9A9C9" opacity="${.35 * lift}"/>`).join('') : ''}`;
+}
+
+// The stranger (Day 6): kept as a shadow with glowing eyes — its full look is not revealed yet.
+function shadowCat(o = {}) {
+  const { x = 0, y = 0, s = 1, cam = 1, eyes = 1, blink = 0, tail = 0, look = 0, flip = false, walk = 0 } = o;
+  const k = s, w = .82, o2 = OUTLINE / (k * cam), hy = -205;
+  const stk = `stroke="${INK}" stroke-width="${o2}" stroke-linejoin="round"`;
+  const bodyD = `M${-75 * w} 0 Q${-95 * w} -110 ${-40 * w} -150 L${40 * w} -150 Q${95 * w} -110 ${75 * w} 0 Z`;
+  const ta = 22 * Math.sin(tail), tailD = `M${60 * w} -40 Q${170 * w} ${-40 + ta} ${150 * w} ${-200 + ta * 2}`;
+  const bob = 6 * Math.abs(Math.sin(walk));
+  const open = Math.max(.06, 1 - blink);
+  return `<g transform="translate(${x} ${y - bob}) scale(${flip ? -k : k} ${k})">
+    <ellipse cx="0" cy="${6 + bob / k}" rx="80" ry="14" fill="#000" opacity=".4"/>
+    <path d="${tailD}" fill="none" stroke="${INK}" stroke-width="${16 + 2 * o2}" stroke-linecap="round"/>
+    <path d="${tailD}" fill="none" stroke="#0D0A14" stroke-width="16" stroke-linecap="round"/>
+    <path d="${bodyD}" fill="#0D0A14" ${stk}/><path d="${bodyD}" fill="none" stroke="#7FD1FF" stroke-width="6" opacity=".35" transform="translate(-5 -3)"/>
+    <path d="M-80 ${hy - 20} L-66 ${hy - 112} L-22 ${hy - 62} Z M80 ${hy - 20} L66 ${hy - 112} L22 ${hy - 62} Z" fill="#0D0A14" ${stk}/>
+    <ellipse cx="0" cy="${hy}" rx="86" ry="72" fill="#0D0A14" ${stk}/>
+    <ellipse cx="0" cy="${hy}" rx="86" ry="72" fill="none" stroke="#7FD1FF" stroke-width="6" opacity=".3" transform="translate(-6 -5)"/>
+    ${[-1, 1].map(sx => `<circle cx="${sx * 34 + look * 8}" cy="${hy - 6}" r="${54}" fill="url(#glowY)" opacity="${.75 * eyes}"/>
+      <ellipse cx="${sx * 34 + look * 8}" cy="${hy - 6}" rx="19" ry="${23 * open}" fill="#F4FF9A" opacity="${eyes}"/>
+      <ellipse cx="${sx * 34 + look * 10}" cy="${hy - 6}" rx="5" ry="${19 * open}" fill="${INK}" opacity="${eyes}"/>`).join('')}
+  </g>`;
+}
+
+// Inside the attic, looking out of the gable window at the sea and the lighthouse (Day 6).
+// o.sill = SVG on the sill (silhouettes); o.beam = beam angle (rad, 0 = pointing at camera); o.flash 0..1
+function atticWindowSea(t, z, o = {}) {
+  const { sill = '', beam = 0, flash = 0 } = o;
+  const LX = 800, LY = 760;
+  const bx = Math.sin(beam), bw = .5 + .5 * Math.cos(beam);
+  const beamD = `M${LX} ${LY} L${LX + 1600 * bx - 120} ${LY - 260 * Math.cos(beam) - 30} L${LX + 1600 * bx + 120 + 200 * bw} ${LY - 260 * Math.cos(beam) + 120} Z`;
+  let s = skyGrad('skyW', '#060A1E', '#1C1840', '#3E2752') + `
+    <defs><clipPath id="gwin"><path d="M160 1180 V640 L540 330 L920 640 V1180 Z"/></clipPath>
+      <linearGradient id="seaW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B2A55"/><stop offset="1" stop-color="#0A1030"/></linearGradient></defs>
+    <rect x="-1200" y="-800" width="3600" height="3600" fill="#120D1A"/>
+    <g clip-path="url(#gwin)">
+      <rect x="0" y="200" width="1100" height="1000" fill="url(#skyW)"/>
+      <circle cx="330" cy="520" r="230" fill="url(#moon)"/><circle cx="330" cy="520" r="56" fill="#F3F7FF"/>
+      ${Array.from({length: 30}, (_, i) => `<circle cx="${180 + (i * 137) % 740}" cy="${360 + (i * 89) % 380}" r="${1.5 + i % 3}" fill="#fff" opacity="${.3 + .3 * Math.sin(t * 2 + i)}"/>`).join('')}
+      <rect x="0" y="860" width="1100" height="340" fill="url(#seaW)"/>
+      ${Array.from({length: 9}, (_, i) => `<path d="M${120 + ((i * 173 + t * 30) % 820)} ${890 + i * 32} q20 -8 40 0 t40 0" fill="none" stroke="#9FC3FF" stroke-width="3" opacity=".45"/>`).join('')}
+      <path d="M620 870 Q700 800 760 812 Q860 790 960 840 V900 H600 Z" fill="#0E0B1C" ${st(z, .7)}/>
+      <path d="M${LX} ${LY} L${LX + 2000 * bx} ${LY - 400} L${LX + 2000 * bx} ${LY + 300} Z" fill="none"/>
+      <path d="${beamD}" fill="#FFF3B0" opacity="${.35 + .4 * bw}"/>
+      <rect x="${LX - 20}" y="${LY}" width="40" height="70" fill="#E8E2D6" ${st(z, .6)}/>
+      <path d="M${LX - 20} ${LY + 22} h40 M${LX - 20} ${LY + 46} h40" stroke="#E63946" stroke-width="10"/>
+      <rect x="${LX - 16}" y="${LY - 22}" width="32" height="22" fill="#FFF3B0" ${st(z, .5)}/>
+      <path d="M${LX - 24} ${LY - 22} L${LX} ${LY - 40} L${LX + 24} ${LY - 22} Z" fill="#2A2140" ${st(z, .5)}/>
+      <circle cx="${LX}" cy="${LY - 11}" r="${40 + 60 * bw}" fill="#FFF3B0" opacity="${.25 + .5 * bw}"/>
+    </g>
+    <path d="M160 1180 V640 L540 330 L920 640 V1180 Z" fill="none" stroke="#3A2A22" stroke-width="44"/>
+    <path d="M540 340 V1180 M160 820 H920" stroke="#3A2A22" stroke-width="22"/>
+    <path d="M160 1180 V640 L540 330 L920 640 V1180 Z" fill="none" ${st(z, 1.2)}/>
+    <rect x="80" y="1180" width="920" height="70" fill="#4A3426" ${st(z)}/>
+    <rect x="-1200" y="1250" width="3600" height="1400" fill="#1B1322"/>
+    <path d="M160 1180 L540 2000 L920 1180 Z" fill="#BFD7FF" opacity=".06"/>`;
+  s += sill;
+  if (flash > 0) s += `<rect x="-1200" y="-800" width="3600" height="3600" fill="#FFF8D6" opacity="${flash}"/>`;
+  return s;
+}
+
+if (typeof module !== 'undefined') module.exports = { STAGE_DEFS, eyeShine, biscuitRear, extNight, bedroom, doorScene, pov, blinkAt, colanderProp, roofNight, atticNight, atticHatch, shadowCat, atticWindowSea };

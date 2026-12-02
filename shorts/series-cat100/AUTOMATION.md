@@ -39,3 +39,9 @@ Channel: Wondrift (`UCO8v8jQ9nmlJ-igC-THuZdw`), playlist `PLZNG7U0wk7sY`.
 3. Add row `C<N>` to the tracker, commit + push, post the link in the conversation.
 4. Quota note: ~1,600 units per upload, resets 16:00 MYT. If `quotaExceeded`, retry once after 30 min, else report.
    Leave the rest of the daily quota for the second series.
+
+## Staging fallback (sejak Day 6)
+vidIQ `vidiq_video_upload` (localFile) kini menolak sandbox cloud ("cannot reach vidIQ storage"). Laluan yang berjaya:
+1. Composio workbench: `requests.post(BACKEND_URL + "/api/v3/tool_router/internal/presigned_url", json={"operation": "upload"})` → `upload_url` + `key`.
+2. Dari bekas ini: `curl -X PUT -H "Content-Type: video/mp4" --upload-file final.mp4 "<upload_url>"` (HTTP 200).
+3. `YOUTUBE_MULTIPART_UPLOAD_VIDEO` dengan `videoFile.s3key = <key>`.
