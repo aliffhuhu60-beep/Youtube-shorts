@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: Nunito; font-weight: 900; src: url(../lib/nunito-latin-900-normal.woff2) format('woff2'); }
+html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #000; font-family: Nunito; }
+canvas { position: absolute; left: 0; top: 0; }
+#vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.55) 100%); }
+#grade { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light; background: linear-gradient(180deg, rgba(255,190,120,0.10), rgba(60,40,120,0.10)); }
+#flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+#black { position: absolute; inset: 0; background: #000; opacity: 0; }
+#cap { position: absolute; left: 0; right: 0; top: 1150px; text-align: center; font-weight: 900; font-size: 104px; color: #E0FF00; letter-spacing: 1px;
+  -webkit-text-stroke: 7px #000; paint-order: stroke fill; text-shadow: 0 8px 18px rgba(0,0,0,0.45); transform-origin: 50% 50%; }
+#tag { position: absolute; left: 56px; top: 150px; padding: 14px 26px; border-radius: 22px; background: rgba(20,16,28,0.72); color: #f3e6c8; font-size: 40px; letter-spacing: 3px; opacity: 0; }
+#tag b { color: #E0FF00; }
+#sub { position: absolute; left: 50%; top: 260px; transform: translateX(-50%); display: flex; align-items: center; gap: 22px; padding: 22px 40px; border-radius: 60px; background: #c0392b; color: #fff; font-size: 54px; opacity: 0; box-shadow: 0 10px 30px rgba(0,0,0,0.4); white-space: nowrap; }
+#subend { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(ellipse at 50% 50%, rgba(20,16,28,0.35), rgba(20,16,28,0.8)); opacity: 0; }
+#subend .t1 { color: #f3e6c8; font-size: 76px; letter-spacing: 4px; margin-bottom: 50px; -webkit-text-stroke: 4px #000; paint-order: stroke fill; }
+#subend .row { position: relative; display: flex; align-items: center; gap: 34px; }
+#sbtn { padding: 40px 80px; border-radius: 80px; background: #c0392b; color: #fff; font-size: 92px; letter-spacing: 2px; box-shadow: 0 14px 0 #7a1f17, 0 24px 40px rgba(0,0,0,0.5); }
+#sbtn.on { background: #6e6878; box-shadow: 0 14px 0 #3a3640, 0 24px 40px rgba(0,0,0,0.5); font-size: 80px; }
+#bell { transform-origin: 50% 10%; opacity: 0; }
+#hand { position: absolute; left: 50%; top: 50%; opacity: 0; }
+#hand .f { width: 70px; height: 150px; background: #f2c49b; border: 6px solid #3a2a20; border-radius: 14px; margin-left: 30px; }
+#hand .p { width: 150px; height: 140px; background: #f2c49b; border: 6px solid #3a2a20; border-radius: 22px; margin-top: -20px; }
+#end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #f3e6c8; opacity: 0; }
+#end .t { font-size: 72px; letter-spacing: 6px; } #end .p { font-size: 120px; color: #E0FF00; -webkit-text-stroke: 6px #000; paint-order: stroke fill; }
+</style></head>
+<body>
+<div id="vig"></div><div id="grade"></div>
+<div id="tag">THE ENDLESS TRAIN · <b>PART 1</b></div>
+<div id="sub">▶ SUBSCRIBE · PART 2</div>
+<div id="cap"></div>
+<div id="flash"></div><div id="black"></div>
+<div id="subend"><div class="t1">PART 2 IS COMING</div><div class="row"><div id="sbtn">SUBSCRIBE</div><div id="bell"><svg viewBox="0 0 64 64" width="120" height="120"><path d="M32 6c-2 0-4 2-4 4v2C19 14 14 21 14 30v12l-6 6v3h48v-3l-6-6V30c0-9-5-16-14-18v-2c0-2-2-4-4-4z" fill="#E0FF00" stroke="#000" stroke-width="3"/><circle cx="32" cy="56" r="5" fill="#E0FF00" stroke="#000" stroke-width="3"/></svg></div></div><div id="hand"><div class="f"></div><div class="p"></div></div></div>
+<div id="end"><div class="t">THE ENDLESS TRAIN</div><div class="p">PART 2</div><div class="t" style="font-size:44px;margin-top:20px">SUBSCRIBE SO YOU DON'T MISS IT</div></div>
+<script src="../lib/three.min.js"></script>
+<script src="../blocky.js"></script>
+<script src="../world.js"></script>
+<script>
+const T = THREE, B = Blocky, W = World;
+const renderer = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(1080, 1920);
+renderer.outputEncoding = T.sRGBEncoding; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
+document.body.insertBefore(renderer.domElement, document.body.firstChild);
+const camera = new T.PerspectiveCamera(50, 1080 / 1920, 0.05, 2000);
+
+// ---------- easing / camera helpers ----------
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ease = x => { x = clamp(x); return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
+const eout = x => 1 - Math.pow(1 - clamp(x), 3);
+const lerp = (a, b, k) => a + (b - a) * k;
+const V = (x, y, z) => new T.Vector3(x, y, z);
+const lv = (a, b, k) => a.clone().lerp(b, k);
+let shakeAmt = 0.012;
+function cam(pos, look, fov = 50, roll = 0, t = 0, shake = shakeAmt) {
+  camera.position.copy(pos);
+  camera.position.x += (Math.sin(t * 1.7) * 0.6 + Math.sin(t * 4.3) * 0.25) * shake * 4;
+  camera.position.y += (Math.cos(t * 1.3) * 0.6 + Math.sin(t * 3.7) * 0.25) * shake * 4;
+  camera.fov = fov; camera.updateProjectionMatrix();
+  camera.lookAt(look); camera.rotateZ(roll);
+}
+
+// ---------- build the world ----------
+const C = B.CAST;
+const S = {};
+function place(scene, av, x, y, z, ry = 0) { av.position.set(x, y, z); av.rotation.y = ry; scene.add(av); return av; }
+function seated(scene, av, seat, sd) { place(scene, av, seat.position.x - sd * 0.1, 0, seat.position.z, -sd * Math.PI / 2); B.sit(av); av.position.y = 0.35; return av; }
+
+function buildAll() {
+  S.ext = W.trainExterior(60, 'night');
+  S.extStop = W.trainExterior(12, 'stopped');
+
+  S.home = W.carriage('home');
+  S.home.userData.tobi = place(S.home, B.makeAvatar(C.tobi), 0, 0, 0, 0);
+  S.home.userData.seats.slice(0, 6).forEach((st, i) => { if (i !== 2) seated(S.home, B.passenger(i), st, st.position.x > 0 ? 1 : -1); });
+
+  S.kitchen = W.carriage('kitchen');
+  S.kitchen.userData.cook = place(S.kitchen, B.passenger(3), -0.6, 0, -2.2, -0.9);
+  S.school = W.carriage('school');
+  S.school.userData.kids = [0, 1, 2].map(i => place(S.school, B.passenger(i + 4), (i - 1) * 1.6, 0, -6 + (i % 2) * 0.6, Math.PI));
+  S.library = W.carriage('library');
+  S.library.userData.reader = place(S.library, B.passenger(6), 0.6, 0, -3, 0.4);
+
+  S.knit = W.carriage('plain');
+  const seat = S.knit.userData.seats[3];
+  S.knit.userData.ines = seated(S.knit, B.makeAvatar(C.ines), seat, 1);
+  // the nine-carriage scarf: a wavy chain of striped blocks along the aisle into the distance
+  const scarf = new T.Group(); const cols = ['#c0392b', '#f2c94c', '#2a9d9a', '#f3e6c8'];
+  for (let i = 0; i < 160; i++) { const b = new T.Mesh(rbox(0.7, 0.22, 0.5, 0.06), mat(cols[Math.floor(i / 2) % 4])); b.position.set(Math.sin(i * 0.35) * 0.5, 0.12, seat.position.z + 0.4 - i * 0.48); b.rotation.y = Math.cos(i * 0.35) * 0.4; scarf.add(b); }
+  S.knit.add(scarf);
+  const lap = new T.Mesh(rbox(0.6, 0.2, 0.9, 0.06), mat('#c0392b')); lap.position.set(seat.position.x - 0.5, 1.7, seat.position.z + 0.2); S.knit.add(lap);
+
+  S.pell = W.carriage('plain');
+  S.pell.userData.pell = place(S.pell, B.makeAvatar(C.pell), 0, 0, 2, Math.PI);
+  S.pell.userData.pax = seated(S.pell, B.passenger(2), S.pell.userData.seats[5], 1);
+  const punch = new T.Mesh(rbox(0.5, 0.18, 0.18, 0.05), mat('#c9ccd6', { metalness: 0.7, roughness: 0.3 })); S.pell.userData.punch = punch;
+  S.pell.userData.pell.userData.arms[0].add(punch); punch.position.set(0, -1.15, 0.2);
+
+  S.rule = W.carriage('rule');
+  S.rule.userData.tobi = place(S.rule, B.makeAvatar(C.tobi), 0.6, 0, 1, -0.5);
+
+  S.stopped = W.carriage('home', 'stopped');
+  S.stopped.userData.tobi = place(S.stopped, B.makeAvatar(C.tobi), 0, 0, 0, 0);
+  S.stopped.userData.ines = seated(S.stopped, B.makeAvatar(C.ines), S.stopped.userData.seats[3], 1);
+  S.stopped.userData.pell = place(S.stopped, B.makeAvatar(C.pell), 0.3, 0, 3.2, Math.PI);
+  [0, 1, 4, 5].forEach(i => seated(S.stopped, B.passenger(i), S.stopped.userData.seats[i], S.stopped.userData.seats[i].position.x > 0 ? 1 : -1));
+
+  S.platform = W.platform();
+  S.aisle = W.aisle([20, 15, 10, 5, 2, 1]);
+  S.aisle.userData.tobi = place(S.aisle, B.makeAvatar(C.tobi), 0, 0, 0, Math.PI);
+  S.door = W.engineDoor();
+  S.door.userData.tobi = place(S.door, B.makeAvatar(C.tobi), 0, 0, -1.5, Math.PI);
+  S.cab = W.cab();
+  S.cab.userData.tobi = place(S.cab, B.makeAvatar(C.tobi), -0.9, 0, 2.6, Math.PI);
+}
+
+// ---------- overlays ----------
+const $ = id => document.getElementById(id);
+function overlay(o) {
+  $('flash').style.opacity = o.flash || 0; $('black').style.opacity = o.black || 0;
+  $('tag').style.opacity = o.tag || 0; $('sub').style.opacity = o.sub || 0;
+  $('sub').style.transform = `translateX(-50%) scale(${o.subScale || 1})`;
+  $('end').style.opacity = o.end || 0;
+  const se = $('subend');
+  if (o.subEnd === undefined) { se.style.opacity = 0; return; }
+  const lt = o.subEnd, press = 0.55 * o.subD;
+  se.style.opacity = clamp(lt / 0.25);
+  const btn = $('sbtn'), hand = $('hand'), bell = $('bell');
+  const pk = clamp((lt - press) / 0.12), done = lt > press + 0.06;
+  btn.style.transform = `scale(${(0.7 + 0.3 * eout(lt / 0.35)) * (1 - 0.08 * Math.sin(pk * Math.PI))})`;
+  btn.className = done ? 'on' : '';
+  btn.innerHTML = done ? 'SUBSCRIBED ✓' : 'SUBSCRIBE';
+  const hx = lerp(380, 40, eout((lt - press + 0.5) / 0.45)), hy = lerp(320, 60, eout((lt - press + 0.5) / 0.45)) + Math.sin(pk * Math.PI) * 18;
+  hand.style.transform = `translate(${hx}px, ${hy}px) rotate(-18deg)`;
+  hand.style.opacity = clamp((lt - press + 0.6) / 0.2) * clamp((press + 0.9 - lt) / 0.3);
+  bell.style.transform = done ? `rotate(${Math.sin((lt - press) * 30) * 22 * Math.exp(-(lt - press) * 2.5)}deg) scale(1.15)` : 'rotate(0deg)';
+  bell.style.opacity = clamp((lt - press) / 0.1);
+}
+
+// ---------- timeline ----------
+let starts = [], durs = [], words = [], TOTAL = 0;
+const LINES = [];
+window.setup = async function (data) {
+  durs = data.durations; let acc = 0; starts = durs.map(d => { const s = acc; acc += d; return s; }); TOTAL = acc;
+  if (data.lines) window.setLines(data.lines);
+};
+// caption words: provided by render harness via setLines(); fallback = none
+window.setLines = function (lines) {
+  words = [];
+  lines.forEach((ln, i) => {
+    const cap = (ln.includes('||') ? ln.split('||')[1] : ln).trim();
+    if (cap === '-' || ln.startsWith('[')) return;
+    const ws = cap.split(/\s+/).map(w => w.replace(/[^A-Za-z0-9'’]/g, '').toLowerCase()).filter(Boolean);
+    const weights = ws.map(w => 0.55 + w.length * 0.16); const sum = weights.reduce((a, b) => a + b, 0);
+    const d = durs[i] - 0.18; let t = starts[i] + 0.06;
+    ws.forEach((w, k) => { const dd = d * weights[k] / sum; words.push({ w, t0: t, t1: t + dd }); t += dd; });
+  });
+};
+function caption(t) {
+  const el = $('cap'); let cur = null;
+  for (const w of words) if (t >= w.t0 && t < w.t1 + 0.05) { cur = w; }
+  if (!cur || hideCap) { el.style.opacity = 0; return; }
+  el.style.opacity = 1; el.textContent = cur.w;
+  const k = clamp((t - cur.t0) / 0.12); el.style.transform = `scale(${0.8 + 0.2 * eout(k)})`;
+}
+let hideCap = false;
+
+// ---------- shots: one per narration line ----------
+function idleAll(scene, t, map) { (map || []).forEach(([av, seed, ex]) => B.idle(av, t, seed, ex)); }
+
+const SHOTS = [
+  // 0 HOOK: rushing along the endless train into the fog (vertigo dolly)
+  (lt, d, t, o) => {
+    const s = S.ext; const k = lt / d; o.tag = clamp(lt * 3) * clamp((d + 1.2 - lt) * 2);
+    s.userData.train.position.z = t * 6;
+    cam(V(5.2 - k * 1.2, 3.2 + Math.sin(k * 3) * 0.3, 30 - k * 55), V(1.0, 3.6, -30 - k * 55), lerp(78, 44, ease(k)), -0.18 + k * 0.12, t, 0.02);
+    return s;
+  },
+  // 1 144 carriages: high crane looking down the line
+  (lt, d, t, o) => {
+    const s = S.ext; const k = ease(lt / d); s.userData.train.position.z = t * 6; o.tag = clamp((0.8 - lt) * 2);
+    cam(V(-9 + k * 3, 14 + k * 6, 34), V(0, 2, -90), 48, 0.05, t);
+    return s;
+  },
+  // 2 kitchen / school / sock library: three quick cuts
+  (lt, d, t) => {
+    const part = Math.min(2, Math.floor(lt / (d / 3))); const pl = lt - part * d / 3, pk = pl / (d / 3);
+    if (part === 0) { const s = S.kitchen; B.idle(s.userData.cook, t, 1, 'smile'); s.userData.cook.userData.arms[1].rotation.x = -1 + Math.sin(t * 6) * 0.3; s.userData.tick(t); cam(V(1.5, 3.4, 3 - pk), V(-1.6, 2, -2), 52, 0, t); return s; }
+    if (part === 1) { const s = S.school; s.userData.kids.forEach((a, i) => B.idle(a, t, i * 2, 'neutral')); s.userData.tick(t); cam(V(0, 3.3, 3 - pk * 1.2), V(0, 2.8, -12), 50, 0, t); return s; }
+    const s = S.library; B.idle(s.userData.reader, t, 4, 'smile'); s.userData.tick(t); cam(V(0.2, 2.6, 6 - pk * 1.5), V(0, 2.4, -10), 54, 0.02, t); return s;
+  },
+  // 3 every window shows fog: over-the-shoulder at a window
+  (lt, d, t) => {
+    const s = S.home, tb = s.userData.tobi, k = ease(lt / d); B.resetPose(tb); tb.position.set(1.6, 0, 4.0); tb.rotation.y = Math.PI / 2 + 0.2;
+    B.idle(tb, t, 0, 'neutral'); s.userData.tick(t);
+    cam(V(-0.4, 3.9, 8.4), V(3.0, 2.8, 3.0 - k * 0.4), lerp(46, 38, k), 0, t); return s;
+  },
+  // 4 My name is Tobi. Carriage 62: selfie
+  (lt, d, t) => selfie(S.home, lt, d, t, 'smile', V(0, 0, 0), 0),
+  // 5 Grandma Ines knitting
+  (lt, d, t) => {
+    const s = S.knit, a = s.userData.ines, k = ease(lt / d); B.idle(a, t, 2, 'smile');
+    a.userData.arms.forEach((ar, i) => { ar.rotation.x = -1.1 + Math.sin(t * 9 + i * 3) * 0.12; });
+    s.userData.tick(t); const st = s.userData.seats[3].position;
+    cam(V(st.x - 2.7, 3.6, st.z + 3.6 - k * 0.5), V(st.x, 2.9, st.z), 46, 0, t); return s;
+  },
+  // 6 It is now nine carriages long: low shot down the scarf (deadpan)
+  (lt, d, t) => {
+    const s = S.knit, a = s.userData.ines, k = ease(lt / d); B.idle(a, t, 2, 'smile'); s.userData.tick(t);
+    const st = s.userData.seats[3].position;
+    cam(V(-0.3, 0.6 + k * 0.4, st.z + 2), V(0.2, 0.3, st.z - 40), 52, 0, t, 0.006); return s;
+  },
+  // 7 Mr Pell checks tickets every morning: walking toward camera
+  (lt, d, t) => {
+    const s = S.pell, p = s.userData.pell; B.resetPose(p); p.position.z = 2 - lt * 1.1; p.rotation.y = 0;
+    B.walk(p, t, 0.8); B.setFace(p, 'determined'); s.userData.tick(t);
+    cam(V(0.6, 3.0, p.position.z + 5.5), V(0, 2.6, p.position.z), 46, 0, t); return s;
+  },
+  // 8 Nobody has a ticket. He checks anyway: punch on an empty hand
+  (lt, d, t, o, i) => {
+    const s = S.pell, p = s.userData.pell, pax = s.userData.pax; B.resetPose(p);
+    p.position.set(0.4, 0, s.userData.seats[5].position.z); p.rotation.y = Math.PI / 2;
+    B.idle(p, t, 1, 'determined'); B.idle(pax, t, 3, lt > d * 0.55 ? 'o' : 'neutral');
+    const punchK = clamp((lt - d * 0.5) / 0.2); p.userData.arms[0].rotation.x = -1.3 + Math.sin(punchK * Math.PI) * 0.25;
+    pax.userData.arms[0].rotation.x = -1.2;
+    s.userData.tick(t); const z = s.userData.seats[5].position.z;
+    cam(V(-1.2, 3.3, z + 4.4 - lt * 0.2), V(1.0, 2.4, z), 44, 0, t); return s;
+  },
+  // 9 everybody knows the first rule: slow push toward the plaque
+  (lt, d, t) => {
+    const s = S.rule, tb = s.userData.tobi, k = ease(lt / d); B.idle(tb, t, 0, 'neutral'); tb.userData.turn = -0.6; s.userData.tick(t);
+    cam(V(1.6, 3.0, 5 - k * 1.2), V(-2.4, 3.0, 0), 50, 0, t); return s;
+  },
+  // 10 Never go past carriage 1: insert of the plaque
+  (lt, d, t) => {
+    const s = S.rule, k = ease(lt / d); s.userData.tick(t);
+    cam(V(-0.6 + k * 0.2, 3.2, 0.2), V(-3.2, 3.2, 0), 46 - k * 4, 0, t, 0.006); return s;
+  },
+  // 11 Nobody asks why. Why would you?: selfie shrug
+  (lt, d, t) => { const s = selfie(S.home, lt, d, t, 'neutral', V(0, 0, 0), 0); const u = S.home.userData.tobi.userData; u.arms[0].rotation.z = -0.5 - Math.sin(clamp(lt / 0.5) * Math.PI) * 0.3; return s; },
+  // 12 CTA: subscribe pill over a wave
+  (lt, d, t, o) => {
+    o.sub = clamp(lt * 4) * clamp((d - lt) * 4); o.subScale = 0.9 + 0.1 * eout(lt / 0.3) + Math.sin(lt * 6) * 0.015;
+    const s = selfie(S.home, lt, d, t, 'smile', V(0, 0, 0), 0); const u = S.home.userData.tobi.userData;
+    u.arms[0].rotation.x = -2.6; u.arms[0].rotation.z = -0.3 + Math.sin(t * 10) * 0.35; return s;
+  },
+  // 13 But last night the train did something new: exterior, darker
+  (lt, d, t) => { const s = S.extStop; const k = ease(lt / d); s.userData.train.position.z = 40 + lt * 6; cam(V(9, 3 + k, 30), V(0, 3.5, -30), 44, 0.04, t); return s; },
+  // 14 It stopped.
+  (lt, d, t) => { const s = S.extStop; const k = eout(lt / d); s.userData.train.position.z = 40 + 2.55 * 6 + k * 2; cam(V(11, 3.2, 40), V(0, 3, 14), 44, 0, t, 0.004); return s; },
+  // 15 Trains don't stop... I checked: selfie, shocked
+  (lt, d, t) => selfie(S.stopped, lt, d, t, 'shock', V(0, 0, 0), 0),
+  // 16 No tak-tak. No humming. Just quiet: frozen passengers, slow orbit
+  (lt, d, t) => {
+    const s = S.stopped, k = lt / d; idleAll(s, t, [[s.userData.ines, 2, 'worried'], [s.userData.tobi, 0, 'worried']]);
+    B.idle(s.userData.pell, t, 1, 'o'); s.userData.tick(t * 0.3);
+    const a = -0.5 + k * 0.6; cam(V(Math.sin(a) * 6, 4.2, 6 + Math.cos(a) * 2), V(0, 2, 0), 52, 0, t, 0.004); return s;
+  },
+  // 17 Then I saw it. Through the fog: OTS at the window
+  (lt, d, t) => {
+    const s = S.stopped, tb = s.userData.tobi, k = ease(lt / d); B.resetPose(tb); tb.position.set(1.7, 0, 4.0); tb.rotation.y = Math.PI / 2;
+    B.idle(tb, t, 0, 'o'); s.userData.tick(t);
+    cam(V(-1.4, 3.6, 7.4 - k * 0.6), V(3.2, 2.8, 4.0), lerp(48, 38, k), 0, t); return s;
+  },
+  // 18 A platform. One lamp. A sign with no name.
+  (lt, d, t) => {
+    const s = S.platform, part = Math.min(2, Math.floor(lt / (d / 3))), pk = (lt - part * d / 3) / (d / 3);
+    if (part === 0) cam(V(2.5, 3.5, 6 - pk), V(6, 1.8, -10), 54, 0, t);
+    else if (part === 1) cam(V(3.2, 4.5, 0), V(5, 6.4, -6), 44 - pk * 4, 0, t);
+    else cam(V(6.2, 4.6, -4.2 - pk * 0.8), V(8.5, 4.9, -9), 40, 0, t);
+    return s;
+  },
+  // 19 Grandma kept knitting. Mr Pell checked my ticket (deadpan)
+  (lt, d, t) => {
+    const s = S.stopped, part = lt < d * 0.5 ? 0 : 1;
+    const ines = s.userData.ines, p = s.userData.pell, tb = s.userData.tobi; B.resetPose(tb); tb.position.set(0, 0, 0); tb.rotation.y = 0;
+    B.idle(ines, t, 2, 'smile'); ines.userData.arms.forEach((ar, i) => ar.rotation.x = -1.1 + Math.sin(t * 9 + i * 3) * 0.12);
+    B.idle(p, t, 1, 'determined'); p.position.set(0.3, 0, 2.2); p.userData.arms[0].rotation.x = -1.3 + (Math.sin(t * 8) > 0.6 ? 0.2 : 0);
+    B.idle(tb, t, 0, 'determined'); tb.userData.arms[0].rotation.x = -1.2; s.userData.tick(t);
+    const st = s.userData.seats[3].position;
+    if (part === 0) cam(V(st.x - 3, 2.9, st.z + 2.2), V(st.x, 2.4, st.z), 44, 0, t);
+    else cam(V(-2.6, 3.2, 1.2), V(0.2, 2.6, 1.2), 44, 0, t);
+    return s;
+  },
+  // 20 So I walked forward. Carriage 10. Carriage 5: fast dolly through numbered doors
+  (lt, d, t) => {
+    const s = S.aisle, tb = s.userData.tobi, k = lt / d; const z = -2 - k * 34; tb.position.set(0, 0, z); tb.rotation.y = Math.PI; B.walk(tb, t, 1.2); B.setFace(tb, 'determined');
+    cam(V(0.5, 3.0, z + 4), V(0, 2.8, z - 12), 54, 0, t, 0.02); return s;
+  },
+  // 21 Carriage 1. The last door.
+  (lt, d, t) => {
+    const s = S.aisle, tb = s.userData.tobi, k = eout(lt / d); const end = -s.userData.total - s.userData.seg + 0.3; const z = -38 - k * 12; tb.position.set(0, 0, Math.max(z, end + 2)); B.walk(tb, t, 0.6 * (1 - k)); B.setFace(tb, 'worried');
+    cam(V(0.8, 3.1, tb.position.z + 4.5), V(0, 2.6, end), 46, 0, t, 0.008); return s;
+  },
+  // 22 It had a sign: OTS to the engine door
+  (lt, d, t) => {
+    const s = S.door, tb = s.userData.tobi, k = ease(lt / d); B.idle(tb, t, 0, 'worried'); s.userData.tick(t);
+    const L = s.userData.L; cam(V(0.9, 3.3, 1.8 - k * 0.6), V(0, 2.2, -L / 2), 48, 0, t); return s;
+  },
+  // 23 Engine. Do not enter. The driver is shy.: insert of the sign
+  (lt, d, t) => {
+    const s = S.door, L = s.userData.L, k = ease(lt / d); s.userData.tick(t);
+    cam(V(0, 2.15, -L / 2 + 2.2 - k * 0.35), V(0, 2.15, -L / 2), 40, 0, t, 0.004); return s;
+  },
+  // 24 I knocked. Nobody answered.
+  (lt, d, t) => {
+    const s = S.door, tb = s.userData.tobi, L = s.userData.L; B.idle(tb, t, 0, 'worried');
+    const kn = [0.15, 0.38, 0.61].some(x => Math.abs(lt - x) < 0.08); tb.userData.arms[0].rotation.x = kn ? -1.75 : -1.5;
+    tb.position.z = -L / 2 + 1.4;
+    cam(V(-2.8, 2.7, -L / 2 + 2.4), V(0.5, 2.3, -L / 2 + 0.6), 46, 0, t); return s;
+  },
+  // 25 I opened it.: slow push, light leaks
+  (lt, d, t) => {
+    const s = S.door, tb = s.userData.tobi, L = s.userData.L, k = lt / d; tb.position.z = -L / 2 + 1.4; B.idle(tb, t, 0, 'worried');
+    tb.userData.arms[0].rotation.x = -1.4; s.userData.props.leak.material.opacity = k;
+    cam(V(2.4, 2.6, -L / 2 + 3.0 - k * 0.6), V(0.3, 2.1, -L / 2 + 0.3), 48, 0, t, 0.004); return s;
+  },
+  // 26 [pause] the door swings, white floods the frame
+  (lt, d, t, o) => {
+    const s = S.door, tb = s.userData.tobi, L = s.userData.L, k = lt / d; tb.position.z = -L / 2 + 1.4; B.idle(tb, t, 0, 'o');
+    s.userData.props.leak.material.opacity = 1; s.userData.props.leak.scale.x = 1 + k * 20;
+    o.flash = clamp((k - 0.6) / 0.4); hideCap = true;
+    cam(V(1.0, 3.3, -L / 2 + 4.6 - k * 1.0), V(0.3, 2.2, -L / 2), 46 - k * 6, 0, t, 0.004); return s;
+  },
+  // 27 Empty.: wide of the empty cab, flash fading
+  (lt, d, t, o) => {
+    const s = S.cab; s.userData.tick(t); s.userData.tobi.visible = false; o.flash = clamp(1 - lt / 0.35);
+    cam(V(0, 3.4, 4.3 - lt * 0.5), V(0, 2.2, -3), 58, 0, t, 0.004); return s;
+  },
+  // 28 No driver. No levers. No engine.: three empty inserts
+  (lt, d, t) => {
+    const s = S.cab; s.userData.tick(t); const part = Math.min(2, Math.floor(lt / (d / 3))), pk = (lt - part * d / 3) / (d / 3);
+    if (part === 0) cam(V(0.8, 2.6, 1.6 - pk * 0.3), V(0, 1.6, -1.2), 42, 0, t);
+    else if (part === 1) cam(V(0, 2.6, -1.6 + pk * 0.2), V(0, 1.3, -3.2), 40, 0, t);
+    else cam(V(-1.4, 1.5, 0.6), V(0.6, 0.2, -2.6), 46, 0, t);
+    return s;
+  },
+  // 29 Just a big front window: reveal pulling toward it
+  (lt, d, t) => { const s = S.cab, k = ease(lt / d); s.userData.tick(t); cam(V(0, 2.8, 3.5 - k * 2.5), V(0, 3.0, -10), 52, 0, t); return s; },
+  // 30 And no tracks. Only stars.: tilt down to rails ending, then up to stars
+  (lt, d, t) => { const s = S.cab, k = ease(lt / d); s.userData.tick(t); cam(V(0, 2.6, -3.0), V(0, lerp(-3, 8, k), -14), 56, 0, t, 0.004); return s; },
+  // 31 Nobody had lied to us. They just never looked.: Tobi lit by starlight
+  (lt, d, t) => {
+    const s = S.cab, tb = s.userData.tobi, k = ease(lt / d); tb.visible = true; B.resetPose(tb); tb.position.set(0.9, 0, 0.4); tb.rotation.y = -0.5;
+    B.idle(tb, t, 0, 'neutral'); B.setFace(tb, 'neutral', 0, [0, -1]); s.userData.tick(t);
+    cam(V(-0.4, 3.0, 2.9 - k * 0.4), V(0.9, 2.9, 0.4), lerp(44, 34, k), 0, t); return s;
+  },
+  // 32 And then, I looked down.: close face tilting down
+  (lt, d, t) => {
+    const s = S.cab, tb = s.userData.tobi, k = ease(lt / d); tb.position.set(0.9, 0, 0.4); tb.rotation.y = -0.2; B.idle(tb, t, 0, 'worried'); tb.userData.neck.rotation.x = k * 0.45;
+    B.setFace(tb, 'worried', 0, [0, 1]); s.userData.tick(t);
+    cam(V(0.3, 3.2, 2.8), V(0.9, 2.9 - k * 0.3, 0.4), 38, 0, t, 0.006); return s;
+  },
+  // 33 Footprints. Fresh ones.: insert on the dusty floor
+  (lt, d, t) => { const s = S.cab, k = ease(lt / d); s.userData.tobi.visible = false; s.userData.tick(t); cam(V(-0.6, 2.2 - k * 0.4, 3.0), V(0.4, 0, 1.0), 48, 0, t, 0.004); return s; },
+  // 34 One step. Another step. Out the door. Onto the platform.: track along the prints
+  (lt, d, t) => {
+    const k = lt / d;
+    if (k < 0.62) { const s = S.cab, kk = ease(k / 0.62); s.userData.tobi.visible = false; s.userData.tick(t); cam(V(-1.2 + kk * 2.2, 2.4, 3.6 - kk * 3.0), V(1.4 + kk * 1.8, 0.2, 0.6 - kk * 2.0), 50, 0, t); return s; }
+    const s = S.platform, kk = ease((k - 0.62) / 0.38); cam(V(1.0 + kk * 1.2, 3.0, -1.6 - kk), V(3.6, 1.2, -4.0), 50, 0, t); return s;
+  },
+  // 35 Small shoes. My size. My exact shoes.: Tobi lifts a foot next to a print
+  (lt, d, t) => {
+    const s = S.cab, tb = s.userData.tobi; tb.visible = true; B.resetPose(tb); const pr = s.userData.prints[2].position;
+    tb.position.set(pr.x - 0.6, 0, pr.z + 1.2); tb.rotation.y = 2.6; B.idle(tb, t, 0, 'worried');
+    tb.userData.legs[0].rotation.x = -Math.sin(clamp(lt / (d * 0.6)) * Math.PI) * 0.8;
+    s.userData.tick(t); cam(V(pr.x + 1.4, 1.6, pr.z + 2.6), V(pr.x - 0.2, 0.4, pr.z + 0.6), 50, 0, t); return s;
+  },
+  // 36 But I was still standing here.: extreme close, shocked
+  (lt, d, t) => {
+    const s = S.cab, tb = s.userData.tobi, k = ease(lt / d); B.resetPose(tb); tb.position.set(0, 0, 0.6); tb.rotation.y = 0; B.idle(tb, t, 0, 'shock'); s.userData.tick(t);
+    cam(V(0, 2.95, 3.4 - k * 0.6), V(0, 2.85, 0.6), 34, 0, t, 0.006); return s;
+  },
+  // 37 On the platform, under the lamp, a ticket was waiting.: push in to the ticket
+  (lt, d, t) => {
+    const s = S.platform, k = ease(lt / d); const tk = s.userData.ticket.position;
+    cam(V(lerp(2.4, tk.x - 0.3, k), lerp(4.8, 3.0, k), lerp(3.5, tk.z + 1.8, k)), V(tk.x, 1.2, tk.z), lerp(50, 38, k), 0, t); return s;
+  },
+  // 38 It had my name on it.: top-down on the ticket
+  (lt, d, t) => {
+    const s = S.platform, k = ease(lt / d); const tk = s.userData.ticket.position;
+    camera.up.set(0, 0, -1); cam(V(tk.x + 0.02, 2.55 - k * 0.3, tk.z + 0.01), V(tk.x, 1.2, tk.z), 46, -0.3, t, 0.003); return s;
+  },
+  // 39 LOOP: On this train, nobody has ever gotten off.: slow wide of the stopped train by the platform
+  (lt, d, t) => {
+    const s = S.platform, k = ease(lt / d);
+    cam(V(13 - k * 2, 7, 10 - k * 3), V(3, 2.5, -6), 46, 0, t, 0.006); return s;
+  },
+  // 40 So if your train stops tonight, stay in your seat.: extreme close-up, push in
+  (lt, d, t) => {
+    const s = S.stopped, tb = s.userData.tobi, k = ease(lt / d); s.userData.pell.visible = false; B.resetPose(tb); tb.position.set(0, 0, 0); tb.rotation.y = 0; B.idle(tb, t, 0, 'determined'); s.userData.tick(t);
+    cam(V(0, 2.9, 3.6 - k * 0.9), V(0, 2.85, 0), 34, 0, t, 0.006); return s;
+  },
+  // 41 And whatever you do, don't read the ticket.: eyes up to the ceiling, lights flicker, cut to black
+  (lt, d, t, o) => {
+    const s = S.stopped, tb = s.userData.tobi, k = ease(lt / d); s.userData.pell.visible = false; B.resetPose(tb); tb.position.set(0, 0, 0); tb.rotation.y = 0;
+    B.setFace(tb, 'worried', 0, [0, -1]); tb.userData.neck.rotation.x = -0.12 * k; s.userData.tick(t);
+    const fl = lt > d - 0.9 ? (Math.sin(lt * 60) > 0 ? 0.6 : 0) : 0; o.black = lt > d - 0.15 ? 1 : fl;
+    cam(V(0, 2.9, 2.7 - k * 0.4), V(0, 2.95, 0), 32, 0, t, 0.006); return s;
+  },
+  // 42 SUBSCRIBE: own-drawn button over the train in the fog; a blocky hand presses it, the bell rings
+  (lt, d, t, o) => {
+    const s = S.ext; s.userData.train.position.z = t * 6; o.subEnd = lt; o.subD = d; hideCap = true;
+    cam(V(-8, 6, 30 - lt * 2), V(0, 3.5, -40), 52, 0.03, t, 0.006); return s;
+  },
+];
+
+function selfie(s, lt, d, t, expr, pos, ry) {
+  const tb = s.userData.tobi; B.resetPose(tb); tb.position.copy(pos); tb.rotation.y = ry; B.idle(tb, t, 0, expr);
+  tb.userData.arms[1].rotation.x = -1.45; tb.userData.arms[1].rotation.z = 0.35; s.userData.tick(t);
+  const k = ease(lt / d);
+  cam(V(pos.x + 0.7, 3.15, pos.z + 2.9 - k * 0.2), V(pos.x - 0.1, 2.75, pos.z), 50, -0.06, t * 1.4, 0.02);
+  return s;
+}
+
+window.renderFrame = function (t) {
+  if (!S.ext) buildAll();
+  camera.up.set(0, 1, 0); hideCap = false;
+  const o = {};
+  let i = starts.findIndex((s, k) => t >= s && t < s + durs[k]);
+  let lt;
+  if (i < 0) { i = SHOTS.length - 1; lt = t - starts[i]; }
+  else lt = t - starts[i];
+  const d = durs[i] || 2;
+  let scene;
+  if (t >= TOTAL) { scene = SHOTS[41](durs[41], durs[41], t, o); o.black = 1; o.end = clamp((t - TOTAL - 0.15) / 0.3); hideCap = true; }
+  else scene = SHOTS[i](lt, d, t, o, i);
+  renderer.render(scene, camera);
+  overlay(o); caption(t);
+};
+</script></body></html>
