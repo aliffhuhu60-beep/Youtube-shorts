@@ -67,6 +67,7 @@ Siri sedia ada:
 |---|---|---|
 | 100 Days: Cat Apocalypse | `shorts/series-cat100/` | `shorts/series-cat100/SERIES_PROMPT.md` |
 | The Endless Train (3D blok, Part 1, 2…) | `shorts/series-endless-train/` | `shorts/series-endless-train/SERIES_PROMPT.md` |
+| One Wish (3D blok, 30–40 s, Part 1, 2…) | `shorts/series-one-wish/` | `shorts/series-one-wish/SERIES_PROMPT.md` |
 | Shorts fakta (tiada siri tetap) | `shorts/epNN-*/` | Ikut arahan Aliff setiap video |
 
 ---
