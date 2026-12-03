@@ -325,4 +325,31 @@ function atticWindowSea(t, z, o = {}) {
   return s;
 }
 
-if (typeof module !== 'undefined') module.exports = { STAGE_DEFS, eyeShine, biscuitRear, extNight, bedroom, doorScene, pov, blinkAt, colanderProp, roofNight, atticNight, atticHatch, shadowCat, atticWindowSea };
+// Bean's golden bell as a loose prop (Day 7). ring > 0 swings it and draws sound arcs.
+function bellProp(x, y, s, z, ring = 0, t = 0) {
+  const o = OUTLINE / (s * z), a = ring * 22 * Math.sin(t * 28);
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+    ${ring > 0 ? [1, 2, 3].map(j => `<path d="M${-40 - j * 22} ${-30 - j * 6} q-16 30 0 60 M${40 + j * 22} ${-30 - j * 6} q16 30 0 60" fill="none" stroke="#FFC300" stroke-width="${o * .9}" stroke-linecap="round" opacity="${ring * (1 - j * .25)}"/>`).join('') : ''}
+    <g transform="rotate(${a} 0 -36)"><path d="M-18 -44 q18 -14 36 0" fill="none" stroke="#3A86FF" stroke-width="10" stroke-linecap="round"/>
+    <circle r="34" cy="-4" fill="#FFC300" stroke="${INK}" stroke-width="${o}"/><circle cx="-11" cy="-15" r="11" fill="#FFF3B0"/>
+    <path d="M-17 10 h34" stroke="${INK}" stroke-width="${o * .7}" stroke-linecap="round"/><circle cy="22" r="7" fill="${INK}"/></g></g>`;
+}
+
+// The attic hatch after it bursts open (Day 7): open hole, lid thrown aside, dust. burst 0..1 = dust amount.
+function hatchOpen(t, z, burst = 0) {
+  return `<path d="M880 1640 L1180 1640 L1220 1720 L840 1720 Z" fill="#07050A" ${st(z)}/>
+    <path d="M880 1640 L1180 1640 L1220 1720 L840 1720 Z" fill="#FF5E5B" opacity=".18"/>
+    <g transform="translate(1330 1745) rotate(12)"><path d="M-170 -22 L170 -22 L190 22 L-190 22 Z" fill="#4A3426" ${st(z)}/>
+      <path d="M-160 0 H170" stroke="${INK}" stroke-width="${ow(z) * .5}"/></g>
+    ${burst > .02 ? Array.from({length: 14}, (_, i) => `<circle cx="${820 + i * 32 + 40 * Math.sin(i)}" cy="${1640 - 160 * burst * (1 + (i % 3) * .4)}" r="${18 + (i % 4) * 8}" fill="#B9A9C9" opacity="${.4 * burst}"/>`).join('') : ''}`;
+}
+
+// A Shambler rising out of the open floor hatch (Day 7). rise 0..1; clipped so it comes out of the hole.
+function shamblerInHatch(t, z, o = {}) {
+  const { rise = 1, turn = 0, glow = 0 } = o;
+  const y = 2120 - 280 * rise;
+  return `<defs><clipPath id="hclip"><rect x="-2000" y="-2000" width="6000" height="3690"/><path d="M840 1680 L1220 1680 L1220 1722 L840 1722 Z"/></clipPath></defs>
+    <g clip-path="url(#hclip)">${zombie({ x: 1030, y, s: .78, cam: z, sway: t * 2.2, turn, light: 'red', glow })}</g>`;
+}
+
+if (typeof module !== 'undefined') module.exports = { STAGE_DEFS, eyeShine, biscuitRear, extNight, bedroom, doorScene, pov, blinkAt, colanderProp, roofNight, atticNight, atticHatch, shadowCat, atticWindowSea, bellProp, hatchOpen, shamblerInHatch };
