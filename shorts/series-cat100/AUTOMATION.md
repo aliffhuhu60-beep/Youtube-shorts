@@ -16,6 +16,9 @@ Channel: Wondrift (`UCO8v8jQ9nmlJ-igC-THuZdw`), playlist `PLZNG7U0wk7sY`.
 > `status.publishAt`, `privacyStatus: private`, `selfDeclaredMadeForKids: false`.
 
 ## 17:00 MYT — decide & produce Day N+1
+0. **SEMAK DAHULU (wajib):** jika mana-mana `shorts/series-cat100/day*/upload.json` mempunyai `publish_at` yang masih pada masa hadapan
+   (episod pra-buat Day 8–12, dijadualkan public 4–8 Dis 2026), **BERHENTI**: jangan hasilkan, jangan upload, jangan hantar notifikasi.
+   Day 13 dibuat pada 9 Dis 2026 (undian dari komen Day 12, `hlipKixv-ec`).
 1. `git fetch origin claude/cool-goldberg-8xy8t5 && git checkout claude/cool-goldberg-8xy8t5 && git pull`.
 2. Find the latest episode `C<N>` in `tracker/video-tracker.csv` (video id in `notes`).
 3. **Votes:** read the latest episode's comments (Composio `YOUTUBE` comment-threads list for that video id).
