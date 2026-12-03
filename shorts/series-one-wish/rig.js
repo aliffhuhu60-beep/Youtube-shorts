@@ -112,6 +112,8 @@
       const pm = new T.Mesh(new T.ShapeGeometry(s), mat(c.patch)); pm.position.set(0.18, 0.66, 0.29); chest.add(pm);
       const pm2 = new T.Mesh(new T.ShapeGeometry(s), mat('#fff6e0')); pm2.scale.setScalar(0.5); pm2.position.set(0.17, 0.66, 0.291); chest.add(pm2);
     }
+    if (c.sash) { const sh = mesh(sbox(0.22, 1.35, 0.6, 0.03), mat(c.sash), 0, 0.5, 0); sh.rotation.z = 0.75; chest.add(sh); }
+    if (c.apron) chest.add(mesh(sbox(0.8, 0.9, 0.04, 0.02), mat(c.apron), 0, 0.42, 0.29));
     if (c.suspenders) [-1, 1].forEach(s => chest.add(mesh(sbox(0.1, 1.0, 0.6, 0.02), mat(c.suspenders), s * 0.28, 0.5, 0)));
     // arms (pivot at shoulder)
     const arms = [-1, 1].map(s => {
@@ -150,6 +152,8 @@
       head.add(mesh(sbox(1.08, 0.55, 0.3, 0.08), hmat, 0, 0.18, -0.42));
     }
     if (c.hat) head.add(mesh(sbox(1.12, 0.28, 1.12, 0.06), mat(c.hat), 0, 0.6, 0));
+    if (c.chef) { head.add(mesh(sbox(1.06, 0.3, 1.06, 0.06), mat('#ffffff'), 0, 0.62, 0)); head.add(mesh(sbox(1.2, 0.6, 1.2, 0.28, 5), mat('#ffffff'), 0, 1.0, 0)); }
+    if (c.tophat) { head.add(mesh(sbox(1.4, 0.08, 1.4, 0.03), mat(c.tophat), 0, 0.54, 0)); head.add(mesh(sbox(0.9, 0.85, 0.9, 0.05), mat(c.tophat), 0, 0.98, 0)); head.add(mesh(sbox(0.92, 0.14, 0.92, 0.03), mat('#c8312a'), 0, 0.66, 0)); }
     if (c.mustache) { const m = mesh(sbox(0.62, 0.14, 0.12, 0.05), mat(c.mustache), 0, -0.16, 0.52); head.add(m); [-1, 1].forEach(s => { const e = mesh(sbox(0.2, 0.12, 0.1, 0.04), mat(c.mustache), s * 0.36, -0.12, 0.52); e.rotation.z = s * 0.5; head.add(e); }); }
     if (c.glasses) [-1, 1].forEach(s => { const r = new T.Mesh(new T.TorusGeometry(0.13, 0.025, 8, 24), mat('#2a2a2a')); r.position.set(s * 0.2, 0.1, 0.52); head.add(r); });
     if (c.bald) [-1, 1].forEach(s => head.add(mesh(sbox(0.1, 0.3, 0.6, 0.04), mat(c.brow || '#ccc'), s * 0.51, -0.02, -0.1)));

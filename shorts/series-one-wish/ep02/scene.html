@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: Nunito; font-weight: 900; src: url(../lib/nunito-latin-900-normal.woff2) format('woff2'); }
+html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #000; font-family: Nunito; }
+canvas { position: absolute; left: 0; top: 0; }
+#vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 46%, rgba(0,0,0,0) 52%, rgba(0,0,0,0.5) 100%); }
+#warm { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light; background: linear-gradient(180deg, rgba(255,200,130,0.16), rgba(255,140,90,0.06)); }
+#nox { position: absolute; left: 50%; top: 520px; transform: translate(-50%,-50%); font-size: 520px; color: #e3261c; -webkit-text-stroke: 14px #fff; paint-order: stroke fill; opacity: 0; text-shadow: 0 16px 40px rgba(0,0,0,0.5); }
+#flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+#cap { position: absolute; left: 0; right: 0; top: 1150px; text-align: center; font-weight: 900; font-size: 106px; color: #E0FF00;
+  -webkit-text-stroke: 8px #000; paint-order: stroke fill; text-shadow: 0 8px 18px rgba(0,0,0,0.45); transform-origin: 50% 50%; white-space: nowrap; }
+#title { position: absolute; left: 50%; top: 170px; transform: translateX(-50%) rotate(-2deg); padding: 16px 40px; background: #fbf3df; color: #2b1d16; font-size: 46px; letter-spacing: 4px;
+  box-shadow: 0 10px 24px rgba(0,0,0,0.35); opacity: 0; white-space: nowrap; }
+#title b { color: #c8312a; }
+#end { position: absolute; inset: 0; background: #0d0b12; opacity: 0; display: flex; align-items: center; justify-content: center; }
+#note { width: 760px; padding: 70px 60px; background: #fbf3df; transform: rotate(-3deg); box-shadow: 0 30px 60px rgba(0,0,0,0.6); text-align: center; color: #2b1d16; }
+#stamp { position: absolute; left: 50%; top: 96%; transform: translate(-50%,-50%) rotate(-8deg); padding: 18px 44px; border: 10px solid #c8312a; border-radius: 18px; color: #c8312a; font-size: 84px; letter-spacing: 4px; opacity: 0; background: rgba(251,243,223,0.9); white-space: nowrap; }
+#stamp.on { border-color: #2f7d4f; color: #2f7d4f; }
+#note { position: relative; }
+#note .a { font-size: 64px; letter-spacing: 8px; } #note .b { font-size: 170px; color: #c8312a; line-height: 1.05; } #note .c { font-size: 46px; color: #5a4636; margin-top: 18px; }
+</style></head>
+<body>
+<div id="vig"></div><div id="warm"></div>
+<div id="title">ONE WISH · <b>PART 2</b></div>
+<div id="cap"></div>
+<div id="nox">✗</div>
+<div id="flash"></div>
+<div id="end"><div id="note"><div class="a">ONE WISH</div><div class="b">PART 3</div><div class="c">next: 3 hours left</div><div id="stamp">SUBSCRIBE</div></div></div>
+<script src="../lib/three.min.js"></script>
+<script src="../rig.js"></script>
+<script src="../world.js"></script>
+<script>
+const T = THREE, R = Rig, W = World;
+const renderer = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(1080, 1920);
+renderer.outputEncoding = T.sRGBEncoding; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.92;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+document.body.insertBefore(renderer.domElement, document.body.firstChild);
+const camera = new T.PerspectiveCamera(50, 1080 / 1920, 0.05, 300);
+
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ease = x => { x = clamp(x); return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
+const eout = x => 1 - Math.pow(1 - clamp(x), 3);
+const lerp = (a, b, k) => a + (b - a) * k;
+const V = (x, y, z) => new T.Vector3(x, y, z);
+const lv = (a, b, k) => a.clone().lerp(b, k);
+function cam(pos, look, fov = 45, o = {}) {
+  const sh = o.shake === undefined ? 0.01 : o.shake, t = o.t || 0;
+  camera.up.copy(o.up || V(0, 1, 0));
+  camera.position.copy(pos);
+  camera.position.x += (Math.sin(t * 1.7) * 0.6 + Math.sin(t * 4.3) * 0.25) * sh * 4;
+  camera.position.y += (Math.cos(t * 1.3) * 0.6 + Math.sin(t * 3.7) * 0.25) * sh * 4;
+  camera.fov = fov; camera.updateProjectionMatrix();
+  camera.lookAt(look); if (o.roll) camera.rotateZ(o.roll);
+}
+function add(scene, av, x, y, z, ry = 0) { av.position.set(x, y, z); av.rotation.y = ry; scene.add(av); return av; }
+function headPos(av) { av.updateMatrixWorld(true); return av.userData.head.getWorldPosition(new T.Vector3()); }
+
+// ---------- dust + bokeh (follows the camera) ----------
+function dotTex(soft) { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(soft, 'rgba(255,255,255,0.5)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); }
+const dust = new T.Group();
+const N = 260, dg = new T.BufferGeometry(), dpos = new Float32Array(N * 3), dseed = [];
+for (let i = 0; i < N; i++) dseed.push([Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random(), Math.random() * 7]);
+dg.setAttribute('position', new T.BufferAttribute(dpos, 3));
+const dustPts = new T.Points(dg, new T.PointsMaterial({ size: 0.03, map: dotTex(0.3), transparent: true, depthWrite: false, blending: T.AdditiveBlending, color: '#fff0c8', opacity: 0.85 }));
+dust.add(dustPts);
+const bg = new T.BufferGeometry(), bpos = new Float32Array(18 * 3); bg.setAttribute('position', new T.BufferAttribute(bpos, 3));
+const bokeh = new T.Points(bg, new T.PointsMaterial({ size: 0.22, map: dotTex(0.6), transparent: true, depthWrite: false, blending: T.AdditiveBlending, color: '#ffd89a', opacity: 0.35 }));
+dust.add(bokeh);
+function updDust(t, scene, tint = '#fff0c8') {
+  scene.add(dust); dustPts.material.color.set(tint);
+  const f = new T.Vector3(); camera.getWorldDirection(f);
+  const up = camera.up.clone(), right = f.clone().cross(up).normalize(); const u2 = right.clone().cross(f).normalize();
+  for (let i = 0; i < N; i++) { const [a, b, c, s] = dseed[i]; const depth = 0.4 + c * 3.2; const w = depth * 0.62;
+    const x = ((a * w + Math.sin(t * 0.3 + s) * 0.15 + t * 0.02) % w), y = (((b * w * 1.8 + t * 0.05 + Math.cos(t * 0.4 + s) * 0.1) % (w * 1.8)) + w * 1.8) % (w * 1.8) - w * 0.9;
+    const p = camera.position.clone().addScaledVector(f, depth).addScaledVector(right, x).addScaledVector(u2, y); dpos.set([p.x, p.y, p.z], i * 3); }
+  dg.attributes.position.needsUpdate = true;
+  for (let i = 0; i < 18; i++) { const [a, b, c, s] = dseed[i]; const depth = 1.2 + c * 2; const p = camera.position.clone().addScaledVector(f, depth).addScaledVector(right, a * depth * 0.55 + Math.sin(t * 0.2 + s) * 0.1).addScaledVector(u2, b * depth * 0.9); bpos.set([p.x, p.y, p.z], i * 3); }
+  bg.attributes.position.needsUpdate = true;
+}
+
+// ---------- build sets ----------
+const C = R.CAST, S = {};
+const CHEF = { skin: '#f1c9a5', hair: '#7a4a2a', top: '#f4efe6', bottom: '#4a4f5a', shoe: '#2a2a2a', sole: '#eee', chef: true, apron: '#ffffff' };
+const MAYOR = { skin: '#d9a07a', hair: '#3b2a20', top: '#2f3b6b', bottom: '#2a2a33', shoe: '#1a1a1a', sole: '#333', tophat: '#1b1b22', sash: '#e3b21f' };
+let pov;
+function holdSign(av, sign) { const g = new T.Group(); g.add(sign); av.add(g); g.position.set(0, 1.9, 0.55); av.userData.sign = g; return g; }
+function build() {
+  S.shaft = W.shaft();
+  S.pp = new T.Scene(); S.pp.background = new T.Color('#3a2a24');
+  S.pp.add(new T.HemisphereLight('#fff6e6', '#7a6650', 0.45));
+  const key = new T.DirectionalLight('#fff1d6', 0.9); key.position.set(-3, 4, 5); S.pp.add(key); S.pp.userData.key = key;
+  S.pp.userData.paper = W.paper(1.0, 1.3); S.pp.add(S.pp.userData.paper);
+  // golden plaza
+  S.pg = W.plaza('golden');
+  const pg = S.pg.userData;
+  pg.milo = add(S.pg, R.makeAvatar(C.milo), 3.6, 0, 6.2, 0.15);
+  pg.mag = W.magnifier(); S.pg.add(pg.mag);
+  pg.baker = add(S.pg, R.makeAvatar(CHEF), -4, 0, -5, 0.6); holdSign(pg.baker, W.signBoard([{ t: 'FRESH BREAD', s: 92 }, { t: '2 FOR 1', s: 120 }], 1.5, 0.95));
+  pg.mayor = add(S.pg, R.makeAvatar(MAYOR), 5, 0, -4, -0.5); holdSign(pg.mayor, W.signBoard([{ t: 'VOTE', s: 120 }, { t: 'MAYOR TOM', s: 96 }], 1.5, 0.95, '#ffffff', '#2f3b6b'));
+  pg.dalton = add(S.pg, R.makeAvatar(C.dalton), -6.2, 0, 3.4, 1.15); holdSign(pg.dalton, W.signBoard([{ t: 'HORSE', s: 120 }, { t: 'FOOD', s: 120 }], 1.3, 0.95, '#fff4d6', '#7a2318'));
+  pg.horse = R.makeHorse(); pg.horse.position.set(-8.6, 0, 0.2); pg.horse.rotation.y = 1.25; S.pg.add(pg.horse);
+  pg.mailbox = W.mailbox('HORSE'); pg.mailbox.position.set(-6.0, 0, 2.6); pg.mailbox.rotation.y = -1.18; S.pg.add(pg.mailbox);
+  pg.letter = mesh(sbox(0.42, 0.28, 0.03, 0.01), mat('#fff6e0'), 0, -1.12, 0.2); pg.dalton.userData.arms[1].add(pg.letter);
+  pg.folk = [0, 1, 2, 3].map(i => add(S.pg, R.makeAvatar(R.folk(i + 4)), [-9, 8, 9.5, -2][i], 0, [-6, 2, -7, -9][i], [1.2, -1.4, -0.8, 0.3][i]));
+  // POV: Milo's hand holding the note (child of the camera)
+  pov = new T.Group(); const np = W.paper(0.5, 0.65); np.userData.draw('run', 1); pov.add(np);
+  pov.add(mesh(sbox(0.2, 0.18, 0.24, 0.05), mat(C.milo.skin), 0.02, -0.34, 0.02)); pov.add(mesh(sbox(0.26, 0.24, 0.6, 0.06), mat(C.milo.top), 0.06, -0.42, 0.34));
+  pov.position.set(-0.3, -0.22, -0.95); pov.rotation.set(0.05, 0.35, 0.08); camera.add(pov); pov.visible = false;
+  // dusk plaza + the oldest house on the hill
+  S.pd = W.plaza('dusk');
+  const pd = S.pd.userData;
+  pd.milo = add(S.pd, R.makeAvatar(C.milo), 0, 0, 8, Math.PI);
+  pd.houses.forEach(h => { if (Math.abs(h.position.x) < 6 && h.position.z < 0) h.visible = false; });
+  const hill = new T.Mesh(new T.SphereGeometry(14, 24, 16), mat('#2c3a2a')); hill.position.set(0, -9, -38); S.pd.add(hill);
+  pd.old = W.oldHouse(); pd.old.position.set(0, 4.4, -37); pd.old.scale.setScalar(0.95); S.pd.add(pd.old);
+  // old house exterior (night)
+  S.ohe = W.oldHouseExt();
+  S.ohe.userData.milo = add(S.ohe, R.makeAvatar(C.milo), 0, 0, 9, Math.PI);
+  const torch = new T.SpotLight('#fff2c8', 6, 14, 0.35, 0.6, 1.4); torch.castShadow = true; S.ohe.add(torch, torch.target); S.ohe.userData.torch = torch;
+  // old house interior
+  S.ohi = W.oldHouseInt();
+  S.ohi.userData.milo = add(S.ohi, R.makeAvatar(C.milo), 0.7, 0, 2.4, Math.PI);
+  const faceL = new T.PointLight('#ffe2b0', 0, 3, 2); S.ohi.add(faceL); S.ohi.userData.faceL = faceL;
+  // night bedroom
+  S.bn = W.bedroom('night');
+  S.bn.traverse(o => { if (o.isHemisphereLight) o.intensity = 0.25; if (o.isDirectionalLight) o.intensity = 0.35; });
+  S.bn.userData.lampL.intensity = 0.25;
+  S.bn.userData.milo = add(S.bn, R.makeAvatar(C.milo), 0.6, 0.2, -2.1, 0);
+  S.bn.userData.ns.position.set(-0.3, 0, -1.55); S.bn.userData.ns.rotation.y = 0.45;
+  const cg = new T.PointLight('#ff3b30', 0.8, 2.5, 2); cg.position.set(-0.2, 1.3, -1.2); S.bn.add(cg);
+}
+
+// ---------- timeline ----------
+let D = [], ST = [], LINES = [], WORDS = [], TOTAL = 0;
+window.setup = ({ durations, lines }) => {
+  D = durations; LINES = lines; let a = 0; ST = D.map(d => { const s = a; a += d; return s; }); TOTAL = a + 2.2;
+  WORDS = [];
+  lines.forEach((l, i) => {
+    let [sp, cap] = l.split('||').map(x => x && x.trim()); cap = cap || sp;
+    if (sp.startsWith('[pause') || cap === '-') return;
+    const ws = cap.toLowerCase().replace(/[.,!?;:]/g, '').split(/\s+/).filter(Boolean);
+    const wt = ws.map(w => w.length + 2), tot = wt.reduce((x, y) => x + y, 0), span = D[i] - 0.12 - 0.05;
+    let t = ST[i] + 0.03; ws.forEach((w, k) => { WORDS.push({ w, t, line: i }); t += span * wt[k] / tot; });
+  });
+  build();
+};
+function wordAt(t) { let cur = null; for (const w of WORDS) { if (w.t <= t) cur = w; else break; } if (!cur) return null; const lineEnd = ST[cur.line] + D[cur.line] - 0.08; return t < lineEnd ? cur : null; }
+function wordTime(line, word) { const w = WORDS.find(x => x.line === line && x.w.startsWith(word)); return w ? w.t : ST[line]; }
+
+const BASE = 'saturate(1.22) contrast(1.06)';
+const capEl = document.getElementById('cap'), flashEl = document.getElementById('flash'), titleEl = document.getElementById('title'), endEl = document.getElementById('end'), cv = renderer.domElement;
+
+// each shot: (lt = time into the line, d = line length, t = global time) -> scene to render
+function fwd(ry) { return V(Math.sin(ry), 0, Math.cos(ry)); }
+function povShot(lt, d, t, who, line) {
+  const s = S.pg, pg = s.userData, av = pg[who], k = lt / d; pov.visible = true;
+  [pg.baker, pg.mayor, pg.dalton, ...pg.folk].forEach((a, i) => R.animate(a, t + i, { armL: [-1.25, 0, 0.1], armR: [-1.25, 0, -0.1], expr: a === av && lt > d * 0.55 ? (who === 'dalton' ? 'deadpan' : 'worried') : (a === pg.dalton ? 'proud' : 'smile') }));
+  R.animate(pg.milo, t, {}); pg.milo.visible = false;
+  const P = av.position.clone(), f = fwd(av.rotation.y);
+  pg.mag.visible = false; if (who === 'dalton') { av.position.set(-6.2, 0, 3.4); av.rotation.y = 1.15; av.userData.sign.visible = true; }
+  const c = P.clone().addScaledVector(f, lerp(6.0, 5.5, k)).add(V(0.25, 2.45, 0)); c.addScaledVector(V(f.z, 0, -f.x), 0.35);
+  cam(c, P.clone().add(V(-f.z * 0.75, 2.15, f.x * 0.75)), 46, { shake: 0.012, t }); return s;
+}
+function paperShot(lt, d, t, line) {
+  const s = S.pp, p = s.userData.paper, k = lt / d; p.userData.draw('run', 1);
+  const run = wordTime(line, 'run'); const pk = t > run ? eout((t - run) / 0.12) : 0;
+  s.userData.key.intensity = 0.9 + pk * 0.6;
+  cam(V(Math.sin(t * 0.5) * 0.02, -0.78 + pk * 0.08, lerp(2.2, 2.05, k) - pk * 0.55), V(0, -0.78 + pk * 0.08, 0), 42, { shake: 0.003, t }); return s;
+}
+function inside(lt, d, t, camPos, look, aim, fov = 52, o = {}) {
+  const s = S.ohi, u = s.userData; u.milo.visible = !!o.milo; u.faceL.intensity = 0;
+  renderer.toneMappingExposure = 1.0;
+  cam(camPos, look, fov, { shake: o.shake || 0.006, t });
+  const src = o.src || camera.position.clone().add(V(0.15, -0.25, 0)); u.flash.position.copy(src);
+  u.flash.target.position.copy(aim).add(V(Math.sin(t * 7) * 0.03, Math.cos(t * 5) * 0.03, 0)); u.flash.target.updateMatrixWorld();
+  return s;
+}
+const SHOTS = [
+  // 0 HOOK: dive down the well
+  (lt, d, t) => { const s = S.shaft, k = lt / d; s.userData.hand.visible = false;
+    s.userData.papers.forEach(p => { const u = p.userData; p.visible = true; p.position.set(Math.cos(u.a - t * 0.6) * u.r, ((u.y0 + t * u.sp * 3) % 30) - 30, Math.sin(u.a - t * 0.6) * u.r); p.rotation.set(t * u.sp, t, u.a); });
+    s.userData.drawRipple(0, 0.25);
+    cam(V(0, 1.2 - eout(k) * 22, 0), V(0.001, -60, 0), lerp(78, 58, k), { up: V(0, 0, -1), roll: -t * 1.6, shake: 0.004, t }); return s; },
+  // 1 the note
+  (lt, d, t) => paperShot(lt, d, t, 1),
+  // 2 detective Milo with a magnifying glass
+  (lt, d, t) => { const s = S.pg, pg = s.userData, m = pg.milo; m.visible = true; pov.visible = false;
+    R.animate(m, t, { expr: 'determined', look: [-0.3, 0], armR: [-2.2, 0, -0.35] }); pg.mag.visible = true;
+    [pg.baker, pg.mayor, pg.dalton, ...pg.folk].forEach((a, i) => R.animate(a, t + i, {}));
+    const h = headPos(m); const f = fwd(m.rotation.y); pg.mag.position.copy(h).addScaledVector(f, 0.72).add(V(f.z * -0.22, 0.06, -f.x * -0.22)); pg.mag.position.y += Math.sin(t * 3) * 0.02; pg.mag.rotation.set(0, m.rotation.y, 0.4);
+    cam(V(h.x + 0.1, h.y + 0.15, h.z + lerp(3.9, 3.4, ease(lt / d))), V(h.x + 0.1, h.y - 0.45, h.z), 50, { shake: 0.015, t }); return s; },
+  (lt, d, t) => povShot(lt, d, t, 'baker', 3),
+  (lt, d, t) => povShot(lt, d, t, 'mayor', 4),
+  (lt, d, t) => povShot(lt, d, t, 'dalton', 5),
+  // 6 the horse's mailbox
+  (lt, d, t) => { const s = S.pg, pg = s.userData, k = lt / d; pov.visible = false; pg.milo.visible = false;
+    pg.mag.visible = false; pg.dalton.position.set(-4.4, 0, 3.4); pg.dalton.rotation.y = 0.3; R.animate(pg.dalton, t, { expr: 'proud', armL: [-0.3, 0, -0.1], armR: [-0.2, 0, 0.1] }); pg.dalton.userData.sign.visible = false;
+    const hz = pg.horse.userData; hz.neck.rotation.x = Math.sin(t * 2) * 0.08; hz.head.rotation.x = 0.1 + Math.sin(t * 3) * 0.05; hz.tail.rotation.z = Math.sin(t * 3) * 0.3;
+    cam(V(-3.2 + k * 0.3, 3.0, 9.6 - k * 0.6), V(-7.0, 1.8, 0.9), 50, { shake: 0.005, t }); return s; },
+  // 7 Dalton, deadpan, one letter
+  (lt, d, t) => { const s = S.pg, pg = s.userData, k = lt / d; pov.visible = false; pg.milo.visible = false; pg.mag.visible = false; pg.dalton.userData.sign.visible = false; pg.dalton.position.set(-5.5, 0, 2.7); pg.dalton.rotation.y = 0.55;
+    R.animate(pg.dalton, t, { expr: 'deadpan', armR: [-1.5, 0, 0.1], look: [0, 0] });
+    const h = headPos(pg.dalton), f = fwd(pg.dalton.rotation.y);
+    cam(h.clone().addScaledVector(f, lerp(3.9, 3.5, k)).add(V(0, -0.2, 0)), h.clone().add(V(0, -0.5, 0)), 46, { shake: 0.004, t }); return s; },
+  // 8 nobody writes like this (dusk, worried)
+  (lt, d, t) => { const s = S.pd, m = s.userData.milo, k = lt / d; s.fog.far = 60; s.fog.near = 18; m.position.set(0, 0, 8); m.rotation.y = 0.2;
+    R.animate(m, t, { expr: 'worried', look: [0, 0.6], nod: 0.15, armL: [-1.2, 0, 0.1], armR: [-1.2, 0, -0.1] });
+    const h = headPos(m); cam(V(h.x + 0.6, h.y - 0.1, h.z + lerp(3.1, 2.7, k)), V(h.x + 0.2, h.y - 0.5, h.z), 50, { shake: 0.006, t }); return s; },
+  // 9 except the oldest house in town
+  (lt, d, t) => { const s = S.pd, m = s.userData.milo, k = lt / d; s.fog.far = 140; s.fog.near = 40; m.position.set(0.6, 0, 9); m.rotation.y = Math.PI; R.animate(m, t, { turn: 0 });
+    cam(V(1.3, 4.6, lerp(13.5, 12.2, ease(k))), V(0, lerp(7.5, 8.8, ease(k)), -37), lerp(44, 36, k), { shake: 0.004, t }); return s; },
+  // 10 a hundred years
+  (lt, d, t) => { const s = S.ohe, m = s.userData.milo, k = lt / d; renderer.toneMappingExposure = 1.05; const z = lerp(9.5, 7.2, k); m.position.set(0, 0, z);
+    R.animate(m, t, { walk: true, armR: [-1.3, 0, 0] });
+    const tr = s.userData.torch; tr.position.set(0.5, 1.9, z - 0.5); tr.target.position.set(Math.sin(t * 1.3) * 0.6, 1.4, 2.6); tr.target.updateMatrixWorld();
+    cam(V(1.8, 2.6, z + 6.0), V(0, 4.2, 0), 60, { shake: 0.008, t }); return s; },
+  // 11 every wall covered in writing
+  (lt, d, t) => { const k = lt / d; const s = inside(lt, d, t, V(-0.6, 2.2, 3.4), V(0, 1.7, -3), V(lerp(-3.2, 3.2, ease(k)), 1.7, lerp(-1.5, -1.5, k)), 64, { milo: true, src: V(1.0, 1.55, 2.1) });
+    s.userData.flash.target.position.z = -3.4 + Math.abs(lerp(-3.2, 3.2, ease(k))) * 0.4; s.userData.flash.target.updateMatrixWorld();
+    R.animate(s.userData.milo, t, { armR: [-1.35, 0, 0], turn: lerp(0.3, -0.3, k) }); return s; },
+  // 12 the same handwriting (note held up to the wall)
+  (lt, d, t) => { const k = lt / d; pov.visible = true; const s = inside(lt, d, t, V(0.25, 1.75, lerp(-1.45, -1.7, k)), V(0.15, 1.65, -3.5), V(0.05, 1.7, -3.5), 50, {}); return s; },
+  // 13 and at the bottom, a name (tilt down)
+  (lt, d, t) => { const k = ease(lt / d); pov.visible = false; return inside(lt, d, t, V(0.3, lerp(1.75, 1.3, k), -1.6), V(0.3, lerp(1.6, 0.7, k), -3.5), V(0.3, lerp(1.6, 0.9, k), -3.5), 50, {}); },
+  // 14 silence: the light creeps toward the carving
+  (lt, d, t) => { const k = lt / d; pov.visible = false; return inside(lt, d, t, V(0.3, 0.95, -2.15), V(0.3, 0.6, -3.5), V(lerp(-1.4, -0.4, k), lerp(0.9, 0.7, k), -3.5), 50, { shake: 0.004 }); },
+  // 15 MILO. (1926)
+  (lt, d, t) => { const k = lt / d; pov.visible = false; const pk = eout(clamp(lt / 0.14));
+    return inside(lt, d, t, V(0.3, 0.5, lerp(-0.3, -0.75, pk) - k * 0.1), V(0.3, 0.42, -3.5), V(0.3, 0.6, -3.5), 50, { shake: 0.003 }); },
+  // 16 my name (face, lit from below)
+  (lt, d, t) => { const k = lt / d; pov.visible = false; const s = S.ohi, m = s.userData.milo; m.position.set(0.3, 0, -1.3); m.rotation.y = Math.PI;
+    R.animate(m, t, { expr: 'shock', noBlink: true, armR: [-1.1, 0, 0] });
+    const h = headPos(m); const sc = inside(lt, d, t, V(h.x - 0.1, h.y + 0.05, h.z - lerp(3.2, 2.9, k)), h.clone().add(V(0, -0.2, 0)), V(0.3, 0.6, -3.5), 46, { milo: true, src: V(0.6, 1.4, -1.9) });
+    s.userData.faceL.intensity = 1.6; s.userData.faceL.position.set(h.x, h.y - 0.8, h.z - 0.7); return sc; },
+  // 17 loop line: inside the well looking up, the hand is closer now
+  (lt, d, t) => { const s = S.shaft, k = lt / d; s.userData.drawRipple(0, 0.1);
+    s.userData.papers.forEach(p => { p.visible = true; const u = p.userData; p.position.set(Math.cos(u.a) * u.r, -6 - ((u.y0 * -1 + t * 0.3) % 14), Math.sin(u.a) * u.r); p.rotation.set(t * 0.3 + u.a, u.a, 0); });
+    const hd = s.userData.hand; hd.visible = true; hd.position.set(0.3, lerp(-10.6, -10.2, k), 1.72); hd.rotation.set(0, Math.PI, 0.1);
+    hd.children.slice(1, 5).forEach((f, i) => f.rotation.x = Math.sin(t * 3 + i) * 0.05 + 0.2);
+    cam(V(0.2, lerp(-13.2, -12.2, ease(k)), 0.75), V(0.02, 3, 0.3), 64, { up: V(0, 0, 1), roll: 0.2 - k * 0.1, shake: 0.004, t }); return s; },
+  // 18 then the well said my name
+  (lt, d, t) => { const s = S.shaft, k = lt / d; s.userData.hand.visible = false; s.userData.papers.forEach(p => p.visible = false);
+    s.userData.drawRipple(clamp(k * 1.2), 0.3 + Math.sin(t * 12) * 0.1);
+    cam(V(0, -22 - eout(k) * 9, 0), V(0.001, -60, 0), 44, { up: V(0, 0, -1), roll: k * 0.3, shake: 0.012, t }); return s; },
+  // 19 + 20 three hours left
+  (lt, d, t) => clockShot(lt, d, t, 19),
+  (lt, d, t) => clockShot(lt, d, t, 20),
+];
+function clockShot(lt, d, t, line) {
+  const s = S.bn, m = s.userData.milo; pov.visible = false; renderer.toneMappingExposure = 0.85;
+  const g = line === 19 ? lt : D[19] + lt; const turn = lerp(0.9, 0, eout(clamp(g / 0.7)));
+  R.animate(m, t, { sit: true, expr: g > 0.5 ? 'determined' : 'worried', turn, look: [0, 0] });
+  const secs = Math.floor(g); s.userData.drawClock(secs < 1 ? '3:00:00' : '2:59:' + String(60 - Math.min(secs, 59)).padStart(2, '0'));
+  const k = g / (D[19] + D[20]);
+  cam(V(lerp(0.15, 0.2, k), 2.35, lerp(1.5, 1.0, ease(k))), V(0.2, 2.05, -2.0), 52, { shake: 0.003, t }); return s;
+}
+
+window.renderFrame = (t) => {
+  cv.style.filter = BASE; renderer.toneMappingExposure = 0.92;
+  let i = ST.findIndex((s, j) => t >= s && t < s + D[j]); if (i < 0) i = D.length - 1;
+  const lt = Math.max(0, t - ST[i]), d = D[i];
+  pov.visible = false; const scene = SHOTS[i](Math.min(lt, d), d, t); scene.add(camera);
+  updDust(t, scene, scene === S.shaft ? '#ffd9a0' : scene === S.ohi ? '#bfc8ff' : '#fff0c8'); dustPts.material.opacity = scene === S.ohi ? 0.45 : 0.85;
+  renderer.render(scene, camera);
+  // overlays
+  const w = wordAt(t);
+  if (w) { capEl.textContent = w.w; const a = clamp((t - w.t) / 0.1); capEl.style.transform = `scale(${0.8 + 0.2 * eout(a) + (a < 1 ? Math.sin(a * Math.PI) * 0.06 : 0)})`; capEl.style.opacity = 1; } else capEl.style.opacity = 0;
+  titleEl.style.opacity = t < 2.6 ? clamp(t / 0.15) * clamp((2.6 - t) / 0.3) : 0;
+  const fl = t - ST[15];
+  const noxEl = document.getElementById('nox'); let nx = 0; if (i >= 3 && i <= 5) { const nt = t - wordTime(i, 'no'); if (nt >= 0) nx = nt; } noxEl.style.opacity = nx > 0 ? 1 : 0; noxEl.style.transform = `translate(-50%,-50%) rotate(-6deg) scale(${nx > 0 ? lerp(1.7, 1, eout(nx / 0.12)) : 1})`; flashEl.style.opacity = fl >= 0 && fl < 0.2 ? 1 - fl / 0.2 : 0;
+  const endT = ST[D.length - 1] + D[D.length - 1]; endEl.style.opacity = t > endT ? clamp((t - endT) / 0.25) : 0;
+  const et = t - endT; document.getElementById('note').style.transform = `rotate(-3deg) scale(${et > 0 ? 0.9 + 0.1 * eout(et / 0.4) + (et > 0.6 && et < 0.75 ? 0.02 : 0) : 0.9})`;
+  const st = document.getElementById('stamp'); const sk = clamp((et - 0.6) / 0.12);
+  st.style.opacity = et > 0.6 ? 1 : 0; st.style.transform = `translate(-50%,-50%) rotate(-8deg) scale(${lerp(1.8, 1, eout(sk))})`;
+  const on = et > 1.35; st.classList.toggle('on', on); st.textContent = on ? 'SUBSCRIBED \u2713' : 'SUBSCRIBE';
+};
+window.TOTAL = () => TOTAL;
+</script>
+</body></html>

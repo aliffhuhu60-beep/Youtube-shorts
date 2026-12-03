@@ -270,5 +270,95 @@
     g.userData = { L, R, pencil }; return g;
   }
 
-  window.World = { plaza, shaft, bedroom, bathroom, paper, hands, signTex };
+
+  // ---------- Part 2 sets & props ----------
+  function cursiveTex(w = 1024, h = 512, rx = 1, ry = 1, ink = '#3a2a4a', bg = '#5a4a3c', density = 1) {
+    return tex(w, h, (g) => {
+      g.fillStyle = bg; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 400; i++) { g.fillStyle = `rgba(0,0,0,${rnd() * 0.12})`; g.fillRect(rnd() * w, rnd() * h, 2 + rnd() * 40, 1 + rnd() * 3); }
+      g.strokeStyle = ink; g.lineWidth = 3; g.lineCap = 'round';
+      for (let y = 30; y < h; y += 34 / density) {
+        let x = 20 + rnd() * 30; g.beginPath(); g.moveTo(x, y);
+        while (x < w - 30) { const n = 6 + Math.floor(rnd() * 10); for (let k = 0; k < n; k++) { x += 5; g.lineTo(x, y + Math.sin(k * 1.3 + y) * 8 - (k % 3 === 0 ? 6 : 0)); } x += 12 + rnd() * 10; g.moveTo(x, y); }
+        g.stroke();
+      }
+    }, rx, ry);
+  }
+  function oldHouse() {
+    const g = new T.Group(), dw = new T.MeshStandardMaterial({ map: woodTex('#3b2c24', 3, 4), roughness: 1 });
+    const a = mesh(sbox(6, 5, 5, 0.05), dw, 0, 2.5, 0); g.add(a);
+    const b = mesh(sbox(5.2, 3.6, 4.4, 0.05), dw, 0.3, 6.6, 0); b.rotation.z = 0.06; g.add(b);
+    const r = new T.Mesh(new T.ConeGeometry(4.4, 4.2, 4), mat('#241a1c')); r.rotation.y = Math.PI / 4; r.position.set(0.5, 10.4, 0); r.rotation.z = 0.08; r.castShadow = true; g.add(r);
+    const ch = mesh(sbox(0.8, 2.4, 0.8, 0.03), mat('#4a3a34'), 1.8, 11.2, -0.6); ch.rotation.z = 0.12; g.add(ch);
+    const plank = mat('#5a4636');
+    [[-1.6, 3.2], [1.6, 3.2], [-1.2, 6.8], [1.8, 6.9]].forEach(([x, y]) => { g.add(mesh(sbox(1.1, 1.3, 0.1, 0.02), mat('#0b0a10'), x, y, 2.52)); [0.5, -0.5].forEach(k => { const p = mesh(sbox(1.4, 0.16, 0.08, 0.02), plank, x, y, 2.6); p.rotation.z = k; g.add(p); }); });
+    const door = mesh(sbox(1.3, 2.4, 0.12, 0.03), mat('#2a1d16'), 0, 1.2, 2.55); door.rotation.y = -0.25; g.add(door);
+    const crack = new T.Mesh(new T.PlaneGeometry(0.12, 2.3), new T.MeshBasicMaterial({ color: '#ffb347' })); crack.position.set(0.66, 1.2, 2.53); g.add(crack);
+    g.add(mesh(sbox(2.2, 0.3, 1.2, 0.03), mat('#3a2e28'), 0, 0.15, 3.1));
+    g.userData = { door, crack }; return g;
+  }
+  function deadTree() {
+    const g = new T.Group(), m = mat('#2a221e');
+    const tr = mesh(sbox(0.5, 4, 0.5, 0.05), m, 0, 2, 0); tr.rotation.z = 0.08; g.add(tr);
+    [[0.6, 3.4, 0.9], [-0.7, 2.8, -0.8], [0.4, 4.0, 0.5]].forEach(([x, y, a]) => { const b = mesh(sbox(0.18, 1.8, 0.18, 0.03), m, x, y, 0); b.rotation.z = -a; g.add(b); });
+    return g;
+  }
+  function oldHouseExt() {
+    const s = new T.Scene(); lights(s, 'night'); s.fog = new T.Fog('#16203a', 10, 46);
+    const ground = new T.Mesh(new T.CircleGeometry(40, 32), mat('#2a3326', { roughness: 1 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; s.add(ground);
+    const path = new T.Mesh(new T.PlaneGeometry(2.2, 16), new T.MeshStandardMaterial({ map: cobbleTex(), roughness: 1 })); path.rotation.x = -Math.PI / 2; path.position.set(0, 0.01, 8); s.add(path);
+    const h = oldHouse(); s.add(h);
+    [-6, 6.5].forEach((x, i) => { const t = deadTree(); t.position.set(x, 0, 3 + i * 2); t.scale.setScalar(1.3); s.add(t); });
+    for (let i = 0; i < 14; i++) { const z = 4 + i * 0.9; [-1.8, 1.8].forEach(x => { const p = mesh(sbox(0.14, 1.0 + (i % 3) * 0.15, 0.14, 0.02), mat('#3a302a'), x, 0.5, z); p.rotation.z = (i % 2 ? 0.1 : -0.08); s.add(p); }); }
+    const moon = new T.Mesh(new T.CircleGeometry(2.4, 32), new T.MeshBasicMaterial({ color: '#fdf3d0', fog: false })); moon.position.set(8, 18, -30); moon.lookAt(0, 4, 10); s.add(moon);
+    const glow = new T.PointLight('#ffb347', 0.8, 6, 2); glow.position.set(0.7, 1.4, 3.0); s.add(glow);
+    s.userData = { house: h }; return s;
+  }
+  function oldHouseInt() {
+    const s = new T.Scene(); s.background = new T.Color('#050508'); s.fog = new T.Fog('#050508', 4, 14);
+    s.add(new T.HemisphereLight('#4a5a8a', '#0a0808', 0.3));
+    const W = 7, D = 7, H = 3.6;
+    const fl = new T.Mesh(new T.PlaneGeometry(W, D), new T.MeshStandardMaterial({ map: woodTex('#4a3a2e', 4, 4), roughness: 1 })); fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; s.add(fl);
+    const wallM = new T.MeshStandardMaterial({ map: cursiveTex(1024, 512, 2, 1), roughness: 1 });
+    const back = new T.Mesh(new T.PlaneGeometry(W, H), new T.MeshStandardMaterial({ map: cursiveTex(1024, 512, 1, 1), roughness: 1 })); back.position.set(0, H / 2, -D / 2); back.receiveShadow = true; s.add(back);
+    [-1, 1].forEach(k => { const w = new T.Mesh(new T.PlaneGeometry(D, H), wallM); w.rotation.y = -k * Math.PI / 2; w.position.set(k * W / 2, H / 2, 0); w.receiveShadow = true; s.add(w); });
+    const ceil = new T.Mesh(new T.PlaneGeometry(W, D), mat('#1a1614')); ceil.rotation.x = Math.PI / 2; ceil.position.y = H; s.add(ceil);
+    // carved name on the back wall, low
+    const carve = new T.Mesh(new T.PlaneGeometry(1.6, 0.8), new T.MeshStandardMaterial({ map: tex(512, 256, (g) => {
+      g.fillStyle = '#5a4a3c'; g.fillRect(0, 0, 512, 256);
+      g.textAlign = 'center'; g.font = '900 150px Nunito';
+      g.fillStyle = '#1a120c'; g.fillText('MILO', 256, 160); g.fillStyle = 'rgba(255,230,190,0.35)'; g.fillText('MILO', 259, 164);
+      g.font = '900 54px Nunito'; g.fillStyle = '#1a120c'; g.fillText('1926', 256, 230);
+    }), transparent: false, roughness: 0.9 }));
+    carve.position.set(0.3, 0.55, -D / 2 + 0.01); s.add(carve);
+    // cobwebs + old chair
+    s.add(mesh(sbox(0.9, 0.1, 0.9, 0.02), mat('#3a2a20'), -2.2, 0.9, -2.2)); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([x, z]) => s.add(mesh(sbox(0.08, 0.9, 0.08, 0.01), mat('#3a2a20'), -2.2 + x * 0.38, 0.45, -2.2 + z * 0.38)));
+    const fl2 = new T.SpotLight('#fff2c8', 11, 12, 0.42, 0.5, 1.4); fl2.castShadow = true; fl2.shadow.mapSize.set(512, 512); s.add(fl2, fl2.target);
+    s.userData = { flash: fl2, carve, D, H }; return s;
+  }
+  function magnifier() {
+    const g = new T.Group();
+    const ring = new T.Mesh(new T.TorusGeometry(0.32, 0.05, 10, 32), mat('#c9a640', { metalness: 0.6, roughness: 0.3 })); g.add(ring);
+    const lens = new T.Mesh(new T.CircleGeometry(0.3, 32), new T.MeshStandardMaterial({ color: '#cfe8ff', transparent: true, opacity: 0.25, roughness: 0, metalness: 0.2 })); g.add(lens);
+    const h = mesh(sbox(0.09, 0.55, 0.09, 0.03), mat('#5a3a22'), 0, -0.6, 0); g.add(h);
+    return g;
+  }
+  function signBoard(lines, w = 1.2, h = 0.8, bg = '#f6e7c8', fg = '#2b1d16') {
+    const g = new T.Group();
+    g.add(mesh(sbox(w + 0.08, h + 0.08, 0.06, 0.02), mat('#6b4226'), 0, 0, -0.04));
+    const p = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshStandardMaterial({ map: signTex(lines, bg, fg, 512, Math.round(512 * h / w), '#6b4226') })); p.position.z = 0.001; g.add(p);
+    return g;
+  }
+  function mailbox(label) {
+    const g = new T.Group();
+    g.add(mesh(sbox(0.14, 1.2, 0.14, 0.02), mat('#4a3a2e'), 0, 0.6, 0));
+    g.add(mesh(sbox(0.6, 0.5, 0.9, 0.12), mat('#c8312a'), 0, 1.45, 0));
+    const lab = new T.Mesh(new T.PlaneGeometry(0.5, 0.18), new T.MeshStandardMaterial({ map: signTex([{ t: label, s: 120 }], '#ffffff', '#2b1d16', 512, 184, '#ffffff') }));
+    lab.rotation.y = Math.PI / 2; lab.position.set(0.305, 1.45, 0.05); g.add(lab);
+    for (let i = 0; i < 4; i++) { const l = mesh(sbox(0.03, 0.32, 0.42, 0.01), mat(['#fff6e0', '#e8f0ff', '#ffe8e8', '#fffbe0'][i]), -0.15 + i * 0.1, 1.72 + (i % 2) * 0.05, 0.42); l.rotation.x = 0.3 + i * 0.1; g.add(l); }
+    g.add(mesh(sbox(0.04, 0.3, 0.04, 0.01), mat('#e3b21f'), 0.33, 1.6, -0.3));
+    return g;
+  }
+
+  window.World = { plaza, shaft, bedroom, bathroom, paper, hands, signTex, oldHouse, deadTree, oldHouseExt, oldHouseInt, magnifier, signBoard, mailbox, cursiveTex };
 })();

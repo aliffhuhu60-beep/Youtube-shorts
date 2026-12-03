@@ -3,7 +3,7 @@ ARAHAN KHAS SIRI: "One Wish"
 Arahan ini HANYA untuk siri One Wish di channel Wondrift. Jangan gunakan gaya, watak, suara, format atau elemen siri ini dalam siri lain, kecuali Aliff mengarahkannya secara jelas. Garis merah dalam CLAUDE.md tetap terpakai dan mengatasi arahan ini.
 Diminta oleh Aliff pada 2 Dis 2026: episod 30–40 s yang bersambung, narasi English, subscribe ringkas di hujung, video siap dari kod.
 Pakej gaya asal: skill "blocky-pov-story-shorts" (gaya penyampaian sahaja; jalan cerita sendiri).
-Belum ditetapkan (tanya Aliff): jadual upload, hari upload.
+Jadual: ikut arahan Aliff setiap episod (Part 2: Sabtu, masa dipilih Claude).
 
 1. KONSEP
 - Di pekan Wishwell, setiap budak dapat SATU hajat pada hari jadi ke-12: tulis di kertas, jatuhkan ke Big Well. Peraturan: "Never look into the well."
@@ -19,8 +19,10 @@ Belum ditetapkan (tanya Aliff): jadual upload, hari upload.
 
 3. DUNIA DAN KESINAMBUNGAN (kemas kini selepas setiap episod)
 - Part 1: Milo menulis hajat sehari awal dan menjatuhkannya tanpa melihat. Pagi esok, kertas itu kering di atas bantalnya. Hajatnya dipangkah; di bawahnya tulisan tangan sambung (cursive) orang lain: "DON'T WISH. RUN." Babak dalam telaga: tangan gelap memegang dinding bata. Jam: 9 jam lagi.
-- Misteri terbuka: siapa penulis nota? Tangan siapa dalam telaga? Apa berlaku bila jam tamat?
-- Rancangan arc (cadangan): P2 tulisan itu tidak sepadan dengan sesiapa di pekan → ukiran tulisan yang sama dalam rumah tertua, 100 tahun lalu, dengan nama "Milo" → P3 suara dari telaga memanggil namanya.
+- Part 2: 6 jam sebelum hari jadi. Milo bandingkan tulisan dengan baker (papan FRESH BREAD), Mayor Tom (topi tinggi, selempang kuning), Mr. Dalton (HORSE FOOD; kudanya kini ada peti surat "HORSE" dan dapat lebih banyak surat). Tiada yang sepadan. Rumah tertua di atas bukit (kosong 100 tahun): dinding penuh tulisan yang sama; di bawah terukir "MILO 1926". Telaga menyebut nama Milo (bisikan). Jam: 3 jam lagi.
+- Misteri terbuka: siapa penulis nota? Tangan siapa dalam telaga? Apa berlaku bila jam tamat? Siapa Milo 1926 dan kenapa namanya sama?
+- Rancangan arc (cadangan): P3 Milo kembali ke telaga pada malam itu dan suara dari dalam menjawab; Milo melanggar peraturan dan menjenguk ke dalam.
+- Jadual: Part 2 dijadualkan terbit Sabtu 5 Dis 2026, 23:00 MYT (15:00 UTC = 10 pagi ET), kemuncak tontonan Shorts hujung minggu untuk penonton berbahasa Inggeris dan tidak bertembung dengan upload Cat Apocalypse 19:00.
 
 4. GAYA VISUAL
 - 3D blok mainan dari kod (Three.js): rig.js (watak, kuda), world.js (plaza golden/dusk/night, shaft, bedroom day/night/morning, bathroom, paper, hands). Set baharu mesti ditambah ke world.js.
