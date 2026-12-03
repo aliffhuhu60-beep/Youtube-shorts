@@ -7,6 +7,14 @@ Channel: Wondrift (`UCO8v8jQ9nmlJ-igC-THuZdw`), playlist `PLZNG7U0wk7sY`.
 > 5 petang: hasilkan episod, kemudian upload **private** sekali sahaja dan simpan `day<NN>/upload.json` (`video_id`, `title`, `uploaded_at`), commit dan push.
 > 7:07 malam: **jangan upload semula**. Baca `upload.json`, tukar video itu kepada public, tambah ke playlist, tambah baris tracker, commit dan push.
 
+> **Kelompok pra-buat Day 8–12 (3 Dis 2026, atas permintaan Aliff):** Day 8–12 dihasilkan dan diupload sekali gus sebagai private dengan
+> `publishAt` 19:00 MYT (4–8 Dis); semuanya sudah dalam playlist dan tracker (C8–C12). `upload.json` mempunyai `publish_at` dan `playlist_added`.
+> Episod ini tidak ikut undian: lencana "BISCUIT DECIDED", kad "WHAT WOULD YOU DO?" (tidak menjanjikan undian menentukan hari esok).
+> Selagi ada `dayNN/upload.json` dengan `publish_at` pada masa hadapan, tugasan 5 petang **tidak** menghasilkan episod baharu.
+> Day 13 dihasilkan seperti biasa pada 9 Dis (undian dari komen Day 12). Kod episod kongsi sejak Day 8: `ep-common.js`; set baharu dalam `world.js`
+> (`torchProp`, `alleyNight`, `beachNight`, `rowboat`, `lighthouseDoor`, `humanHand`). Penjadualan: `PUT /videos?part=status` (Composio proxy) dengan
+> `status.publishAt`, `privacyStatus: private`, `selfDeclaredMadeForKids: false`.
+
 ## 17:00 MYT — decide & produce Day N+1
 1. `git fetch origin claude/cool-goldberg-8xy8t5 && git checkout claude/cool-goldberg-8xy8t5 && git pull`.
 2. Find the latest episode `C<N>` in `tracker/video-tracker.csv` (video id in `notes`).

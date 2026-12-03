@@ -1,0 +1,180 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- 100 Days: Cat Apocalypse — Day 9 (pre-made: Biscuit decided — follow the stranger). Rendered by tools/render_frames.js. -->
+<style>
+  html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+  #stage{position:absolute;inset:0}
+  .ov{position:absolute;left:0;right:0;font-family:Inter,sans-serif;text-align:center;pointer-events:none}
+  #title{top:470px;font-weight:900;color:#FFF4E0;font-size:190px;letter-spacing:-6px;line-height:.9;
+         text-shadow:0 10px 0 #17131C,0 0 40px #7FA8FF99;-webkit-text-stroke:10px #17131C;paint-order:stroke fill}
+  #title small{display:block;font-size:64px;letter-spacing:12px;-webkit-text-stroke:6px #17131C;margin-top:18px;color:#BFD7FF}
+  #chose{top:860px;left:120px;right:120px;line-height:1.05;font-weight:900;font-size:54px;color:#17131C;background:#FFC26B;border:7px solid #17131C;
+         border-radius:30px;padding:14px 10px;box-shadow:0 10px 0 #17131C}
+  #hud{top:96px;left:48px;right:auto;text-align:left;font-weight:900;font-size:40px;color:#FFF4E0;
+       background:#17131Ccc;border:5px solid #FFC26B;border-radius:22px;padding:10px 22px;letter-spacing:2px}
+  #hud i{display:block;height:10px;margin-top:8px;border-radius:5px}
+  #fact{top:250px;left:70px;right:70px;background:#FFF4E0;border:7px solid #17131C;border-radius:36px;padding:24px 30px;
+        box-shadow:0 14px 0 #17131C;transform-origin:50% 0}
+  #fact b{display:inline-block;background:#FF5E5B;color:#fff;border:5px solid #17131C;border-radius:18px;padding:6px 18px;
+          font-size:38px;letter-spacing:4px;font-weight:900}
+  #fact div{font-size:50px;font-weight:900;color:#17131C;margin-top:14px;line-height:1.05}
+  #fact svg{display:block;margin:10px auto 0}
+  #growl{top:520px;font-family:'DejaVu Serif',serif;font-style:italic;font-weight:700;font-size:96px;line-height:1.1;-webkit-text-stroke:6px #17131C;paint-order:stroke fill}
+  #grade{position:absolute;inset:0;pointer-events:none}
+</style></head>
+<body>
+<svg id="stage" xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<canvas id="grade" width="1080" height="1920"></canvas>
+<div id="title" class="ov">DAY 9<small>OF 100</small></div>
+<div id="chose" class="ov">BISCUIT DECIDED:<br>FOLLOW THE STRANGER</div>
+<div id="hud" class="ov">DAY 9/100<i style="background:linear-gradient(90deg,#FF5E5B 9%,#ffffff33 9%)"></i></div>
+<div id="fact" class="ov"><b>CAT FACT</b><div>Cat claws curve backward:<br>up = easy, down = backward!</div>
+  <svg width="620" height="220" viewBox="0 0 620 220">
+    <rect x="290" y="6" width="40" height="208" rx="14" fill="#9AA3B0" stroke="#17131C" stroke-width="5"/>
+    <g transform="translate(170 110)"><ellipse rx="70" ry="56" fill="#FF9F43" stroke="#17131C" stroke-width="5"/>
+      ${''}<path d="M40 -40 q40 -6 48 26 q-22 -14 -40 -6 Z M48 -4 q42 0 44 32 q-22 -16 -42 -8 Z M40 30 q40 8 38 38 q-20 -18 -40 -14 Z" fill="#FFF4E0" stroke="#17131C" stroke-width="4" stroke-linejoin="round"/></g>
+    <path d="M420 170 V40" stroke="#2BB673" stroke-width="12" stroke-linecap="round"/><path d="M396 66 L420 34 L444 66" fill="none" stroke="#2BB673" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="470" y="80" font-family="Inter" font-weight="900" font-size="40" fill="#2BB673">UP ✓</text>
+    <path d="M540 60 V180" stroke="#FF5E5B" stroke-width="12" stroke-linecap="round"/><path d="M516 156 L540 188 L564 156" fill="none" stroke="#FF5E5B" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="470" y="214" font-family="Inter" font-weight="900" font-size="28" fill="#FF5E5B">tail first</text>
+  </svg></div>
+<div id="growl" class="ov"></div>
+<script src="../cats.js"></script>
+<script src="../world.js"></script>
+<script src="../ep-common.js"></script>
+<script>
+const PIPE_X = 1660, GROUND = 2010, BIN_X = 1530, SIGN_X = 1930;
+const ROOF_Y = 1528;
+const FAM = ['sage', 'pickles', 'bean', 'biscuit'];
+const ORDERX = { sage: 1590, pickles: 1520, bean: 1460, biscuit: 1380 };
+
+function pipeD(bend) { return `M${PIPE_X} 1560 Q${PIPE_X - 160 * bend} ${1790 + 60 * bend} ${PIPE_X} ${GROUND}`; }
+function streetProps(t, z, o = {}) {
+  const { bend = 0, lid = 0, sign = 1, binShake = 0 } = o;
+  const sh = binShake * 10 * Math.sin(t * 50);
+  let s = `<path d="${pipeD(bend)}" fill="none" stroke="${INK}" stroke-width="${34 + 2 * ow(z)}" stroke-linecap="round"/>
+    <path d="${pipeD(bend)}" fill="none" stroke="#7D8796" stroke-width="34" stroke-linecap="round"/>
+    <path d="${pipeD(bend)}" fill="none" stroke="#B5BEC9" stroke-width="8" stroke-linecap="round" transform="translate(-8 0)" opacity=".7"/>
+    ${[1680, 1850].map(y => `<rect x="${PIPE_X - 26 - (y === 1850 ? 0 : 0)}" y="${y}" width="52" height="16" rx="5" fill="#4A4458" ${st(z, .6)} opacity="${bend > .2 && y === 1850 ? 0 : 1}"/>`).join('')}
+    <g transform="translate(${BIN_X + sh} ${GROUND})">
+      <path d="M-70 0 L-60 -150 H60 L70 0 Z" fill="#2E7D5B" ${st(z)}/><path d="M-50 -130 V-20 M0 -130 V-20 M50 -130 V-20" ${st(z, .5)}/>
+      <g transform="translate(${70 * lid} ${-150 - 120 * lid * (1.4 - lid)}) rotate(${80 * lid})"><rect x="-76" y="-20" width="152" height="24" rx="8" fill="#38966D" ${st(z)}/></g></g>`;
+  if (sign) s += `<g opacity="${sign}"><rect x="${SIGN_X - 8}" y="${GROUND - 300}" width="16" height="300" fill="#6E6A7A" ${st(z, .7)}/>
+      <path d="M${SIGN_X - 130} ${GROUND - 330} H${SIGN_X + 120} L${SIGN_X + 170} ${GROUND - 290} L${SIGN_X + 120} ${GROUND - 250} H${SIGN_X - 130} Z" fill="#2BB673" ${st(z)}/>
+      <text x="${SIGN_X + 10}" y="${GROUND - 302}" text-anchor="middle" font-family="Inter" font-weight="900" font-size="30" fill="#FFF4E0">BEACH</text>
+      <text x="${SIGN_X + 10}" y="${GROUND - 264}" text-anchor="middle" font-family="Inter" font-weight="900" font-size="30" fill="#FFF4E0">1 MILE</text></g>`;
+  return s;
+}
+// the street crowd: chases the crash (shot 3) and wanders off to the left
+function crowd(t, z, S) {
+  const go = clamp((t - S[3] - .4) / 14);
+  let s = '';
+  for (let j = 0; j < 14; j++) {
+    const x0 = -700 + j * 270 + 40 * Math.sin(j * 7), y = 2180 + (j % 3) * 30;
+    const x = x0 - go * (2600 + j * 60), look = clamp((t - S[3] - .3) / .5) - clamp((t - S[4] - 1) / .6);
+    s += zombie({ x, y, s: .34, cam: z, sway: t * 1.2 + j, flip: go > 0 ? false : j % 2 === 0, light: 'cool' });
+    if (look > 0) s += `<circle cx="${x}" cy="${y - 150}" r="34" fill="url(#glowY)" opacity="${look}"/>`;
+  }
+  return `<g filter="url(#dusk)">${s}</g>`;
+}
+function famOnRoof(t, z, p, faces = {}, skip = []) {
+  return FAM.filter(n => !skip.includes(n)).map((n, j) => {
+    const x = lerp(1210, ORDERX[n], ease(clamp(p * 1.3 - j * .12))), y = ROOF_Y + (x < 1290 ? 0 : 0);
+    const walk = p < 1 ? Math.abs(Math.sin(t * 9 + j)) * 6 : 0;
+    return cat(n, { x, y: y - walk, s: .3, cam: z, face: faces[n] || 'scared', look: .6, blink: blinkAt(t, j), tail: t * 2.4, breathe: t * 2.4, light: 'cool', noBell: n === 'bean' });
+  }).join('');
+}
+
+const EPI = {
+  day: 9, beanNoBell: true,
+  shots: [
+    { scene: 'roof', cam: [[0, 1210, 1330, 1.25, 0], [1, 1230, 1360, 1.4, 0]] },                                   // 0 HOOK: out of the dormer
+    { scene: 'roof', cam: [[0, 1380, 1470, 1.4, 0], [.5, 1300, 1700, 1.0, 0], [1, 1300, 1800, .95, 0]], grade: .55 }, // 1 creep along, tilt down to the crowd
+    { scene: 'roof', cam: [[0, 1400, 1460, 1.5, 0], [.25, 1385, 1470, 2.6, -6], [1, 1385, 1470, 2.7, -6]] },        // 2 loose tile (snap zoom)
+    { scene: 'roof', cam: [[0, 1300, 1600, 1.2, 4], [.6, 900, 1950, 1.1, -6], [1, 880, 1980, 1.15, -6]], shake: .7, shakeAt: .9, pulse: true, growl: { text: 'CRASH!', at: .85, until: 2.4, top: 420 } }, // 3 PEAK
+    { scene: 'roof', cam: [[0, 900, 2080, 2.0, 5], [1, 950, 2080, 2.2, 5]], pulse: true },                          // 4 [pause]
+    { scene: 'roof', cam: [[0, 1560, 1600, 1.2, 0], [1, 1640, 1780, 1.1, 0]] },                                   // 5 the stranger, tail first
+    { scene: 'roof', cam: [[0, 1670, 1560, 2.3, -2], [1, 1670, 1600, 2.5, 2]], fact: true, grade: .45 },          // 6 RELEASE: CAT FACT
+    { scene: 'roof', cam: [[0, 1640, 1740, 1.05, 0], [1, 1650, 1760, 1.2, 0]] },                                   // 7 one by one... Biscuit stuck
+    { scene: 'roof', cam: [[0, 1630, 1800, 1.3, 0], [.3, 1580, 1900, 1.7, 3], [1, 1570, 1910, 1.9, 3]], shake: .5, shakeAt: .9, growl: { text: 'BONK!', at: .85, until: 2.2, top: 380, color: '#FFC300' } }, // 8 IN THE BINS (gag)
+    { scene: 'roof', cam: [[0, 1300, 1900, .8, 0], [1, 1450, 1930, .9, 0]], grade: .55 },                          // 9 RE-HOOK: too quiet
+    { scene: 'roof', cam: [[0, 1800, 1880, 1.2, 0], [1, 1930, 1740, 2.4, 0]] },                                   // 10 CLIFFHANGER: the sign
+    { scene: 'end',  cam: [[0, 540, 960, 1, 0], [1, 540, 960, 1, 0]] },
+    { scene: 'sub',  cam: [[0, 540, 1000, 1.06, 0], [1, 540, 960, 1, 0]] },
+  ],
+  card: {
+    a: ['DARK', 'ALLEY'], b: ['BRIGHT', 'MAIN ROAD'],
+    artA: (t) => `<rect x="150" y="640" width="70" height="500" fill="#241634"/><rect x="345" y="640" width="70" height="500" fill="#241634"/><path d="M220 1140 L345 1140 L320 700 L245 700 Z" fill="#0B0912"/>
+      ${[0, 1].map(j => `<ellipse cx="${270 + j * 26}" cy="900" rx="8" ry="${10 * (((t * .8) % 2.4) < .1 ? .1 : 1)}" fill="#F4FF9A"/>`).join('')}`,
+    artB: (t) => `<rect x="610" y="1040" width="380" height="100" fill="#3A3448"/>${[0, 1, 2].map(j => `<rect x="${630 + j * 130}" y="1084" width="70" height="10" fill="#FFF4E0"/>`).join('')}
+      ${[680, 910].map(x => `<rect x="${x - 6}" y="700" width="12" height="340" fill="#6E6A7A"/><circle cx="${x}" cy="700" r="${30 + 4 * Math.sin(t * 5)}" fill="#FFE7A8"/><path d="M${x} 700 L${x - 90} 1040 L${x + 90} 1040 Z" fill="#FFE7A8" opacity=".25"/>`).join('')}`,
+  },
+  world(i, sh, t, lt, k, z, d) {
+    const S = STARTS;
+    let front = '', inWindow = '', tile = '';
+    const crowdOn = i < 9;
+    if (crowdOn) front += crowd(t, z, S);
+    // bins/pipe/sign on the street
+    const bend = i === 8 ? ease(clamp((lt - .3) / .5)) : (i > 8 ? 1 : 0);
+    const lid = i === 8 ? clamp((lt - .85) / .7) : (i > 8 ? 1 : 0);
+    front += streetProps(t, z, { bend, lid, binShake: i === 8 ? Math.exp(-Math.max(0, lt - .9) * 4) * (lt > .9 ? 1 : 0) : 0, sign: i >= 9 ? 1 : .9 });
+    if (i <= 2) {
+      const p = i === 0 ? clamp((lt - .6) / 3) * .35 : (i === 1 ? .35 + .65 * clamp(lt / 3.2) : 1);
+      front += famOnRoof(t, z, p, i === 2 ? { biscuit: 'scared' } : { sage: 'determined', pickles: 'determined' });
+      if (i === 0) inWindow = '';
+      if (i === 2) { const wob = Math.sin(lt * 30) * 6 * clamp(lt / .3);
+        tile = `<g transform="translate(${1395 + wob} ${ROOF_Y + 4}) rotate(${wob})"><rect x="-40" y="-14" width="80" height="28" fill="#6E4A72" ${st(z)}/></g>`; }
+      front += shadowCat({ x: 1640, y: ROOF_Y + 10, s: .27, cam: z, eyes: 1, blink: blinkAt(t, 4), tail: t * 2, look: -1, flip: true });
+    }
+    if (i === 3) {   // the tile flies off and smashes on the street
+      const p = clamp(lt / .9);
+      if (p < 1) tile = `<g transform="translate(${lerp(1395, 760, p)} ${ROOF_Y + 4 + (GROUND + 40 - ROOF_Y) * p * p - 120 * Math.sin(Math.PI * p)}) rotate(${p * 540})"><rect x="-40" y="-14" width="80" height="28" fill="#6E4A72" ${st(z)}/></g>`;
+      else tile = Array.from({length: 7}, (_, j) => `<path d="M${760 + (j - 3) * 26 * (1 + (lt - .9) * 2)} ${GROUND + 44 - 40 * Math.sin(Math.min(1, lt - .9) * Math.PI) * (j % 2 + .4)} l18 -6 l-4 16 z" fill="#6E4A72" ${st(z, .5)}/>`).join('');
+      front += famOnRoof(t, z, 1, { biscuit: 'scared', sage: 'scared', pickles: 'scared', bean: 'scared' });
+      front += shadowCat({ x: 1640, y: ROOF_Y + 10, s: .27, cam: z, eyes: 1, blink: 0, tail: t * 2, look: -1, flip: true });
+    }
+    if (i === 4) { front += famOnRoof(t, z, 1); tile = Array.from({length: 7}, (_, j) => `<path d="M${760 + (j - 3) * 40} ${GROUND + 44} l18 -6 l-4 16 z" fill="#6E4A72" ${st(z, .5)}/>`).join(''); }
+    if (i === 5) {   // the stranger slides down the pipe, tail first
+      const p = clamp(lt / 2.6);
+      const x = p < .2 ? lerp(1640, PIPE_X + 4, p / .2) : PIPE_X + 4, y = p < .2 ? ROOF_Y + 10 : lerp(ROOF_Y + 60, GROUND, ease((p - .2) / .8));
+      front += famOnRoof(t, z, 1, { sage: 'determined' }) + shadowCat({ x, y, s: .27, cam: z, eyes: 1, blink: 0, tail: t * 3, look: .3 });
+    }
+    // descending the pipe (shots 6-8): one by one, head up, sliding down backward
+    if (i >= 6 && i <= 8) {
+      const base = i === 6 ? 0 : (i === 7 ? clamp(lt / d) : 1);
+      const order = ['sage', 'pickles', 'bean'];
+      order.forEach((n, j) => {
+        const q = i === 6 ? (j === 0 ? .25 + clamp(lt / d) * .25 : 0) : clamp(base * 3 - j * .7 + (j === 0 ? .5 : 0));
+        let x = PIPE_X + 6, y = lerp(ROOF_Y + 60, GROUND, ease(clamp(q)));
+        if (q <= 0) { x = ORDERX[n] - 40; y = ROOF_Y; }
+        if (q >= 1) { x = PIPE_X + 70 + j * 60; y = GROUND; }
+        const face = q >= 1 ? 'happy' : 'determined';
+        front += cat(n, { x, y, s: .3, cam: z, face: i === 8 && lt > 1 ? 'scared' : face, look: q >= 1 ? -1 : 0, blink: blinkAt(t, j), tail: t * 3, light: 'cool', noBell: n === 'bean' });
+        if (i === 6 && j === 0) front += `<g stroke="#FFF4E0" stroke-width="${3 / z * 1.6}" stroke-linecap="round">${[-1, 1].map(sx => `<path d="M${x + sx * 26} ${y - 40} q${sx * 10} -6 ${sx * 6} 8"/>`).join('')}</g>`;
+      });
+      // Biscuit: stuck halfway, then the pipe bends and he drops into the bin
+      let bx = PIPE_X + 6, by = 1800, bOp = 1, bf = 'scared';
+      if (i === 6 || (i === 7 && lt < 1.2)) { bx = ORDERX.biscuit; by = ROOF_Y; bf = 'scared'; }
+      if (i === 7 && lt >= 1.2) { by = lerp(ROOF_Y + 60, 1800, ease(clamp((lt - 1.2) / 1.2))); bx += 4 * Math.sin(t * 40) * clamp((lt - 2.4) / .2); }
+      if (i === 8) { const f = clamp((lt - .45) / .45);
+        bx = lerp(PIPE_X - 140 * ease(clamp((lt - .3) / .5)), BIN_X, f); by = lerp(1800 + 40 * ease(clamp((lt - .3) / .5)), GROUND - 140, f * f);
+        if (lt > .9) { by = GROUND - 120 + 10 * Math.sin((lt - .9) * 20) * Math.exp(-(lt - .9) * 4); bf = 'happy'; } }
+      const bis = cat('biscuit', { x: bx, y: by, s: .3, cam: z, face: bf, look: 0, blink: blinkAt(t, 3), tail: t * 4, light: 'cool' });
+      if (i === 8 && lt > .9) front += `<defs><clipPath id="binc"><rect x="${BIN_X - 200}" y="0" width="400" height="${GROUND - 140}"/></clipPath></defs><g clip-path="url(#binc)">${bis}</g>`;
+      else front += bis;
+      front += shadowCat({ x: SIGN_X - 60, y: GROUND, s: .27, cam: z, eyes: 1, blink: blinkAt(t, 5), tail: t * 2, look: -.8, flip: true });
+    }
+    if (i >= 9) {   // quiet street: the family gathers, the stranger drops the bell under the sign
+      const fx = { sage: 1760, pickles: 1700, bean: 1640, biscuit: 1560 };
+      FAM.forEach((n, j) => { const y = n === 'biscuit' && i === 9 ? lerp(GROUND - 120, GROUND, ease(clamp((lt - .3) / .7))) : GROUND;
+        front += cat(n, { x: fx[n], y, s: .3, cam: z, face: i === 10 ? 'determined' : 'neutral', look: i === 10 ? 1 : -.6, blink: blinkAt(t, j), tail: t * 2.4, breathe: t * 2.4, light: 'cool', noBell: n === 'bean' }); });
+      const drop = i === 10 ? clamp((lt - .5) / .4) : 0;
+      front += shadowCat({ x: SIGN_X + 70, y: GROUND, s: .27, cam: z, eyes: 1, blink: blinkAt(t, 5), tail: t * 2, look: -.6, flip: true });
+      front += bellProp(lerp(SIGN_X + 64, SIGN_X + 20, drop), lerp(GROUND - 48, GROUND - 10, drop * drop), .2, z, i === 10 ? .3 * (1 - drop) : 0, t);
+      if (i === 9) front += `<rect x="-1500" y="1650" width="5200" height="600" fill="#BFD7FF" opacity="${.08 + .04 * Math.sin(t)}"/>`;
+    }
+    return roofNight(t, z, { inWindow, crowd: 0, crowdLook: 0, beacon: .8, front: tile + front });
+  },
+};
+runEpisode(EPI);
+</script></body></html>

@@ -1,0 +1,140 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- 100 Days: Cat Apocalypse — Day 10 (pre-made: Biscuit decided — the dark alley). Rendered by tools/render_frames.js. -->
+<style>
+  html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+  #stage{position:absolute;inset:0}
+  .ov{position:absolute;left:0;right:0;font-family:Inter,sans-serif;text-align:center;pointer-events:none}
+  #title{top:470px;font-weight:900;color:#FFF4E0;font-size:190px;letter-spacing:-6px;line-height:.9;
+         text-shadow:0 10px 0 #17131C,0 0 40px #7FA8FF99;-webkit-text-stroke:10px #17131C;paint-order:stroke fill}
+  #title small{display:block;font-size:64px;letter-spacing:12px;-webkit-text-stroke:6px #17131C;margin-top:18px;color:#BFD7FF}
+  #chose{top:860px;left:120px;right:120px;line-height:1.05;font-weight:900;font-size:54px;color:#17131C;background:#FFC26B;border:7px solid #17131C;
+         border-radius:30px;padding:14px 10px;box-shadow:0 10px 0 #17131C}
+  #hud{top:96px;left:48px;right:auto;text-align:left;font-weight:900;font-size:40px;color:#FFF4E0;
+       background:#17131Ccc;border:5px solid #FFC26B;border-radius:22px;padding:10px 22px;letter-spacing:2px}
+  #hud i{display:block;height:10px;margin-top:8px;border-radius:5px}
+  #fact{top:250px;left:70px;right:70px;background:#FFF4E0;border:7px solid #17131C;border-radius:36px;padding:24px 30px;
+        box-shadow:0 14px 0 #17131C;transform-origin:50% 0}
+  #fact b{display:inline-block;background:#FF5E5B;color:#fff;border:5px solid #17131C;border-radius:18px;padding:6px 18px;
+          font-size:38px;letter-spacing:4px;font-weight:900}
+  #fact div{font-size:50px;font-weight:900;color:#17131C;margin-top:14px;line-height:1.05}
+  #fact svg{display:block;margin:10px auto 0}
+  #growl{top:520px;font-family:'DejaVu Serif',serif;font-style:italic;font-weight:700;font-size:96px;line-height:1.1;-webkit-text-stroke:6px #17131C;paint-order:stroke fill}
+  #grade{position:absolute;inset:0;pointer-events:none}
+</style></head>
+<body>
+<svg id="stage" xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<canvas id="grade" width="1080" height="1920"></canvas>
+<div id="title" class="ov">DAY 10<small>OF 100</small></div>
+<div id="chose" class="ov">BISCUIT DECIDED:<br>THE DARK ALLEY</div>
+<div id="hud" class="ov">DAY 10/100<i style="background:linear-gradient(90deg,#FF5E5B 10%,#ffffff33 10%)"></i></div>
+<div id="fact" class="ov"><b>CAT FACT</b><div>A cat's sense of smell is<br>about 14× stronger than ours</div>
+  <svg width="620" height="200" viewBox="0 0 620 200">
+    <g transform="translate(150 100)"><path d="M-40 -20 h80 l-40 46 z" fill="#E85D75" stroke="#17131C" stroke-width="6" stroke-linejoin="round"/>
+      ${''}<path d="M60 -40 q40 -20 80 0 M60 0 q50 -10 100 10 M60 40 q40 10 80 -6" fill="none" stroke="#2BB673" stroke-width="8" stroke-linecap="round"/></g>
+    <rect x="360" y="150" width="30" height="20" rx="4" fill="#3A86FF" stroke="#17131C" stroke-width="4"/>
+    <rect x="410" y="20" width="30" height="150" rx="4" fill="#FF9F43" stroke="#17131C" stroke-width="4"/>
+    <text x="375" y="196" text-anchor="middle" font-family="Inter" font-weight="900" font-size="24" fill="#3A86FF">us</text>
+    <text x="425" y="196" text-anchor="middle" font-family="Inter" font-weight="900" font-size="24" fill="#FF9F43">cat</text>
+    <text x="530" y="110" text-anchor="middle" font-family="Inter" font-weight="900" font-size="70" fill="#17131C">×14</text>
+  </svg></div>
+<div id="growl" class="ov"></div>
+<script src="../cats.js"></script>
+<script src="../world.js"></script>
+<script src="../ep-common.js"></script>
+<script>
+const FAM = ['sage', 'pickles', 'bean', 'biscuit'];
+const AX = { sage: 420, pickles: 560, bean: 670, biscuit: 260 };     // alley positions (foreground, y=1840)
+const BX = { sage: 760, pickles: 660, bean: 580, biscuit: 470 };     // on the beach, at the pier root
+
+function famAlley(t, z, o = {}) {
+  const { p = 1, faces = {}, look = 0, y = 1840, s = .42, freeze = false, light = 'cool', skip = [] } = o;
+  return FAM.filter(n => !skip.includes(n)).map((n, j) => {
+    const x = lerp(AX[n] - 520, AX[n], ease(clamp(p * 1.2 - j * .06)));
+    const bob = p < 1 && !freeze ? Math.abs(Math.sin(t * 8 + j)) * 6 : 0;
+    return cat(n, { x, y: y - bob, s, cam: z, face: faces[n] || 'neutral', look: typeof look === 'number' ? look : (look[n] ?? 0), blink: freeze ? 0 : blinkAt(t, j), tail: freeze ? .4 : t * 2.4, breathe: freeze ? 0 : t * 2.4, light, noBell: n === 'bean' });
+  }).join('');
+}
+function zombieAlley(t, z, step) {     // steps out from behind the bins toward the family
+  const x = lerp(950, 700, ease(step)), y = lerp(1700, 1780, ease(step));
+  return zombie({ x, y, s: .78, cam: z, sway: t * 1.6, turn: -.6, light: 'red', glow: 1, flip: true });
+}
+function sniff(t, x, y, z) {
+  return `<g stroke="#2BB673" stroke-width="${6 / z * 1.4}" fill="none" stroke-linecap="round" opacity="${.6 + .4 * Math.sin(t * 6)}">
+    ${[0, 1, 2].map(j => `<path d="M${x + 30 + j * 10} ${y - 30 * j} q${30 + 10 * Math.sin(t * 4 + j)} -20 ${60} -${10 + j * 10} t60 0"/>`).join('')}</g>`;
+}
+
+const EPI = {
+  day: 10, beanNoBell: true,
+  shots: [
+    { scene: 'alley', cam: [[0, 380, 1620, .95, 0], [1, 420, 1640, 1.05, 0]], grade: .6 },                                  // 0 HOOK
+    { scene: 'alley', cam: [[0, 520, 1560, .95, 0], [1, 540, 1500, 1.15, 0]], grade: .65 },                                 // 1 creep in
+    { scene: 'alley', cam: [[0, 660, 1720, 2.3, 0], [1, 680, 1710, 2.5, 0]], grade: .55 },                                  // 2 Bean: no bell
+    { scene: 'alley', cam: [[0, 640, 1620, 1.05, 0], [.3, 640, 1620, 1.05, 0], [.42, 700, 1600, 1.5, -8], [1, 690, 1580, 1.6, -8]], shake: .6, shakeAt: 1.3, pulse: true }, // 3 PEAK
+    { scene: 'alley', cam: [[0, 700, 1500, 2.0, 6], [1, 700, 1490, 2.25, 6]], pulse: true },                                // 4 [pause]
+    { scene: 'alley', cam: [[0, 420, 1720, 1.4, 0], [.2, 300, 1700, 2.6, 0], [1, 290, 1700, 2.7, 0]] },                     // 5 except Biscuit's nose (gag)
+    { scene: 'alley', cam: [[0, 270, 1650, 2.6, -2], [1, 270, 1650, 2.85, 2]], fact: true, grade: .45 },                    // 6 RELEASE: CAT FACT
+    { scene: 'alley', cam: [[0, 540, 1300, 1.1, 0], [1, 630, 1150, 2.2, 0]] },                                              // 7 the scarf
+    { scene: 'alley', cam: [[0, 540, 1420, 1.4, 0], [1, 520, 1440, 1.6, 0]] },                                              // 8 under the fence
+    { scene: 'beach', cam: [[0, 900, 1320, .62, 0], [1, 1050, 1330, .72, 0]] },                                             // 9 RE-HOOK: the beach
+    { scene: 'beach', cam: [[0, 1700, 1150, .8, 0], [1, 2300, 1050, 1.2, 0]] },                                             // 10 the lighthouse
+    { scene: 'beach', cam: [[0, 1380, 1360, 1.4, 0], [1, 1380, 1340, 2.6, 0]], pulse: true },                               // 11 CLIFFHANGER
+    { scene: 'end',  cam: [[0, 540, 960, 1, 0], [1, 540, 960, 1, 0]] },
+    { scene: 'sub',  cam: [[0, 540, 1000, 1.06, 0], [1, 540, 960, 1, 0]] },
+  ],
+  card: {
+    a: ['SNEAK', 'PAST IT'], b: ['MAKE A', 'DISTRACTION'],
+    artA: (t) => `${cat('sage', { x: 200, y: 1080, s: .42, face: 'determined', blink: blinkAt(t, 1), tail: t * 2, light: 'cool' })}${cat('pickles', { x: 330, y: 1080, s: .42, face: 'scared', look: 1, blink: blinkAt(t, 2), tail: t * 2, light: 'cool' })}
+      <text x="270" y="760" text-anchor="middle" font-family="Inter" font-weight="900" font-size="60" fill="#BFD7FF" opacity=".7">shhh...</text>`,
+    artB: (t) => `${cat('biscuit', { x: 760, y: 1090, s: .45, face: 'happy', blink: blinkAt(t, 3), tail: t * 3 })}
+      <g transform="translate(900 920) rotate(${20 * Math.sin(t * 9)})"><rect x="-50" y="-50" width="100" height="100" rx="10" fill="#9AA3B0" stroke="${INK}" stroke-width="6"/></g>
+      <text x="840" y="760" text-anchor="middle" font-family="Inter" font-weight="900" font-size="60" fill="#FFC300">CLANG!</text>`,
+  },
+  world(i, sh, t, lt, k, z, d) {
+    if (sh.scene === 'alley') {
+      let front = '', behind = '', lid = 0, scarf = 0;
+      if (i <= 2) {
+        const p = i === 0 ? .25 + clamp(lt / d) * .3 : (i === 1 ? .55 + .45 * clamp(lt / d) : 1);
+        front = famAlley(t, z, { p, faces: { sage: 'determined', biscuit: 'scared', bean: 'determined', pickles: 'neutral' }, look: .3 });
+        if (i === 2) front += `<g fill="none" stroke="#BFD7FF" stroke-width="${4 / z * 1.4}" opacity="${.5 + .3 * Math.sin(t * 4)}"><path d="M${AX.bean - 18} ${1840 - 105} q18 -10 36 0" stroke-dasharray="6 6"/></g>`;
+      }
+      if (i === 3 || i === 4) {
+        lid = i === 3 ? clamp((lt - .1) / 1.0) : 1;
+        const step = i === 3 ? clamp((lt - 1.2) / 1.6) : 1;
+        behind = zombieAlley(t, z, step);
+        front = famAlley(t, z, { faces: { sage: 'scared', biscuit: 'scared', bean: 'scared', pickles: 'scared' }, look: 1, freeze: i === 4 });
+      }
+      if (i === 5 || i === 6) {
+        lid = 1; behind = zombieAlley(t, z, 1);
+        front = famAlley(t, z, { faces: { sage: 'scared', pickles: 'scared', bean: 'scared', biscuit: 'determined' }, look: { biscuit: -.3 }, freeze: true, skip: ['biscuit'] });
+        const sq = 1 + .05 * Math.sin(t * 14);
+        front += `<g transform="translate(${AX.biscuit} 1840) scale(${sq} ${2 - sq})">${cat('biscuit', { x: 0, y: 0, s: .42, cam: z, face: 'determined', look: -.4, blink: 0, tail: .4, light: 'cool' })}</g>`;
+        front += sniff(t, AX.biscuit - 230, 1650, z);
+      }
+      if (i === 7) { lid = 1; behind = zombieAlley(t, z, 1); scarf = clamp(lt / .8);
+        front = famAlley(t, z, { faces: { biscuit: 'happy', sage: 'determined', pickles: 'happy', bean: 'happy' }, look: { biscuit: .5, sage: .5 }, freeze: false }) + sniff(t, AX.biscuit, 1650, z); }
+      if (i === 8) { lid = 1; behind = zombieAlley(t, z, 1); scarf = .6;
+        // one by one under the gap at the bottom of the fence (they shrink into the distance)
+        front = FAM.map((n, j) => { const q = clamp(lt / 2.2 - j * .18);
+          const x = lerp(AX[n], 470, ease(q)), y = lerp(1840, 1450, ease(q)), s = lerp(.42, .16, ease(q));
+          return q >= 1 ? '' : cat(n, { x, y: y - Math.abs(Math.sin(t * 8 + j)) * 6 * (1 - q), s, cam: z, face: 'determined', look: .2, blink: blinkAt(t, j), tail: t * 3, light: 'cool', noBell: n === 'bean' }); }).join('');
+      }
+      return alleyNight(t, z, { front, lid, scarf, behindBins: behind });
+    }
+    if (sh.scene === 'beach') {
+      let front = '', inBoat = '';
+      const walk = i === 9 ? clamp(lt / d) : 1;
+      front = FAM.map((n, j) => { const x = lerp(BX[n] - 500, BX[n], ease(walk)), y = 1560 + j * 6;
+        return cat(n, { x, y: y - (walk < 1 ? Math.abs(Math.sin(t * 8 + j)) * 6 : 0), s: .3, cam: z, face: i === 11 ? 'scared' : 'happy', look: 1, blink: blinkAt(t, j), tail: t * 2.4, light: 'cool', noBell: n === 'bean' }); }).join('');
+      // the scent trail across the sand
+      if (i === 9) front += `<path d="M-600 1600 Q0 1560 280 1530" fill="none" stroke="#2BB673" stroke-width="${6 / z}" stroke-dasharray="20 18" opacity=".6"/>`;
+      // someone in the boat: a Shambler, sitting very still
+      const rise = i === 11 ? clamp((lt - .5) / .8) : 0;
+      inBoat = `<g filter="${i === 11 ? '' : 'url(#sil)'}">${zombie({ x: -40, y: 10 - 50 * rise, s: .55, cam: z * 1, sway: .2 + .1 * Math.sin(t), turn: -.8 * rise, light: 'cool', glow: rise, flip: true })}</g>`;
+      return beachNight(t, z, { front, inBoat, beam: i === 10 ? lerp(-1.6, .1, ease(clamp(lt / d))) : t * .7 });
+    }
+    return '';
+  },
+};
+runEpisode(EPI);
+</script></body></html>
