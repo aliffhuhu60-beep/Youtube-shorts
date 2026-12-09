@@ -59,7 +59,8 @@ Arahan ini HANYA untuk siri 100 Days: Cat Apocalypse di channel Wondrift. Jangan
 - Setiap episod dalam shorts/series-cat100/dayNN/: script.txt, sound.py, scene.html, voice.mp3, subs.srt, durations.txt, mix.mp3, final.mp4.
 - QA: render satu bingkai setiap shot dalam grid sebelum render penuh. Semak watak dalam bingkai, tiada pertindihan dengan HUD atau sari kata, tiada watak berganda, tiada ralat.
 - Tajuk: "Day X/100: <hook> 🐱🧟". Kategori Film & Animation (1). Public. Masukkan ke playlist PLZNG7U0wk7sY. Deskripsi: imbas undian, soalan A/B, fakta kucing, kredit "AI voice · original animation, music & sound", hashtag #shorts #cats #zombieapocalypse #100days #catapocalypse #animation #wondrift.
-- Jadual automatik dan langkah terperinci: shorts/series-cat100/AUTOMATION.md (5 petang: undian dan pengeluaran; 7:07 malam: upload).
+- Masa terbit: 00:00 tengah malam waktu New York setiap hari (audiens sasaran luar negara; arahan Aliff 9 Dis 2026).
+- Jadual automatik dan langkah terperinci: shorts/series-cat100/AUTOMATION.md (18:37 ET: undian, pengeluaran, upload private berjadual; 00:13 ET: semak terbit).
 - Catat setiap episod dalam tracker/video-tracker.csv (ID baris C<N>).
 
 9. RENTAK MODERN STORY ARC (rujukan: "Panduan Lengkap Modern Story Arc.pdf" dalam Project YOUTUBE)

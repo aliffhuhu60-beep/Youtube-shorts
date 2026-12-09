@@ -21,7 +21,7 @@ function camAt(shot, k) {
   return a.map((v, j) => lerp(v, b[j], e));
 }
 
-// A/B card: "WHAT WOULD YOU DO?" — the pre-made episodes don't promise the vote decides the next day.
+// A/B card: "WHAT WOULD YOU DO?" by default (pre-made episodes); voted episodes pass card.title "WHAT SHOULD THEY DO?".
 function endCard(t, card) {
   const pulse = 1 + .04 * Math.sin(t * 6);
   return `<rect x="-2000" y="-2000" width="6000" height="6000" fill="#17131C"/>
@@ -34,7 +34,7 @@ function endCard(t, card) {
     ${card.b.map((l, j) => `<text x="797" y="${1200 + j * 44}" text-anchor="middle" font-family="Inter" font-weight="900" font-size="40" fill="#FFF4E0">${l}</text>`).join('')}
     <g transform="translate(540 1400) scale(${pulse})"><rect x="-430" y="-70" width="860" height="120" rx="60" fill="#FFC300" stroke="${INK}" stroke-width="8"/>
     <text y="18" text-anchor="middle" font-family="Inter" font-weight="900" font-size="58" fill="${INK}">COMMENT A or B</text></g>
-    <text x="540" y="300" text-anchor="middle" font-family="Inter" font-weight="900" font-size="64" fill="#FFF4E0">WHAT WOULD YOU DO?</text>`;
+    <text x="540" y="300" text-anchor="middle" font-family="Inter" font-weight="900" font-size="64" fill="#FFF4E0">${card.title || 'WHAT WOULD YOU DO?'}</text>`;
 }
 
 // Subscribe scene (same as Day 2+): Bean hops onto the button and presses it; the bell icon rings.

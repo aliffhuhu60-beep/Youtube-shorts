@@ -498,4 +498,76 @@ function humanHand(x0, y0, x1, y1, z, open = 1) {
       <rect x="30" y="-62" width="50" height="20" rx="10" fill="#E9B48A" ${st(z, .7)} transform="rotate(${-30 * open} 30 -52)"/></g>`;
 }
 
-if (typeof module !== 'undefined') module.exports = { STAGE_DEFS, eyeShine, biscuitRear, extNight, bedroom, doorScene, pov, blinkAt, colanderProp, roofNight, atticNight, atticHatch, shadowCat, atticWindowSea, bellProp, hatchOpen, shamblerInHatch, torchProp, torchBeam, alleyNight, beachNight, rowboat, lighthouseDoor, humanHand };
+// ---- Day 13: inside the lighthouse ----
+// Ground room: round stone walls, the front door on the left (doorGap = 0..1 warm light strip), spiral stairs on the right.
+// dark = 0..1 blackout drawn over everything except `glow` (eye shine etc.); draft = 0..1 cold air lines toward the stairs.
+function lighthouseHall(t, z, o = {}) {
+  const { doorGap = 0, dark = 0, draft = 0, front = '', glow = '' } = o;
+  let s = `<rect x="-1500" y="-1200" width="4200" height="4200" fill="#2A2436"/>
+    <path d="M-600 -600 Q540 -900 1700 -600 V1520 H-600 Z" fill="#3B3350" ${st(z)}/>
+    ${Array.from({length: 7}, (_, r) => Array.from({length: 9}, (_, c) => `<rect x="${-560 + c * 260 + (r % 2) * 130}" y="${-500 + r * 260}" width="240" height="240" rx="18" fill="#443B5C" opacity=".7"/>`).join('')).join('')}
+    <path d="M-600 -600 Q540 -900 1700 -600" fill="none" stroke="#7FD1FF" stroke-width="${6 / z * 1.2}" opacity=".2"/>
+    <rect x="-1500" y="1500" width="4200" height="1400" fill="#1E1A28"/>
+    <path d="M-1500 1520 H2700" ${st(z)}/>
+    ${Array.from({length: 9}, (_, i) => `<path d="M${-1200 + i * 420} 1520 L${-1500 + i * 520} 2600" stroke="#2C2638" stroke-width="${8 / z}"/>`).join('')}
+    <!-- the front door, seen from inside -->
+    <path d="M-420 1500 V820 Q-220 640 -20 820 V1500 Z" fill="#5A3A22" ${st(z)}/>
+    <path d="M-340 1500 V860 M-220 1500 V800 M-100 1500 V860" ${st(z, .5)}/>
+    ${doorGap > 0 ? `<path d="M-20 1500 V820 L${-20 + 50 * doorGap} 830 V1500 Z" fill="#FFC26B"/><path d="M-20 1500 L${300 + 400 * doorGap} 2200 L${-20 + 50 * doorGap} 1500 Z" fill="#FFC26B" opacity=".25"/>` : ''}
+    <rect x="-280" y="1380" width="130" height="100" rx="10" fill="#3E2716" ${st(z, .8)}/>
+    <!-- spiral staircase -->
+    <g transform="translate(1250 0)">
+      <rect x="-30" y="-700" width="60" height="2220" fill="#5C5470" ${st(z)}/>
+      ${Array.from({length: 12}, (_, i) => { const y = 1440 - i * 190, sx = Math.cos(i * 1.1) * 220, w = 200 + 60 * Math.sin(i * 1.1);
+        return `<path d="M0 ${y} L${sx} ${y - 30} L${sx + (sx > 0 ? w : -w) * .4} ${y + 30} Z" fill="#8C7A64" ${st(z, .8)}/>`; }).join('')}
+      <path d="M-260 1480 ${Array.from({length: 12}, (_, i) => `L${Math.cos(i * 1.1 + .4) * 300} ${1360 - i * 190}`).join(' ')}" fill="none" ${st(z, .6)}/>
+    </g>
+    <circle cx="1250" cy="-700" r="160" fill="#0B0912" ${st(z)}/>
+    <path d="M1090 -700 A160 160 0 0 1 1410 -700" fill="none" stroke="#7FD1FF" stroke-width="${8 / z}" opacity=".3"/>`;
+  if (draft > 0) s += Array.from({length: 7}, (_, i) => { const ph = ((t * .35 + i / 7) % 1), x = lerp(1250, 120, ph), y = 1300 - i * 50 - 200 * Math.sin(ph * 3);
+    return `<path d="M${x} ${y} q60 -30 120 0 t120 0" fill="none" stroke="#BFE6FF" stroke-width="${5 / z * 1.2}" stroke-linecap="round" opacity="${draft * .7 * Math.sin(ph * Math.PI)}"/>`; }).join('');
+  s += front;
+  if (dark > 0) s += `<rect x="-2000" y="-2000" width="6000" height="6000" fill="#05040A" opacity="${dark}"/>`;
+  return s + glow;
+}
+// Lamp room at the top: the big lens, windows to the night sea, a map pinned to the wall with one street circled,
+// and the stairwell hole in the floor (rise = 0..1 a huge shadow climbing up it).
+function lighthouseMapRoom(t, z, o = {}) {
+  const { rise = 0, circle = 1, front = '', lamp = .3 } = o;
+  const sw = (x, y) => `<rect x="${x}" y="${y}" width="160" height="16" fill="#C9B99A"/>`;
+  let s = skyGrad('skyM', '#060A1E', '#1C1840', '#3E2752') + `
+    <rect x="-1500" y="-1200" width="4200" height="4200" fill="#2C2438"/>
+    ${[-300, 1100].map(x => `<rect x="${x}" y="200" width="420" height="700" rx="20" fill="url(#skyM)" ${st(z)}/>
+      <path d="M${x + 210} 200 V900 M${x} 550 H${x + 420}" ${st(z, .6)}/>`).join('')}
+    <g transform="translate(540 -220)"><circle r="${260}" fill="#FFF2B8" opacity="${lamp * .5}"/>
+      <rect x="-200" y="-260" width="400" height="460" rx="60" fill="#E8D48A" ${st(z)}/>
+      ${[-120, -40, 40, 120].map(x => `<path d="M${x} -240 V180" stroke="#B89B4A" stroke-width="${10}" opacity=".7"/>`).join('')}
+      <rect x="-240" y="200" width="480" height="70" fill="#5C5470" ${st(z)}/></g>
+    <!-- the map -->
+    <g transform="translate(540 760) rotate(-2)">
+      <rect x="-360" y="-260" width="720" height="520" fill="#F2E6C8" ${st(z)}/>
+      <path d="M-360 -260 L-300 -200 M360 -260 L300 -200" ${st(z, .4)}/>
+      <path d="M-360 120 Q-120 60 0 140 T360 100" fill="none" stroke="#7FB0E8" stroke-width="40" opacity=".8"/>
+      ${[-300, -120, 60, 240].map(x => `<path d="M${x} -240 V240" stroke="#C9B99A" stroke-width="14"/>`).join('')}
+      ${[-180, -40, 80].map(y => `<path d="M-340 ${y} H340" stroke="#C9B99A" stroke-width="14"/>`).join('')}
+      ${[[-250, -220], [-80, -130], [100, -220], [160, -10], [-260, 20]].map(([x, y]) => `<rect x="${x}" y="${y}" width="40" height="34" fill="#A08C6A"/>`).join('')}
+      <g transform="translate(-150 -60)"><path d="M-22 10 L0 -14 L22 10 V30 H-22 Z" fill="#E63946" ${st(z, .5)}/></g>
+      <circle cx="-150" cy="-50" r="${70 + 6 * Math.sin(t * 5)}" fill="none" stroke="#E63946" stroke-width="12" stroke-dasharray="${440 * circle} 440" transform="rotate(-90 -150 -50)"/>
+      <g transform="translate(250 160)"><path d="M0 -40 V40 M-30 0 H30" stroke="#17131C" stroke-width="6"/><circle r="16" fill="#FFC300" ${st(z, .5)}/></g>
+      <circle cx="0" cy="-262" r="14" fill="#E63946" ${st(z, .5)}/></g>
+    <rect x="-1500" y="1500" width="4200" height="1400" fill="#3A3044"/>
+    <path d="M-1500 1520 H2700" ${st(z)}/>
+    ${Array.from({length: 10}, (_, i) => `<path d="M${-1500 + i * 440} 1520 V2600" stroke="#2C2438" stroke-width="${8 / z}"/>`).join('')}
+    <!-- stairwell hole -->
+    <ellipse cx="1180" cy="1660" rx="260" ry="90" fill="#05040A" ${st(z)}/>
+    <path d="M940 1640 Q1180 1560 1420 1640" fill="none" stroke="#7FD1FF" stroke-width="${6 / z}" opacity=".3"/>`;
+  if (rise > 0) {
+    const y = lerp(1760, 1560, rise);
+    s += `<g clip-path="url(#hole13)"><defs><clipPath id="hole13"><path d="M900 1300 H1460 V1660 Q1180 1750 900 1660 Z"/></clipPath></defs>
+      <path d="M1000 ${y + 200} Q1000 ${y - 120} 1180 ${y - 160} Q1360 ${y - 120} 1360 ${y + 200} Z" fill="#05040A"/>
+      <circle cx="1120" cy="${y - 60}" r="10" fill="#FF5E5B" opacity="${rise}"/><circle cx="1230" cy="${y - 60}" r="10" fill="#FF5E5B" opacity="${rise}"/></g>`;
+  }
+  return s + front;
+}
+
+if (typeof module !== 'undefined') module.exports = { STAGE_DEFS, eyeShine, biscuitRear, extNight, bedroom, doorScene, pov, blinkAt, colanderProp, roofNight, atticNight, atticHatch, shadowCat, atticWindowSea, bellProp, hatchOpen, shamblerInHatch, torchProp, torchBeam, alleyNight, beachNight, rowboat, lighthouseDoor, humanHand, lighthouseHall, lighthouseMapRoom };
