@@ -3,7 +3,7 @@
 Series rules: `SERIES_PROMPT.md` (this series only). Branch: `claude/cool-goldberg-8xy8t5`.
 Channel: Wondrift (`UCO8v8jQ9nmlJ-igC-THuZdw`), playlist `PLZNG7U0wk7sY`.
 
-> **JADUAL AS (sejak Day 13, 9 Dis 2026, atas arahan Aliff):** audiens sasaran di luar negara, jadi episod diterbitkan
+> **JADUAL AS (mulai Day 14, atas arahan Aliff 9 Dis 2026; Day 13 diterbitkan terus 9 Dis 20:41 MYT):** audiens sasaran di luar negara, jadi episod diterbitkan
 > **00:00 tengah malam waktu New York (America/New_York)** setiap hari = 05:00 UTC (13:00 MYT) musim sejuk; 04:00 UTC (12:00 MYT) semasa DST.
 > Dua tugasan berjadual (sesi baharu dalam Project "YOUTUBE", jam ikut `CRON_TZ=America/New_York`):
 > - **18:37 ET — hasilkan & jadualkan:** kira undian episod terkini, hasilkan Day N+1, upload **private** sekali dengan
