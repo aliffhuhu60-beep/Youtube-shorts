@@ -20,8 +20,12 @@ Jadual: ikut arahan Aliff setiap episod (Part 2: Sabtu, masa dipilih Claude).
 3. DUNIA DAN KESINAMBUNGAN (kemas kini selepas setiap episod)
 - Part 1: Milo menulis hajat sehari awal dan menjatuhkannya tanpa melihat. Pagi esok, kertas itu kering di atas bantalnya. Hajatnya dipangkah; di bawahnya tulisan tangan sambung (cursive) orang lain: "DON'T WISH. RUN." Babak dalam telaga: tangan gelap memegang dinding bata. Jam: 9 jam lagi.
 - Part 2: 6 jam sebelum hari jadi. Milo bandingkan tulisan dengan baker (papan FRESH BREAD), Mayor Tom (topi tinggi, selempang kuning), Mr. Dalton (HORSE FOOD; kudanya kini ada peti surat "HORSE" dan dapat lebih banyak surat). Tiada yang sepadan. Rumah tertua di atas bukit (kosong 100 tahun): dinding penuh tulisan yang sama; di bawah terukir "MILO 1926". Telaga menyebut nama Milo (bisikan). Jam: 3 jam lagi.
+- Part 3 (The Face In The Well): 3 jam lagi. Malam, Milo kembali ke Big Well seorang (Mr. Dalton lalu dengan kuda; kuda tidak melambai). Telaga menjawab dengan suara Milo: "look down, Milo". Milo melanggar peraturan dan menjenguk: tangan naik, kemudian muka yang sama dengan Milo. Dia Milo dari 1926 (Old Milo: sweater kelabu, seluar pendek coklat).
+- Part 4 (The Boy From 1926): 2 jam lagi. Old Milo berumur 12 selama 100 tahun; hajatnya pada 1926: "I wish to never be forgotten", jadi telaga menyimpannya. Dia membaca setiap hajat (termasuk kuda Mr. Dalton, dan dia tidak bangga). Dialah penulis nota "DON'T WISH. RUN." Setiap 100 tahun telaga mengambil Milo baharu, tengah malam ini (ukiran "MILO 2026" muncul di rumah lama). Milo lari, tetapi semua jalan kembali ke telaga. Dia ingat dia masih ada satu hajat. 1 jam lagi.
+- Part 5 (The Last Wish, PENAMAT SIRI): 11:59. Seluruh pekan datang (Dalton bawa snek). Old Milo: "don't waste it." Milo menulis "I wish we both go home." Tengah malam: telaga senyap, tangan memegang tepi, Old Milo keluar (masih 12, lambat 100 tahun untuk makan malam). Telaga kering malam itu; Dalton kekal dengan kuda; Old Milo kini sepupu Milo. Gelung akhir: "In my town, everybody got one wish. Mine was the last one." Kad akhir: THE END.
+- Siri TAMAT pada Part 5 (keputusan Aliff, 9 Dis 2026). Jangan buat Part 6 kecuali Aliff minta.
 - Misteri terbuka: siapa penulis nota? Tangan siapa dalam telaga? Apa berlaku bila jam tamat? Siapa Milo 1926 dan kenapa namanya sama?
-- Rancangan arc (cadangan): P3 Milo kembali ke telaga pada malam itu dan suara dari dalam menjawab; Milo melanggar peraturan dan menjenguk ke dalam.
+- Jadual Part 3–5 (arahan Aliff 9 Dis 2026): Part 3 terbit terus 9 Dis; Part 4 dan 5 selang 2 hari pada 00:00 America/New_York (11 Dis dan 13 Dis = 13:00 MYT).
 - Jadual: Part 2 dijadualkan terbit Sabtu 5 Dis 2026, 23:00 MYT (15:00 UTC = 10 pagi ET), kemuncak tontonan Shorts hujung minggu untuk penonton berbahasa Inggeris dan tidak bertembung dengan upload Cat Apocalypse 19:00.
 
 4. GAYA VISUAL
@@ -46,6 +50,7 @@ Jadual: ikut arahan Aliff setiap episod (Part 2: Sabtu, masa dipilih Claude).
 - Kapsyen: satu perkataan, huruf kecil, tiada tanda baca, Nunito Black, #E0FF00, outline hitam, pop-in, top 1150 px.
 
 7. PENGELUARAN
+- Part 3+: enjin kongsi common.js (renderer, kamera, habuk, kapsyen, kad akhir) + epNN/shots.js; bina scene.html dengan `python3 mkscene.py NN <part> "<kad besar>" "<kad kecil>"`; bunyi: epNN/cues.py + `python3 mksound.py NN`. Suara: tools/voice_kokoro.py (am_puck, en-us, 0.88) kemudian pitch x1.3 (durations/srt dibahagi 1.3).
 - Folder: shorts/series-one-wish/epNN/: script.txt, voice.mp3, durations.txt, subs.srt, sound.py, mix.mp3, scene.html, final.mp4 (frames/, qa/ dan mp4 tidak masuk git).
 - Render: node render.js epNN qa → semak qa_grid → node render.js epNN frames 30 [mula] [akhir] (2 proses selari) → python3 tools/make_short.py --frames epNN/frames --audio epNN/mix.mp3 --out epNN/final.mp4.
 - Tajuk: "One Wish — Part N: <hook> 🌟". Kategori Film & Animation (1). Not made for kids. Hashtag: #shorts #story #mystery #animation #onewish #wondrift.

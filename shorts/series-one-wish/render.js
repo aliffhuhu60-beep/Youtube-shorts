@@ -10,7 +10,7 @@ const fs = require('fs'), path = require('path');
   const durations = fs.readFileSync(path.join(dir, 'durations.txt'), 'utf8').trim().split(',').map(Number);
   const lines = fs.readFileSync(path.join(dir, 'script.txt'), 'utf8').split('\n').filter(l => l.trim());
   const total = durations.reduce((a, b) => a + b, 0) + 2.2;
-  const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files'] });
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files'] });
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
   page.on('pageerror', e => { console.error('PAGE ERROR', e.message); process.exitCode = 2; });
   page.on('console', m => { if (m.type() === 'error') console.error('console:', m.text()); });
