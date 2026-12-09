@@ -20,7 +20,8 @@ Channel: Wondrift (`UCO8v8jQ9nmlJ-igC-THuZdw`), playlist `PLZNG7U0wk7sY`.
 > `selfDeclaredMadeForKids: false`. Playlist: `POST /playlistItems?part=snippet`.
 
 ## 18:37 ET — decide & produce Day N+1
-0. **SEMAK DAHULU (wajib):** jika `day<N+1>/upload.json` sudah wujud, episod sudah dibuat dan dijadualkan: **BERHENTI** tanpa upload.
+0. **SEMAK DAHULU (wajib):** BERHENTI senyap tanpa upload jika `day<N>/upload.json` episod terkini masih mempunyai `publish_at` pada masa hadapan
+   (belum public, undian belum wujud), atau `day<N+1>/upload.json` sudah wujud, atau tracker sudah ada `C<N+1>`.
 1. `git fetch origin claude/cool-goldberg-8xy8t5 && git checkout claude/cool-goldberg-8xy8t5 && git pull`.
 2. Find the latest episode `C<N>` in `tracker/video-tracker.csv` (video id in `notes`).
 3. **Votes:** read the latest episode's comments (Composio `YOUTUBE` comment-threads list for that video id).
