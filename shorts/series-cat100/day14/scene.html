@@ -1,0 +1,139 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- 100 Days: Cat Apocalypse — Day 14 (vote tied 2–2 → Biscuit decided B: face it). Rendered by tools/render_frames.js. -->
+<style>
+  html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+  #stage{position:absolute;inset:0}
+  .ov{position:absolute;left:0;right:0;font-family:Inter,sans-serif;text-align:center;pointer-events:none}
+  #title{top:470px;font-weight:900;color:#FFF4E0;font-size:190px;letter-spacing:-6px;line-height:.9;
+         text-shadow:0 10px 0 #17131C,0 0 40px #7FA8FF99;-webkit-text-stroke:10px #17131C;paint-order:stroke fill}
+  #title small{display:block;font-size:64px;letter-spacing:12px;-webkit-text-stroke:6px #17131C;margin-top:18px;color:#BFD7FF}
+  #chose{top:860px;left:120px;right:120px;line-height:1.05;font-weight:900;font-size:54px;color:#17131C;background:#FFC26B;border:7px solid #17131C;
+         border-radius:30px;padding:14px 10px;box-shadow:0 10px 0 #17131C}
+  #hud{top:96px;left:48px;right:auto;text-align:left;font-weight:900;font-size:40px;color:#FFF4E0;
+       background:#17131Ccc;border:5px solid #FFC26B;border-radius:22px;padding:10px 22px;letter-spacing:2px}
+  #hud i{display:block;height:10px;margin-top:8px;border-radius:5px}
+  #fact{top:250px;left:70px;right:70px;background:#FFF4E0;border:7px solid #17131C;border-radius:36px;padding:24px 30px;
+        box-shadow:0 14px 0 #17131C;transform-origin:50% 0}
+  #fact b{display:inline-block;background:#FF5E5B;color:#fff;border:5px solid #17131C;border-radius:18px;padding:6px 18px;
+          font-size:38px;letter-spacing:4px;font-weight:900}
+  #fact div{font-size:50px;font-weight:900;color:#17131C;margin-top:14px;line-height:1.05}
+  #fact svg{display:block;margin:10px auto 0}
+  #growl{top:520px;font-family:'DejaVu Serif',serif;font-style:italic;font-weight:700;font-size:96px;line-height:1.1;-webkit-text-stroke:6px #17131C;paint-order:stroke fill}
+  #grade{position:absolute;inset:0;pointer-events:none}
+</style></head>
+<body>
+<svg id="stage" xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<canvas id="grade" width="1080" height="1920"></canvas>
+<div id="title" class="ov">DAY 14<small>OF 100</small></div>
+<div id="chose" class="ov">TIE 2–2... BISCUIT DECIDED:<br>B · FACE IT</div>
+<div id="hud" class="ov">DAY 14/100<i style="background:linear-gradient(90deg,#FF5E5B 14%,#ffffff33 14%)"></i></div>
+<div id="fact" class="ov"><b>CAT FACT</b><div>A cat can jump up to<br>5× its own height.</div>
+  <svg width="620" height="230" viewBox="0 0 620 230">
+    <path d="M60 215 H560" stroke="#17131C" stroke-width="6"/>
+    <g transform="translate(110 210)"><ellipse cx="0" cy="-26" rx="34" ry="26" fill="#FF9F43" stroke="#17131C" stroke-width="5"/>
+      <path d="M-24 -48 L-18 -70 L-6 -52 M24 -48 L18 -70 L6 -52" fill="#FF9F43" stroke="#17131C" stroke-width="4"/></g>
+    <path d="M150 180 Q300 -10 430 40" fill="none" stroke="#3A86FF" stroke-width="7" stroke-dasharray="16 12" stroke-linecap="round"/>
+    <path d="M430 40 l-24 -6 l10 22 z" fill="#3A86FF"/>
+    <rect x="420" y="44" width="130" height="18" rx="6" fill="#8C7A64" stroke="#17131C" stroke-width="5"/>
+    <g stroke="#FF5E5B" stroke-width="5"><path d="M585 215 V44"/><path d="M575 215.0 H595"/><path d="M575 180.8 H595"/><path d="M575 146.6 H595"/><path d="M575 112.4 H595"/><path d="M575 78.2 H595"/><path d="M575 44.0 H595"/></g>
+    <text x="520" y="140" font-family="Inter" font-weight="900" font-size="44" fill="#FF5E5B">×5</text>
+  </svg></div>
+<div id="growl" class="ov"></div>
+<script src="../cats.js"></script>
+<script src="../world.js"></script>
+<script src="../ep-common.js"></script>
+<script>
+const FAM = ['sage', 'pickles', 'bean', 'biscuit'];
+const X = { sage: 180, pickles: 360, bean: 560, biscuit: 800 };       // map-room floor (Day 13)
+const MAPTOP = { sage: 300, pickles: 440, bean: 600, biscuit: 760 };  // top edge of the pinned map
+const LAMP = { sage: 370, pickles: 480, bean: 590, biscuit: 700 };    // the lamp platform
+const NOBELL = (n) => n === 'bean';
+const ZS = .95;
+const shamb = (x, y, z, t, o = {}) => zombie({ x, y, s: ZS, cam: z, sway: o.sway ?? t * 1.6, turn: o.turn ?? -.4, light: 'cool', glow: o.glow ?? 1, flip: true });
+const clipHole = `<defs><filter id="blk14"><feFlood flood-color="#07050C"/><feComposite in2="SourceAlpha" operator="in"/></filter><clipPath id="hole14"><path d="M600 -600 H1800 V1660 Q1180 1752 560 1660 Z"/></clipPath></defs>`;
+
+const EPI = {
+  day: 14, beanNoBell: true,
+  shots: [
+    { scene: 'map', cam: [[0, 600, 1250, .95, 0], [1, 660, 1270, 1.05, 0]] },                                                      // 0 HOOK stamp
+    { scene: 'map', cam: [[0, 1000, 1350, .85, 0], [1, 1120, 1390, 1.18, 0]], grade: .7 },                                       // 1 red eyes rise (creep)
+    { scene: 'map', cam: [[0, 980, 1330, .8, 0], [.12, 1040, 1300, 1.25, -8], [1, 1030, 1300, 1.35, -8]], shake: 1, shakeAt: .35, pulse: true,
+      growl: { text: 'HSSSSS!', color: '#FFC26B', top: 330, size: 120, at: 2.2, until: 3.9 } },                                   // 2 PEAK: lunge + puff
+    { scene: 'map', cam: [[0, 1060, 1180, 1.5, 6], [1, 1060, 1180, 1.62, 6]], pulse: true, grade: .75 },                         // 3 pause: frozen standoff
+    { scene: 'map', cam: [[0, 1000, 1300, .9, 0], [.2, 900, 1050, .55, 0], [.6, 640, 650, .5, 0], [1, 560, 300, .62, 0]], shake: .5, shakeAt: .5 }, // 4 swipe + leap (whip tilt)
+    { scene: 'map', cam: [[0, 540, -140, 1.45, -2], [1, 560, -140, 1.55, 2]], fact: true, grade: .45 },                          // 5 RELEASE: fact
+    { scene: 'map', cam: [[0, 520, -90, 1.35, 0], [.3, 520, -90, 1.35, 0], [1, 800, 1360, 1.6, 3]] },                            // 6 tilt down: key ring
+    { scene: 'map', cam: [[0, 826, 1470, 3.0, -4], [1, 826, 1470, 3.7, 2]], grade: .4 },                                         // 7 RE-HOOK: the tag
+    { scene: 'lens', cam: [[0, 540, 820, .58, 0], [1, 540, 520, .92, 0]], shake: .8, shakeAt: .95,
+      growl: { text: 'CLICK.', color: '#FFF4E0', top: 300, size: 120, at: .9, until: 2.9 } },                                     // 8 CLIFFHANGER
+    { scene: 'end', cam: [[0, 540, 960, 1, 0], [1, 540, 960, 1, 0]] },
+    { scene: 'sub', cam: [[0, 540, 1000, 1.06, 0], [1, 540, 960, 1, 0]] },
+  ],
+  card: {
+    title: 'WHAT SHOULD THEY DO?',
+    a: ['SEARCH THE', 'LAMP'], b: ['GRAB THE', 'KEYS'],
+    artA: (t) => `<circle cx="282" cy="830" r="${150 + 12 * Math.sin(t * 4)}" fill="#FFF2B8" opacity=".35"/>
+      <rect x="182" y="700" width="200" height="260" rx="40" fill="#FFF3C2" stroke="${INK}" stroke-width="7"/><circle cx="282" cy="800" r="40" fill="#fff" stroke="${INK}" stroke-width="6"/>
+      ${cat('pickles', { x: 282, y: 1130, s: .5, face: 'determined', blink: blinkAt(t, 1), tail: t * 3 })}`,
+    artB: (t) => `${keyRing(797, 640, 1.6, 1, .15 * Math.sin(t * 2), t)}
+      ${cat('biscuit', { x: 797, y: 1130, s: .45, face: 'determined', blink: blinkAt(t, 2), tail: t * 2 })}`,
+  },
+  world(i, sh, t, lt, k, z, d) {
+    if (sh.scene === 'lens') {
+      const on = clamp((lt - .9) / .25);
+      const front = FAM.map((n, j) => cat(n, { x: [120, 300, 780, 960][j], y: 1060, s: .5, cam: z, face: 'scared', look: j < 2 ? .6 : -.6, ear: on * .5,
+        blink: blinkAt(t, j), tail: t * (on ? 5 : 2), breathe: t * 3, light: on ? 'warm' : 'cool', noBell: NOBELL(n) })).join('');
+      return lighthouseLens(t, z, { on, front });
+    }
+    // map room (Day 13 set)
+    let zx = 1180, zy = 1700, zrise = 0, zsw, zturn = -.4, cats = '', puff = 0, keys = '';
+    const cpos = { ...X };
+    let cy = Object.fromEntries(FAM.map(n => [n, 1520]));
+    let faces = 'scared', look = .8;
+    if (i === 0) { cpos.biscuit = lerp(800, 950, ease(clamp(lt / 2))); faces = 'determined'; zrise = -1; }
+    if (i === 1) { cpos.biscuit = 950; zrise = ease(clamp((lt - .8) / 3.4)); zy = lerp(2150, 1700, zrise); }
+    if (i === 2) { cpos.biscuit = 950; const p = easeOut(clamp(lt / .5)); zy = lerp(1700, 1560, p); zx = lerp(1180, 1120, p); zsw = 3 * Math.sin(lt * 9) * (1 - p) + 1.2;
+      puff = back(clamp((lt - 2.0) / .4)); faces = lt > 2 ? 'determined' : 'scared'; }
+    if (i === 3) { cpos.biscuit = 950; zx = 1120; zy = 1560; zsw = 1.2; puff = 1; faces = 'determined'; }
+    if (i === 4) {
+      zx = lerp(1120, 790, ease(clamp((lt - .8) / 2.6))); zy = 1560 + (zx < 1000 ? -40 : 0); zsw = lt < .9 ? lerp(1.2, -4, ease(clamp((lt - .2) / .5))) : t * 1.6;
+      puff = 1 - clamp((lt - .5) / .3);
+      FAM.forEach((n, j) => {
+        const x0 = n === 'biscuit' ? 950 : X[n];
+        const h1 = clamp((lt - .7 - j * .08) / .55), h2 = clamp((lt - 1.9 - j * .08) / .5);
+        if (h2 > 0) { cpos[n] = lerp(MAPTOP[n], LAMP[n], h2); cy[n] = lerp(500, -20, h2) - Math.sin(Math.PI * h2) * 160; }
+        else { cpos[n] = lerp(x0, MAPTOP[n], h1); cy[n] = lerp(1520, 500, h1) - Math.sin(Math.PI * h1) * 220; }
+      });
+      faces = 'determined';
+    }
+    if (i >= 5) {
+      FAM.forEach(n => { cpos[n] = LAMP[n]; cy[n] = -20; });
+      zx = 790; zy = 1520; zsw = t * 1.6; zturn = -.1;
+      faces = i === 5 ? 'happy' : 'scared'; look = i === 5 ? 0 : .3;
+      keys = keyRing(815, 1380, .6, z, .25 * Math.sin(t * 2.2), t);
+    }
+    if (i === 4) keys = keyRing(zx + 25, zy - 140, .6, z, .3 * Math.sin(t * 3), t);
+    const pk = n => n === 'pickles' && i === 6;
+    cats = FAM.map((n, j) => {
+      const s = .42 * (n === 'biscuit' ? 1 + .35 * puff : 1);
+      return cat(n, { x: cpos[n], y: cy[n], s, cam: z, face: pk(n) ? 'determined' : (n === 'biscuit' && i <= 3 ? (puff > .5 ? 'determined' : faces) : faces),
+        look: n === 'biscuit' && i <= 3 ? 1 : (pk(n) ? .5 : look), ear: puff * .6, blink: blinkAt(t, j), tail: t * (puff ? 7 : 2.4), breathe: t * 3, light: 'cool', noBell: NOBELL(n) });
+    }).join('');
+    let zom = '';
+    if (zrise >= 0) {
+      let g = shamb(zx, zy, z, t, { sway: zsw, turn: zturn, glow: i === 1 ? 0 : 1 }) + keys;
+      if (i === 1) {   // only a black shape and two red eyes in the stairwell
+        const ey = zy - 368 * ZS, a = clamp((lt - .6) / .5);
+        g = `${clipHole}<g clip-path="url(#hole14)"><g filter="url(#blk14)">${shamb(zx, zy, z, t, { sway: zsw, turn: zturn, glow: 0 })}</g></g>` + [-24, 22].map(dx => `<circle cx="${zx - dx * ZS}" cy="${ey}" r="${34}" fill="#FF2E2E" opacity="${.35 * a}"/><circle cx="${zx - dx * ZS}" cy="${ey}" r="${12}" fill="#FF5E5B" opacity="${a}"/>`).join('');
+      }
+      zom = (i <= 2 && zy > 1600) ? `${clipHole}<g clip-path="url(#hole14)">${g}</g>` : g;
+    }
+    const puffFx = puff > .2 ? Array.from({length: 10}, (_, j) => { const a = j / 10 * Math.PI * 2; const r = 120 + 15 * Math.sin(t * 20 + j);
+      return `<path d="M${950 + Math.cos(a) * r * .8} ${1430 + Math.sin(a) * r} l${Math.cos(a) * 30} ${Math.sin(a) * 30}" stroke="#FFC26B" stroke-width="${6 / z}" stroke-linecap="round" opacity="${puff * .8}"/>`; }).join('') : '';
+    const lamp = i === 5 || i === 6 ? .35 : .3 + .1 * Math.sin(t);
+    return lighthouseMapRoom(t, z, { rise: 0, circle: 1, front: zom + cats + puffFx, lamp });
+  },
+};
+runEpisode(EPI);
+</script></body></html>

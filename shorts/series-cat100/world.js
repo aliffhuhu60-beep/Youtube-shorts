@@ -570,4 +570,47 @@ function lighthouseMapRoom(t, z, o = {}) {
   return s + front;
 }
 
-if (typeof module !== 'undefined') module.exports = { STAGE_DEFS, eyeShine, biscuitRear, extNight, bedroom, doorScene, pov, blinkAt, colanderProp, roofNight, atticNight, atticHatch, shadowCat, atticWindowSea, bellProp, hatchOpen, shamblerInHatch, torchProp, torchBeam, alleyNight, beachNight, rowboat, lighthouseDoor, humanHand, lighthouseHall, lighthouseMapRoom };
+// ---- Day 14: the lamp ----
+// Key ring hanging from a Shambler's belt: three keys and a paper tag with a tiny house + a circled street.
+// (x, y) = the ring's hook; swing = radians; tagBig = 0..1 grows the tag for a readable insert shot.
+function keyRing(x, y, s, z, swing = 0, t = 0) {
+  const o = OUTLINE / (s * z), k = `stroke="${INK}" stroke-width="${o}" stroke-linejoin="round" stroke-linecap="round"`;
+  const glint = .5 + .5 * Math.sin(t * 6);
+  return `<g transform="translate(${x} ${y}) scale(${s}) rotate(${swing * 57.3})">
+    <circle cx="0" cy="40" r="34" fill="none" stroke="${INK}" stroke-width="${12 + 2 * o}"/><circle cx="0" cy="40" r="34" fill="none" stroke="#D9DEE8" stroke-width="12"/>
+    ${[-40, 0, 40].map((a, i) => `<g transform="translate(0 70) rotate(${a + 8 * Math.sin(t * 3 + i)})">
+      <rect x="-12" y="0" width="24" height="90" rx="6" fill="${i === 1 ? '#FFC93C' : '#C9CED8'}" ${k}/>
+      <path d="M12 60 h14 v10 h-14 M12 78 h10" ${k} fill="none"/><circle cx="0" cy="0" r="20" fill="${i === 1 ? '#FFC93C' : '#C9CED8'}" ${k}/></g>`).join('')}
+    <g transform="translate(-10 74) rotate(${-14 + 6 * Math.sin(t * 2)})">
+      <path d="M0 0 L22 30" stroke="#E63946" stroke-width="6"/>
+      <rect x="-40" y="30" width="150" height="104" rx="14" fill="#F2E6C8" ${k}/>
+      <path d="M-24 64 H94 M-24 94 H94 M10 40 V126 M60 40 V126" stroke="#C9B99A" stroke-width="8"/>
+      <path d="M16 80 L32 64 L48 80 V100 H16 Z" fill="#E63946" ${k}/>
+      <circle cx="32" cy="84" r="40" fill="none" stroke="#E63946" stroke-width="7"/></g>
+    <circle cx="-26" cy="20" r="${10 + 8 * glint}" fill="#FFFFFF" opacity="${.6 * glint}"/>
+  </g>`;
+}
+// Close-up of the giant lighthouse lens with its brass cage; the cats sit on the ledge in front (y = 1500).
+// on = 0..1 the lamp switching on (core glow, lens rings light up, beams sweep).
+function lighthouseLens(t, z, o = {}) {
+  const { on = 0, front = '' } = o;
+  let s = skyGrad('skyN', '#060A1E', '#1C1840', '#3E2752') + `
+    <rect x="-1500" y="-1200" width="4200" height="4200" fill="url(#skyN)"/>
+    ${Array.from({length: 30}, (_, i) => `<circle cx="${(i * 397) % 3400 - 1100}" cy="${(i * 263) % 1400 - 600}" r="${1.5 + i % 3}" fill="#fff" opacity="${.3 + .3 * Math.sin(t * 2 + i)}"/>`).join('')}
+    ${[-700, 1780].map(x => `<rect x="${x - 40}" y="-1200" width="80" height="2800" fill="#3A3044" ${st(z)}/>`).join('')}`;
+  if (on > 0) s += [0, 1].map(j => { const a = (t * 40 + j * 180) % 360; return `<path d="M540 520 L${540 + 3000 * Math.cos(a * Math.PI / 180) - 300} ${520 + 600 * Math.sin(a * Math.PI / 180) - 500} L${540 + 3000 * Math.cos(a * Math.PI / 180) + 300} ${520 + 600 * Math.sin(a * Math.PI / 180) + 500} Z" fill="#FFF6C8" opacity="${.22 * on}"/>`; }).join('');
+  s += `<g transform="translate(540 520)">
+      <circle r="${520 + 120 * on}" fill="#FFF2B8" opacity="${.05 + .45 * on}"/>
+      <rect x="-420" y="-640" width="840" height="1100" rx="120" fill="${on > .3 ? '#FFF3C2' : '#B8C6D8'}" ${st(z)}/>
+      ${[0, 1, 2, 3, 4].map(r => `<ellipse rx="${380 - r * 72}" ry="${520 - r * 96}" cy="-90" fill="none" stroke="${on > .3 ? '#FFD36B' : '#8EA0B8'}" stroke-width="${18}" opacity=".9"/>`).join('')}
+      <circle cy="-90" r="${70 + 30 * on}" fill="${on > 0 ? '#FFFFFF' : '#3A3348'}" ${st(z)}/>
+      ${on > 0 ? `<circle cy="-90" r="${180 + 40 * Math.sin(t * 9)}" fill="#FFFDE8" opacity="${.6 * on}"/>` : ''}
+      ${[-420, -210, 0, 210, 420].map(x => `<path d="M${x} -640 V460" stroke="#B88A3A" stroke-width="22"/><path d="M${x} -640 V460" ${st(z, .5)}/>`).join('')}
+      <path d="M-460 -660 H460 M-460 480 H460" stroke="#B88A3A" stroke-width="40"/><path d="M-460 -680 H460 M-460 500 H460" ${st(z, .6)}/></g>
+    <rect x="-1500" y="1000" width="4200" height="520" fill="#2C2438"/>
+    <rect x="-200" y="1060" width="1480" height="440" fill="#5C5470" ${st(z)}/>
+    <rect x="-1500" y="1500" width="4200" height="1400" fill="#3A3044"/><path d="M-1500 1520 H2700" ${st(z)}/>`;
+  return s + front;
+}
+
+if (typeof module !== 'undefined') module.exports = { STAGE_DEFS, eyeShine, biscuitRear, extNight, bedroom, doorScene, pov, blinkAt, colanderProp, roofNight, atticNight, atticHatch, shadowCat, atticWindowSea, bellProp, hatchOpen, shamblerInHatch, torchProp, torchBeam, alleyNight, beachNight, rowboat, lighthouseDoor, humanHand, lighthouseHall, lighthouseMapRoom, keyRing, lighthouseLens };
