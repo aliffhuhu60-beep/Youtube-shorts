@@ -1,0 +1,103 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- 100 Days: Cat Apocalypse — Day 15 (A: search the lamp). Rendered by tools/render_frames.js. -->
+<style>
+  html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+  #stage{position:absolute;inset:0}
+  .ov{position:absolute;left:0;right:0;font-family:Inter,sans-serif;text-align:center;pointer-events:none}
+  #title{top:470px;font-weight:900;color:#FFF4E0;font-size:190px;letter-spacing:-6px;line-height:.9;
+         text-shadow:0 10px 0 #17131C,0 0 40px #7FA8FF99;-webkit-text-stroke:10px #17131C;paint-order:stroke fill}
+  #title small{display:block;font-size:64px;letter-spacing:12px;-webkit-text-stroke:6px #17131C;margin-top:18px;color:#BFD7FF}
+  #chose{top:860px;left:120px;right:120px;line-height:1.05;font-weight:900;font-size:54px;color:#17131C;background:#FFC26B;border:7px solid #17131C;
+         border-radius:30px;padding:14px 10px;box-shadow:0 10px 0 #17131C}
+  #hud{top:96px;left:48px;right:auto;text-align:left;font-weight:900;font-size:40px;color:#FFF4E0;
+       background:#17131Ccc;border:5px solid #FFC26B;border-radius:22px;padding:10px 22px;letter-spacing:2px}
+  #hud i{display:block;height:10px;margin-top:8px;border-radius:5px}
+  #fact{top:250px;left:70px;right:70px;background:#FFF4E0;border:7px solid #17131C;border-radius:36px;padding:24px 30px;
+        box-shadow:0 14px 0 #17131C;transform-origin:50% 0}
+  #fact b{display:inline-block;background:#FF5E5B;color:#fff;border:5px solid #17131C;border-radius:18px;padding:6px 18px;
+          font-size:38px;letter-spacing:4px;font-weight:900}
+  #fact div{font-size:50px;font-weight:900;color:#17131C;margin-top:14px;line-height:1.05}
+  #fact svg{display:block;margin:10px auto 0}
+  #growl{top:520px;font-family:'DejaVu Serif',serif;font-style:italic;font-weight:700;font-size:96px;line-height:1.1;-webkit-text-stroke:6px #17131C;paint-order:stroke fill}
+  #grade{position:absolute;inset:0;pointer-events:none}
+</style></head>
+<body>
+<svg id="stage" xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<canvas id="grade" width="1080" height="1920"></canvas>
+<div id="title" class="ov">DAY 15<small>OF 100</small></div>
+<div id="chose" class="ov">YOU CHOSE:<br>A · SEARCH THE LAMP</div>
+<div id="hud" class="ov">DAY 15/100<i style="background:linear-gradient(90deg,#FF5E5B 15%,#ffffff33 15%)"></i></div>
+<div id="fact" class="ov"><b>CAT FACT</b><div>Cat pupils shrink to<br>thin slits in bright light.</div>
+  <svg width="620" height="220" viewBox="0 0 620 220">
+    <g transform="translate(160 110)"><ellipse rx="110" ry="80" fill="#FFD93D" stroke="#17131C" stroke-width="6"/><circle r="60" fill="#17131C"/><circle cx="-22" cy="-24" r="14" fill="#fff"/></g>
+    <text x="160" y="214" text-anchor="middle" font-family="Inter" font-weight="900" font-size="30" fill="#17131C">DARK</text>
+    <path d="M290 110 H340" stroke="#FF5E5B" stroke-width="10" stroke-linecap="round"/><path d="M336 92 l24 18 l-24 18 z" fill="#FF5E5B"/>
+    <g transform="translate(470 110)"><ellipse rx="110" ry="80" fill="#FFD93D" stroke="#17131C" stroke-width="6"/><ellipse rx="9" ry="70" fill="#17131C"/></g>
+    <g stroke="#FFC300" stroke-width="7" stroke-linecap="round"><path d="M590 20 l-22 22"/><path d="M604 70 h-28"/><path d="M560 6 v26"/></g>
+    <text x="470" y="214" text-anchor="middle" font-family="Inter" font-weight="900" font-size="30" fill="#17131C">BRIGHT</text>
+  </svg></div>
+<div id="growl" class="ov"></div>
+<script src="../cats.js"></script>
+<script src="../world.js"></script>
+<script src="../ep-common.js"></script>
+<script>
+const FAM = ['sage', 'pickles', 'bean', 'biscuit'];
+const LEDGE = { sage: 120, pickles: 300, bean: 780, biscuit: 960 };
+const RAIL = { sage: 640, pickles: 760, bean: 870, biscuit: 990 };
+const NOBELL = (n) => n === 'bean';
+const railCats = (t, z, face = 'scared', look = -.8) => FAM.map((n, j) => cat(n, { x: RAIL[n], y: 1170, s: .34, cam: z, face, look,
+  blink: blinkAt(t, j), tail: t * 2.4, breathe: t * 3, light: 'cool', noBell: NOBELL(n) })).join('');
+
+const EPI = {
+  day: 15, beanNoBell: true,
+  shots: [
+    { scene: 'lens', cam: [[0, 540, 820, .6, 0], [1, 540, 780, .76, 0]] },                                                         // 0 HOOK stamp (dolly-in)
+    { scene: 'gal', cam: [[0, 500, 760, .5, 0], [1, 120, 860, .62, 0]], grade: .6 },                                               // 1 beam sweeps the beach (creep)
+    { scene: 'gal', cam: [[0, 0, 900, .62, 0], [.12, -900, 1060, 1.2, -7], [1, -920, 1070, 1.32, -7]], shake: 1, shakeAt: .25, pulse: true }, // 2 PEAK: mob turns
+    { scene: 'gal', cam: [[0, -760, 1180, 1.5, 5], [1, -740, 1180, 1.62, 5]], pulse: true, grade: .75 },                          // 3 pause: they shuffle in
+    { scene: 'lens', cam: [[0, 250, 950, 1.15, 0], [.2, 520, 760, .8, 0], [1, 540, 640, .9, 0]] },                                // 4 whip: Pickles into the glare
+    { scene: 'timer', cam: [[0, 250, 1000, 1.45, -3], [1, 270, 1000, 1.55, 3]], fact: true, grade: .35 },                       // 5 RELEASE: fact (orbit)
+    { scene: 'timer', cam: [[0, 560, 300, .85, 0], [1, 560, 920, 1.2, 0]], grade: .4 },                                           // 6 tilt down: the clock
+    { scene: 'timer', cam: [[0, 560, 1000, 1.0, 0], [1, 560, 1000, 1.55, -2]], grade: .35 },                                     // 7 RE-HOOK: the note (push-in)
+    { scene: 'gal', cam: [[0, 760, 760, .6, 0], [1, 900, 300, 2.4, 0]], grade: .55 },                                            // 8 CLIFFHANGER: far light
+    { scene: 'end', cam: [[0, 540, 960, 1, 0], [1, 540, 960, 1, 0]] },
+    { scene: 'sub', cam: [[0, 540, 1000, 1.06, 0], [1, 540, 960, 1, 0]] },
+  ],
+  card: {
+    title: 'WHAT SHOULD THEY DO?',
+    a: ['FLASH', 'BACK'], b: ['SWITCH IT', 'OFF'],
+    artA: (t) => `${[0, 1, 2].map(j => `<path d="M282 820 L${120 + j * 160} 620" stroke="#FFF2B8" stroke-width="${30 - j * 4}" stroke-linecap="round" opacity="${.3 + .5 * (Math.sin(t * 6 - j) > 0)}"/>`).join('')}
+      <circle cx="282" cy="830" r="60" fill="#FFF3C2" stroke="${INK}" stroke-width="7"/>
+      ${cat('sage', { x: 282, y: 1130, s: .5, face: 'determined', blink: blinkAt(t, 1), tail: t * 3 })}`,
+    artB: (t) => `<rect x="717" y="660" width="160" height="220" rx="24" fill="#B88A3A" stroke="${INK}" stroke-width="7"/>
+      <rect x="767" y="700" width="60" height="120" rx="20" fill="#3A3348" stroke="${INK}" stroke-width="6"/>
+      <rect x="772" y="${760 + 40 * (Math.sin(t * 3) > 0)}" width="50" height="50" rx="14" fill="#FF5E5B" stroke="${INK}" stroke-width="6"/>
+      ${cat('biscuit', { x: 797, y: 1130, s: .45, face: 'scared', blink: blinkAt(t, 2), tail: t * 2 })}`,
+  },
+  world(i, sh, t, lt, k, z, d) {
+    if (sh.scene === 'gal') {
+      let mob = 0, walk = 0, flash = 0, front = '';
+      if (i === 1) { mob = 0; front = railCats(t, z, 'scared', -.9); }
+      if (i === 2) mob = easeOut(clamp(lt / 1.4));
+      if (i === 3) { mob = 1; walk = .15 + .2 * lt; }
+      if (i === 8) { mob = 1; walk = .5; flash = bumpAt(lt, [1.1, 1.7, 2.3], 9); front = railCats(t, z, 'scared', -.3); }
+      return lanternGallery(t, z, { beam: i === 1 ? -1.4 + lt * .7 : (i <= 3 ? -.95 + .05 * Math.sin(t) : t * .9), mob, walk, flash, front });
+    }
+    if (sh.scene === 'timer') {
+      const pk = cat('pickles', { x: 230, y: 1360, s: .95, cam: z, face: i === 7 ? 'scared' : 'scared', look: i === 5 ? 0 : .7, blink: blinkAt(t, 1), tail: t * 2.6, breathe: t * 3, light: 'warm' });
+      return lampTimer(t, z, { note: i === 7 ? clamp(lt / 1.6) : 0, front: pk });
+    }
+    // lens (cats on the ledge in front of the lit lamp)
+    const front = FAM.map((n, j) => {
+      let x = LEDGE[n], y = 1060, s = .5, op = 1;
+      if (n === 'pickles' && i === 4) { const p = ease(clamp((lt - .6) / 2.4)); x = lerp(300, 540, p); y = lerp(1060, 900, p); s = lerp(.5, .36, p); op = 1 - clamp((lt - 2.6) / .6); }
+      const c = cat(n, { x, y, s, cam: z, face: 'scared', look: n === 'pickles' ? .2 : (j < 2 ? .5 : -.5), blink: blinkAt(t, j), tail: t * 4, breathe: t * 3, light: 'warm', noBell: NOBELL(n) });
+      return op < 1 ? `<g opacity="${op}">${c}</g>` : c;
+    }).join('');
+    const glare = i === 4 ? `<circle cx="540" cy="430" r="${500 + 300 * clamp(lt / 3)}" fill="#FFFFFF" opacity="${.15 + .35 * clamp((lt - 1.5) / 2)}"/>` : '';
+    return lighthouseLens(t, z, { on: 1, front }) + glare;
+  },
+};
+runEpisode(EPI);
+</script></body></html>
