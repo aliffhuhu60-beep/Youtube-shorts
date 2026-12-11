@@ -613,4 +613,85 @@ function lighthouseLens(t, z, o = {}) {
   return s + front;
 }
 
-if (typeof module !== 'undefined') module.exports = { STAGE_DEFS, eyeShine, biscuitRear, extNight, bedroom, doorScene, pov, blinkAt, colanderProp, roofNight, atticNight, atticHatch, shadowCat, atticWindowSea, bellProp, hatchOpen, shamblerInHatch, torchProp, torchBeam, alleyNight, beachNight, rowboat, lighthouseDoor, humanHand, lighthouseHall, lighthouseMapRoom, keyRing, lighthouseLens };
+// ---- Day 15 ----
+// Outside on the lantern gallery, looking out over the bay. Railing in front, the beach far below on the left,
+// the far shore on the horizon. o.beam = beam angle (rad), o.mob 0..1 Shamblers on the beach turn to the lighthouse,
+// o.walk = how far they have shuffled toward the base, o.flash 0..1 the light on the far shore, o.front on top.
+function lanternGallery(t, z, o = {}) {
+  const { beam = t * .9, mob = 0, walk = 0, flash = 0, front = '' } = o;
+  let s = skyGrad('skyG', '#060A1E', '#1C1840', '#3E2752') + `
+    <rect x="-2000" y="-1400" width="5200" height="4800" fill="url(#skyG)"/>
+    ${Array.from({length: 50}, (_, i) => `<circle cx="${(i * 397) % 4400 - 1600}" cy="${(i * 211) % 900 - 700}" r="${1.5 + i % 3}" fill="#fff" opacity="${.3 + .3 * Math.sin(t * 2 + i)}"/>`).join('')}
+    <rect x="-2000" y="300" width="5200" height="3000" fill="#13204A"/>
+    ${Array.from({length: 30}, (_, i) => `<path d="M${-1800 + ((i * 331 + t * 30) % 4800)} ${330 + (i % 10) * 70} q30 -10 60 0 t60 0" fill="none" stroke="#9FC3FF" stroke-width="${3 / z * 1.2}" opacity=".35"/>`).join('')}
+    <!-- far shore + the mystery light -->
+    <path d="M300 310 Q700 250 1100 290 Q1500 260 2200 300 V320 H300 Z" fill="#0B0A1C" ${st(z, .6)}/>
+    ${[520, 640, 820, 1010].map((x, i) => `<rect x="${x}" y="${285 - i % 2 * 14}" width="${26 + i * 4}" height="${30 + i % 2 * 14}" fill="#0B0A1C"/>`).join('')}
+    <circle cx="900" cy="270" r="${10 + 60 * flash}" fill="#FFF6C8" opacity="${.2 + .7 * flash}"/>
+    <circle cx="900" cy="270" r="${5 + 8 * flash}" fill="#FFFFFF" opacity="${.35 + .65 * flash}"/>
+    <!-- the beach far below -->
+    <path d="M-2000 720 Q-900 620 -200 860 Q200 1000 300 1400 V3300 H-2000 Z" fill="#3A3046" ${st(z)}/>
+    <path d="M-2000 720 Q-900 620 -200 860 Q200 1000 300 1400" fill="none" stroke="#DCE8FF" stroke-width="${5 / z}" opacity=".5"/>`;
+  // the rotating beam (a soft cone from the top of the frame)
+  const a = Math.sin(beam);
+  s += `<path d="M540 -1400 L${540 + 2600 * a - 420} 1600 L${540 + 2600 * a + 420} 1600 Z" fill="#FFF6C8" opacity="${.16 + .1 * Math.cos(beam)}"/>`;
+  // Shamblers on the beach (tiny, lit where the beam passes)
+  const mobPos = [[-1500, 860], [-1300, 980], [-1150, 820], [-980, 1060], [-860, 900], [-700, 1180], [-560, 1000], [-430, 1300], [-300, 1120], [-1650, 1120], [-1100, 1260], [-800, 1420]];
+  s += mobPos.map(([x, y], i) => {
+    const y2 = 760 + (y - 820) * .55, wx = x - 150 + walk * (200 - i * 6), wy = y2 + walk * 90;
+    return zombie({ x: wx, y: wy, s: .2 + (wy - 760) / 3000, cam: z, sway: t * 1.4 + i, turn: lerp(-.8, .9, clamp(mob * 1.6 - i * .05)), light: 'cool', glow: mob, flip: i % 3 === 0 });
+  }).join('');
+  // the gallery railing in the foreground
+  s += `<rect x="-2000" y="1500" width="5200" height="1800" fill="#2C2438"/>
+    <path d="M-2000 1500 H3200" ${st(z)}/>
+    ${Array.from({length: 14}, (_, i) => `<rect x="${-1600 + i * 300}" y="1180" width="22" height="330" fill="#5C5470" ${st(z, .6)}/>`).join('')}
+    <rect x="-2000" y="1160" width="5200" height="34" rx="16" fill="#8C7A64" ${st(z)}/>`;
+  return s + front;
+}
+// A single big gold key with a name engraved on its bow (Day 15: "MAY", like the boat). rot in degrees.
+function goldKey(x, y, s, z, rot = 0, name = 'MAY', t = 0) {
+  const o = OUTLINE / (s * z), k = `stroke="${INK}" stroke-width="${o}" stroke-linejoin="round"`;
+  const glint = .5 + .5 * Math.sin(t * 5);
+  return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">
+    <circle r="${150 + 30 * glint}" fill="#FFF2B8" opacity="${.25 + .2 * glint}"/>
+    <rect x="-28" y="40" width="56" height="300" rx="14" fill="#FFC93C" ${k}/>
+    <path d="M28 250 h50 v34 h-50 M28 300 h36 v30 h-36" fill="#FFC93C" ${k}/>
+    <circle r="100" fill="#FFC93C" ${k}/><circle cy="-50" r="22" fill="#2C2438" ${k}/>
+    <text y="40" text-anchor="middle" font-family="Inter" font-weight="900" font-size="70" fill="#8A5A12" letter-spacing="4">${name}</text>
+    <path d="M-60 -70 q20 -20 40 -24" fill="none" stroke="#FFF6C8" stroke-width="12" stroke-linecap="round" opacity="${.5 + .5 * glint}"/>
+  </g>`;
+}
+// Behind the giant lens: a brass clockwork timer switch, wires to the lamp, and a paper note taped on it.
+// o.tick = seconds (hand angle), o.note 0..1 the note unfolds, o.names = list of names written on it.
+function lampTimer(t, z, o = {}) {
+  const { note = 0, names = ['BISCUIT', 'SAGE', 'PICKLES', 'BEAN'], front = '' } = o;
+  const hand = Math.floor(t * 2) * 6;
+  let s = `<rect x="-2000" y="-1400" width="5200" height="4800" fill="#FFE9A8"/>
+    <circle cx="540" cy="200" r="1500" fill="#FFF8DA" opacity=".7"/>
+    ${Array.from({length: 8}, (_, i) => `<ellipse cx="540" cy="200" rx="${1500 - i * 170}" ry="${1700 - i * 190}" fill="none" stroke="#F2C95A" stroke-width="22" opacity=".45"/>`).join('')}
+    <rect x="-2000" y="1300" width="5200" height="2000" fill="#5C5470"/><path d="M-2000 1300 H3200" ${st(z)}/>
+    <path d="M540 700 Q300 500 200 -400 M600 700 Q860 480 900 -400" fill="none" stroke="#E63946" stroke-width="18"/>
+    <path d="M540 700 Q300 500 200 -400 M600 700 Q860 480 900 -400" fill="none" ${st(z, .5)}/>
+    <g transform="translate(560 960)">
+      <rect x="-300" y="-300" width="600" height="600" rx="50" fill="#B88A3A" ${st(z)}/>
+      <rect x="-300" y="-300" width="600" height="80" rx="40" fill="#D9A94A"/>
+      <circle r="220" fill="#FFF4E0" ${st(z)}/>
+      ${Array.from({length: 12}, (_, i) => `<path d="M0 -200 V-170" transform="rotate(${i * 30})" ${st(z, .8)}/>`).join('')}
+      <path d="M0 0 L0 -150" transform="rotate(${hand})" ${st(z, 1.4)}/>
+      <path d="M0 0 L0 -100" transform="rotate(${t * 2})" ${st(z, 2)}/>
+      <circle r="18" fill="#E63946" ${st(z, .6)}/>
+      <path d="M-210 -10 A210 210 0 0 1 -30 -207" fill="none" stroke="#E63946" stroke-width="20" opacity=".7"/>
+      <text y="130" text-anchor="middle" font-family="Inter" font-weight="900" font-size="44" fill="${INK}">ON · 18:00</text>
+    </g>`;
+  if (note > 0) {
+    const nk = clamp(note);
+    s += `<g transform="translate(${lerp(820, 560, nk)} ${lerp(1240, 1000, nk)}) rotate(${lerp(18, -4, nk)}) scale(${lerp(.4, 1, nk)})">
+      <rect x="-280" y="-230" width="560" height="460" fill="#FFFDF3" ${st(z)}/>
+      <rect x="-60" y="-260" width="120" height="50" fill="#F2E6C8" opacity=".85" ${st(z, .4)}/>
+      ${names.map((n, i) => `<text x="-200" y="${-120 + i * 96}" font-family="'DejaVu Serif',serif" font-style="italic" font-weight="700" font-size="64" fill="#2F4AA8" opacity="${clamp(note * 4 - 1 - i * .5)}">${n}</text>`).join('')}
+      <path d="M150 140 q20 -40 40 0 q20 -40 40 0" fill="none" stroke="#E63946" stroke-width="8" opacity="${clamp(note * 4 - 3)}"/></g>`;
+  }
+  return s + front;
+}
+
+if (typeof module !== 'undefined') module.exports = { STAGE_DEFS, eyeShine, biscuitRear, extNight, bedroom, doorScene, pov, blinkAt, colanderProp, roofNight, atticNight, atticHatch, shadowCat, atticWindowSea, bellProp, hatchOpen, shamblerInHatch, torchProp, torchBeam, alleyNight, beachNight, rowboat, lighthouseDoor, humanHand, lighthouseHall, lighthouseMapRoom, keyRing, lighthouseLens, lanternGallery, goldKey, lampTimer };

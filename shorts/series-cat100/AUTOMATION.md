@@ -19,6 +19,12 @@ Channel: Wondrift (`UCO8v8jQ9nmlJ-igC-THuZdw`), playlist `PLZNG7U0wk7sY`.
 > Penjadualan: `PUT /videos?part=status` (Composio proxy, toolkit youtube) dengan `status.publishAt`, `privacyStatus: private`,
 > `selfDeclaredMadeForKids: false`. Playlist: `POST /playlistItems?part=snippet`.
 
+## Sandaran 03:07 ET (mulai 11 Dis 2026, atas arahan Aliff)
+Jika tugasan 18:37 ET gagal (biasanya `quotaExceeded`; kuota dikira semula 03:00 ET / 16:00 MYT), tugasan berjadual
+**03:07 ET** mengambil alih tanpa bertanya: kira undian sebaik kuota pulih, hasilkan Day N+1 dan **jadualkan** ke 00:00 ET yang akan datang.
+Ia berhenti senyap jika episod sudah dijadualkan (`publish_at` C<N> pada masa hadapan), `day<N+1>/upload.json` sudah wujud, atau tracker sudah ada C<N+1>.
+Selepas ia berjalan, tugasan 18:37 ET hari itu akan berhenti senyap (C<N+1> belum public), dan jadual biasa bersambung keesokannya.
+
 ## 18:37 ET — decide & produce Day N+1
 0. **SEMAK DAHULU (wajib):** BERHENTI senyap tanpa upload jika `day<N>/upload.json` episod terkini masih mempunyai `publish_at` pada masa hadapan
    (belum public, undian belum wujud), atau `day<N+1>/upload.json` sudah wujud, atau tracker sudah ada `C<N+1>`.
