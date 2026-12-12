@@ -66,6 +66,7 @@ Siri sedia ada:
 | Siri | Folder | Arahan |
 |---|---|---|
 | 100 Days: Cat Apocalypse | `shorts/series-cat100/` | `shorts/series-cat100/SERIES_PROMPT.md` |
+| Gravity City (Bandar Menara Jam Terbalik) | `shorts/series-gravity-city/` | `shorts/series-gravity-city/SERIES_PROMPT.md` |
 | Shorts fakta (tiada siri tetap) | `shorts/epNN-*/` | Ikut arahan Aliff setiap video |
 
 ---

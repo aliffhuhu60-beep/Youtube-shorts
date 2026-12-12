@@ -1,0 +1,172 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Gravity City ep01 — "In This City, Lies Make You Float". 2.5D hybrid style (see ../SERIES_PROMPT.md). Rendered by tools/render_frames.js. -->
+<style>
+  html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+  #stage{position:absolute;inset:0}
+  #grade,#grain{position:absolute;inset:0;pointer-events:none}
+  #cap{position:absolute;left:40px;right:40px;top:1330px;text-align:center;font-family:Inter,sans-serif;font-weight:900;
+       font-size:118px;line-height:1;letter-spacing:-2px;color:#fff;-webkit-text-stroke:18px #111018;paint-order:stroke fill;
+       text-shadow:0 10px 0 #111018;transform-origin:50% 60%}
+  #cap .e{color:#EAB308}
+  #title{position:absolute;left:0;right:0;top:250px;text-align:center;font-family:Inter,sans-serif;font-weight:900;font-size:76px;
+         color:#fff;-webkit-text-stroke:12px #111018;paint-order:stroke fill;letter-spacing:2px}
+  #meter{position:absolute;right:50px;top:110px;font-family:'JetBrains Mono',monospace;font-weight:800;font-size:44px;color:#F87171;
+         background:#0F172Ae6;border:6px solid #111018;border-radius:22px;padding:8px 22px}
+  #meter small{display:block;font-size:22px;color:#CBD5E1;font-family:Inter,sans-serif;letter-spacing:3px}
+</style></head>
+<body>
+<svg id="stage" xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<canvas id="grade" width="1080" height="1920"></canvas>
+<canvas id="grain" width="540" height="960" style="width:1080px;height:1920px"></canvas>
+<div id="title">GRAVITY CITY</div>
+<div id="meter"><small>ARIF'S GRAVITY</small>2%</div>
+<div id="cap"></div>
+<script src="../people.js"></script>
+<script src="../city.js"></script>
+<script src="captions.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const lerp = (a, b, k) => a + (b - a) * k;
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ease = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const easeOut = (x) => 1 - Math.pow(1 - x, 3);
+const easeIn = (x) => x * x * x;
+const back = (x) => { const c = 2.2; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+
+// ---- shots: cam keyframes [k, x, y, zoom, rotDeg]
+const SHOTS = [
+  { set: 'tower', cam: [[0, 540, 1900, .32, 0], [.32, 540, 470, 1.5, 0], [1, 540, 470, 1.62, 0]], shake: [.3, .2] },          // 0 HOOK crash-zoom to the cage
+  { set: 'tower', cam: [[0, 545, 430, 2.6, 0], [1, 545, 425, 2.9, 0]], meterPop: true },                                      // 1 gravity drops by 1%
+  { set: 'split', top: [[0, 540, 1000, 1.0, 0], [1, 620, 990, 1.12, 0]], bot: [[0, 540, 820, .78, 0], [1, 540, 820, .78, 0]], focus: 'top' }, // 2 honest walk free
+  { set: 'split', top: [[0, 620, 990, 1.12, 0], [1, 620, 990, 1.12, 0]], bot: [[0, 540, 820, .78, 0], [1, 540, 700, 1.05, -2]], focus: 'bot' }, // 3 liars tied to bricks
+  { set: 'aerial', cam: [[0, 540, 940, 2.6, 0], [1, 540, 960, .62, 8]] },                                                     // 4 PEAK zoom-out to bird's-eye
+  { set: 'stairs', cam: [[0, 540, 0, .9, 0], [1, 560, 380, 1.4, 0]], p: [0, .25], meterPop: true },                           // 5 RELEASE: 2% left
+  { set: 'rise', cam: [[0, 540, 2300, .8, 0], [1, 540, -2400, .85, 0]], rise: true },                                         // 6 he'd float into the atmosphere
+  { set: 'stairs', cam: [[0, 560, 380, 1.9, 0], [1, 600, 1100, 1.6, 0]], p: [.25, .62] },                                     // 7 mouth taped for 3 years
+  { set: 'shop', cam: [[0, 540, 1000, .8, 0], [1, 540, 900, 1.15, 0]] },                                                     // 8 saving for one gravity pill
+  { set: 'night', cam: [[0, 540, 1300, .78, 0], [1, 540, 900, .86, 0]], dusk: true },                                         // 9 RE-HOOK: the sky turned dark
+  { set: 'stage', cam: [[0, 560, 870, 1.8, 0], [.35, 560, 870, 1.8, 0], [.6, 420, 1150, .9, 0], [1, 440, 1150, .94, 0]], shake: [.1, .1] }, // 10 the Mayor accuses Arif
+  { set: 'bars', cam: [[0, 300, 1090, 2.4, 0], [1, 300, 1090, 2.6, -4]], shake: [.35, .25] },                                // 11 confess = prison for life
+  { set: 'faces', cam: [[0, 540, 980, .9, 0], [1, 540, 960, 1.35, 0]] },                                                      // 12 no one will believe him (riser)
+  { set: 'shout', cam: [[0, 520, 900, 1.5, 0], [.25, 520, 880, 2.4, -5], [1, 520, 880, 2.5, -5]], shake: [.25, .7] },         // 13 RESOLUTION: tape off — "The Mayor stole it!"
+  { set: 'float', cam: [[0, 540, 1000, .85, 0], [.3, 560, 600, .8, 0], [1, 600, -900, .7, 6]] },                              // 14 the Mayor shoots into the sky
+  { set: 'freeze', cam: [[0, 540, 960, 1.0, 0], [1, 540, 960, 1.06, 0]], freeze: true },                                      // 15 freeze-frame + question
+];
+
+let STARTS = [], DURS = [];
+window.setup = (d) => { DURS = d.durations; let a = 0; STARTS = DURS.map(x => (a += x) - x); };
+function camAt(c, k) {
+  let i = 0; while (i < c.length - 2 && k > c[i + 1][0]) i++;
+  const [k0, ...a] = c[i], [k1, ...b] = c[i + 1];
+  const e = ease(clamp((k - k0) / (k1 - k0 || 1)));
+  return a.map((v, j) => lerp(v, b[j], e));
+}
+const camT = (cam, cx = 540, cy = 960) => `translate(${cx} ${cy}) rotate(${cam[3]}) scale(${cam[2]}) translate(${-cam[0]} ${-cam[1]})`;
+
+// ---- grain (static noise texture, subtle)
+(() => { const g = $('grain').getContext('2d'), im = g.createImageData(540, 960);
+  for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 16; }
+  g.putImageData(im, 0, 0); })();
+
+function arif(o = {}) { return person({ shirt: C.red, tape: true, meter: '2%', ...o }); }
+function mayor(o = {}) { return person({ shirt: '#7F1D1D', tophat: true, sash: true, mustache: false, ...o }); }
+
+window.renderFrame = (t) => {
+  let i = STARTS.length - 1; while (i > 0 && t < STARTS[i]) i--;
+  const sh = SHOTS[i], d = DURS[i], lt = t - STARTS[i], k = clamp(lt / d);
+  const tq = snap(t), lq = snap(lt);
+  let cam = sh.cam ? camAt(sh.cam, k) : null;
+  if (cam && sh.shake && lt > sh.shake[1]) { const a = 30 * sh.shake[0] * Math.exp(-(lt - sh.shake[1]) * 3); cam[0] += a * Math.sin(lt * 63); cam[1] += a * Math.cos(lt * 51); }
+  if (cam && !sh.freeze) { cam[0] += 3 * Math.sin(t * 1.3); cam[1] += 3 * Math.sin(t * 1.7); }
+
+  let html = '';
+  const z = cam ? cam[2] : 1;
+  if (sh.set === 'tower') html = `<g transform="${camT(cam)}">${towerSet(t, z, { arif: { face: i === 0 ? 'scared' : 'panic', tape: true, meter: '2%', sweat: 1, look: i === 0 ? 1 : 0, la: 30 + 10 * Math.sin(tq * 9), ra: 30 - 10 * Math.sin(tq * 9) }, guard: { ra: 140 }, lever: 0 })}</g>`;
+  if (sh.set === 'split') {
+    const top = camAt(sh.top, k), bot = camAt(sh.bot, k);
+    const dimT = sh.focus === 'bot' ? .35 : 0, dimB = sh.focus === 'top' ? .35 : 0;
+    html = `<defs><clipPath id="cT"><rect x="0" y="0" width="1080" height="955"/></clipPath><clipPath id="cB"><rect x="0" y="965" width="1080" height="955"/></clipPath></defs>
+      <g clip-path="url(#cT)"><g transform="${camT(top, 540, 478)}">${honestSet(t, top[2])}</g><rect width="1080" height="955" fill="#000" opacity="${dimT}"/></g>
+      <g clip-path="url(#cB)"><g transform="${camT(bot, 540, 1442)}">${domeInside(t, bot[2])}</g><rect y="965" width="1080" height="955" fill="#000" opacity="${dimB}"/></g>
+      <rect x="-10" y="950" width="1100" height="20" fill="#fff" stroke="#111018" stroke-width="8"/>
+      <g font-family="Inter" font-weight="900" font-size="46" stroke="#111018" stroke-width="10" paint-order="stroke">
+        <text x="40" y="110" fill="#22C55E">HONEST</text><text x="40" y="1075" fill="#F87171">LIARS</text></g>`;
+  }
+  if (sh.set === 'aerial') html = `<g transform="${camT(cam)}">${plazaAerial(t, z, 0)}</g>`;
+  if (sh.set === 'stairs') {
+    const p = lerp(sh.p[0], sh.p[1], k), ap = stairPos(p), walk = tq * 7;
+    const a = arif({ x: ap.x, y: ap.y, s: .62, cam: z, face: i === 5 ? 'scared' : 'neutral', look: 0, walk, la: 20 + 25 * Math.abs(Math.sin(tq * 7)), ra: 160, sweat: i === 5 ? 1 : 0, blink: blinkAt(tq, 0) });
+    html = `<g transform="${camT(cam)}">${stairs(t, z, { arif: a })}</g>`;
+  }
+  if (sh.set === 'rise') {
+    const y = cam[1] + 260;
+    html = `<g transform="${camT(cam)}">${skyRise(t, z)}<g transform="rotate(${15 * Math.sin(tq * 5)} 540 ${y - 150})">${arif({ x: 540, y, s: .8, cam: z, face: 'panic', la: 160, ra: 160, sweat: 1, look: Math.sin(tq * 4) })}</g></g>`;
+  }
+  if (sh.set === 'shop') html = `<g transform="${camT(cam)}">${shopSet(t, z, { front: arif({ x: 330, y: 1560, s: .9, cam: z, face: 'happy', look: 1, ra: 40, la: 20, blink: blinkAt(tq, 3) }) +
+      `<g transform="translate(470 1500)"><rect x="-50" y="-90" width="100" height="110" rx="20" fill="#E0F2FE" opacity=".8" stroke="#111018" stroke-width="${8 / z}"/>${[0, 1, 2].map(j => `<ellipse cx="${-20 + j * 20}" cy="${-8 - j * 6}" rx="18" ry="8" fill="#EAB308" stroke="#111018" stroke-width="${5 / z}"/>`).join('')}</g>` })}</g>`;
+  if (sh.set === 'night') html = `<g transform="${camT(cam)}">${nightPlaza(t, z, easeOut(clamp(k * 1.3)))}${arif({ x: 540, y: 1700, s: .7, cam: z, face: 'scared', look: 0, light: 'night', blink: blinkAt(tq, 5) })}</g>`;
+  if (sh.set === 'stage') {
+    const m = mayor({ x: 560, y: 1100, s: 1.0, cam: z, face: 'angry', look: -1, ra: 100 + 6 * Math.sin(tq * 10), la: 15, light: 'night' });
+    const a = arif({ x: 230, y: 1400, s: .9, cam: z, face: lt > d * .5 ? 'scared' : 'neutral', look: 1, sweat: lt > d * .5 ? 1 : 0, light: 'night', blink: blinkAt(tq, 2) });
+    html = `<g transform="${camT(cam)}">${stageSet(t, z, { mayor: m, arif: a })}</g>`;
+  }
+  if (sh.set === 'bars') {
+    const drop = easeOut(clamp(lt / .25));
+    const a = arif({ x: 300, y: 1400, s: .9, cam: z, face: 'panic', look: 0, sweat: 1, light: 'night' });
+    const bars = `<g transform="translate(0 ${lerp(-900, 0, drop)})">${[150, 210, 270, 330, 390, 450].map(x => `<rect x="${x - 10}" y="800" width="20" height="640" fill="#64748B" stroke="#111018" stroke-width="${8 / z}"/>`).join('')}<rect x="120" y="790" width="360" height="30" fill="#475569" stroke="#111018" stroke-width="${8 / z}"/></g>`;
+    html = `<g transform="${camT(cam)}">${stageSet(t, z, { arif: a + bars, crowd: false })}</g>`;
+  }
+  if (sh.set === 'faces') {
+    let f = `<rect x="-2000" y="-2000" width="5000" height="6000" fill="url(#skyN)"/><circle cx="540" cy="300" r="260" fill="url(#glowA)"/>`;
+    const faces = ['sly', 'angry', 'smug', 'angry', 'sly', 'smug', 'angry', 'sly', 'smug'];
+    for (let r = 0; r < 3; r++) for (let j = 0; j < 3; j++) { const n = r * 3 + j;
+      f += person({ x: 220 + j * 320 + (r % 2) * 40, y: 900 + r * 420, s: 1.05 - r * .05, cam: z, shirt: ['#1E3A8A', '#7C3AED', '#0F766E', '#9F1239'][n % 4], face: faces[n], look: j === 0 ? 1 : (j === 2 ? -1 : 0), la: 165, ra: 15, light: 'night', blink: blinkAt(tq, n), tophat: n === 4 }); }
+    html = `<g transform="${camT(cam)}">${f}</g>`;
+  }
+  if (sh.set === 'shout') {
+    const rip = clamp((lt - .2) / .25), shout = lt > .45;
+    const a = person({ shirt: C.red, x: 470, y: 1100, s: 1.15, cam: z, face: shout ? 'shout' : 'sly', tape: !shout, meter: '2%', look: 1, la: shout ? 30 : 150, ra: shout ? 120 : 150, light: 'night' });
+    const tape = shout ? `<g transform="translate(${470 + 600 * clamp((lt - .45) / .5)} ${838 - 500 * clamp((lt - .45) / .5)}) rotate(${lt * 900})"><rect x="-35" y="-16" width="70" height="32" rx="4" fill="#D1D5DB" stroke="#111018" stroke-width="${8 / z}"/></g>` : '';
+    const lines = shout ? Array.from({length: 9}, (_, j) => { const ang = -60 + j * 15, r0 = 150, r1 = 260 + 30 * Math.sin(t * 30 + j); return `<path d="M${560 + Math.cos(ang * Math.PI / 180) * r0} ${830 + Math.sin(ang * Math.PI / 180) * r0} L${560 + Math.cos(ang * Math.PI / 180) * r1} ${830 + Math.sin(ang * Math.PI / 180) * r1}" stroke="#EAB308" stroke-width="${14 / z}" stroke-linecap="round"/>`; }).join('') : '';
+    html = `<g transform="${camT(cam)}">${stageSet(t, z, { arif: a + tape + lines, crowd: true })}</g>`;
+  }
+  if (sh.set === 'float') {
+    const up = easeIn(clamp((lt - .5) / 2.6));
+    const m = `<g transform="rotate(${-25 * up + 10 * Math.sin(tq * 8)} 560 ${1100 - 2600 * up - 150})">${mayor({ x: 560, y: 1100 - 2600 * up, s: 1.0, cam: z, face: up > 0 ? 'panic' : 'angry', la: 160, ra: 170, sweat: up > 0 ? 1 : 0, light: 'night' })}</g>`;
+    const wind = up > 0 ? Array.from({length: 10}, (_, j) => `<path d="M${380 + j * 40} ${1100 - 2600 * up + 120 + (j % 3) * 60} v${180 + 60 * (j % 2)}" stroke="#E0F2FE" stroke-width="${10 / z}" stroke-linecap="round" opacity=".7"/>`).join('') : '';
+    const a = person({ shirt: C.red, x: 300, y: 1100, s: 1.05, cam: z, face: 'happy', meter: '2%', look: 1, la: 20, ra: 150, light: 'night', blink: blinkAt(tq, 4) });
+    const glue = `<path d="M230 1104 h140" stroke="#EAB308" stroke-width="${10 / z}" stroke-linecap="round" filter="url(#bloom)"/>`;
+    html = `<g transform="${camT(cam)}">${stageSet(t, z, { mayor: m + wind, arif: a + glue, crowd: true })}</g>`;
+  }
+  if (sh.set === 'freeze') {
+    const tf = STARTS[15];
+    let f = `<rect x="-2000" y="-2000" width="5000" height="6000" fill="url(#skyN)"/><circle cx="540" cy="260" r="300" fill="url(#glowA)"/>
+      <g transform="translate(560 ${-60})"><circle r="70" fill="#7F1D1D" stroke="#111018" stroke-width="8"/><rect x="-40" y="-150" width="80" height="90" fill="#1F2937" stroke="#111018" stroke-width="8"/></g>`;
+    for (let r = 0; r < 3; r++) for (let j = 0; j < 3; j++) { const n = r * 3 + j;
+      f += person({ x: 220 + j * 320 + (r % 2) * 40, y: 900 + r * 420, s: 1.05 - r * .05, cam: 1, shirt: ['#1E3A8A', '#7C3AED', '#0F766E', '#9F1239'][n % 4], face: 'panic', look: 0, la: 150 + (n % 2) * 20, ra: 150, light: 'night', tophat: n === 4 }); }
+    html = `<g transform="${camT(cam)}">${f}</g>`;
+  }
+  $('stage').innerHTML = DEFS + html;
+
+  // overlays
+  $('title').style.opacity = i === 0 ? clamp((lt - .9) / .2) * clamp((d - lt) / .3) : 0;
+  $('title').style.transform = `scale(${i === 0 ? back(clamp((lt - .9) / .3)) : 1})`;
+  const mOn = [1, 5, 7, 8].includes(i);
+  $('meter').style.opacity = mOn ? 1 : 0;
+  $('meter').style.transform = `scale(${sh.meterPop ? back(clamp(lt / .3)) : 1})`;
+  // kinetic captions: 1–2 words, pop on change
+  const c = CAPS.find(g => t >= g.t0 && t < g.t1);
+  if (c) { $('cap').innerHTML = c.w.map(w => w.e ? `<span class="e">${w.s}</span>` : w.s).join(' ');
+           $('cap').style.transform = `scale(${back(clamp((t - c.t0) / .12))}) rotate(${(c.t0 * 7) % 4 - 2}deg)`; $('cap').style.opacity = 1; }
+  else $('cap').style.opacity = 0;
+
+  // grade: vignette; red pulse for danger; dreamy purple for the nightmare; desaturated flash on freeze
+  const g = $('grade').getContext('2d'); g.clearRect(0, 0, 1080, 1920);
+  const v = g.createRadialGradient(540, 900, 300, 540, 960, 1150);
+  const red = (i === 11 || i === 1) ? .2 + .15 * Math.max(0, Math.sin(lt * 9)) : 0;
+  v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, red ? `rgba(130,0,20,${.45 + red})` : (i === 6 ? 'rgba(60,20,110,.55)' : 'rgba(8,6,25,.42)'));
+  g.fillStyle = v; g.fillRect(0, 0, 1080, 1920);
+  if (sh.freeze) { g.fillStyle = `rgba(255,255,255,${.6 * Math.exp(-lt * 8)})`; g.fillRect(0, 0, 1080, 1920); g.fillStyle = 'rgba(20,10,40,.18)'; g.fillRect(0, 0, 1080, 1920); }
+};
+</script></body></html>

@@ -182,3 +182,49 @@ def clang(d=1.6):
 def leap(d=0.35):
     """Quick upward swish for a cat jump."""
     return whoosh(d, up=True) * .8
+
+
+def tick(d=0.06, f=3200):
+    """Mechanical clock tick."""
+    t = t_(d)
+    return (np.sin(2 * np.pi * f * t) * np.exp(-t * 120) + rng.standard_normal(len(t)) * np.exp(-t * 200) * .4)
+
+
+def siren(d=2.5):
+    t = t_(d)
+    f = 650 + 250 * np.sin(2 * np.pi * 1.6 * t)
+    return np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * .35 * env(len(t), .1, .4)
+
+
+def riser(d=3.0):
+    """Rising noise + tone, for building tension into a hit."""
+    t = t_(d)
+    f = 200 * (8 ** (t / d))
+    tone = np.sin(2 * np.pi * np.cumsum(f) / SR) * .4
+    noise = lowpass_fast(rng.standard_normal(len(t)), 6000) * .3
+    return (tone + noise) * (t / d) ** 2
+
+
+def thunder(d=3.0):
+    t = t_(d)
+    n = lowpass_fast(rng.standard_normal(len(t)), 220)
+    return n * (np.exp(-t * 1.2) + .6 * np.exp(-((t - .35) / .15) ** 2)) * 3
+
+
+def windrush(d=2.5):
+    return whoosh(d, up=True) * 1.2
+
+
+def pulse_track(d, bpm=140, notes=(55, 55, 65.4, 55, 49, 55, 73.4, 65.4), gain=1.0):
+    """Tense synth ostinato: one plucked bass note per 8th note."""
+    out = np.zeros(int(d * SR))
+    step = 60 / bpm / 2
+    n = int(d / step)
+    for i in range(n):
+        f = notes[i % len(notes)]
+        tt = t_(step * .95)
+        saw = 2 * ((f * tt) % 1) - 1 + .5 * (2 * ((f * 2.005 * tt) % 1) - 1)
+        note = lowpass_fast(saw, 900) * np.exp(-tt * 9) * gain
+        a = int(i * step * SR)
+        out[a:a + len(note)] += note[: len(out) - a]
+    return out
