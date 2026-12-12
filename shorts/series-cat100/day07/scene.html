@@ -1,0 +1,254 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- 100 Days: Cat Apocalypse — Day 7 (viewers voted A 4–0 — give up the bell). Rendered by tools/render_frames.js. -->
+<style>
+  html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+  #stage{position:absolute;inset:0}
+  .ov{position:absolute;left:0;right:0;font-family:Inter,sans-serif;text-align:center;pointer-events:none}
+  #title{top:470px;font-weight:900;color:#FFF4E0;font-size:190px;letter-spacing:-6px;line-height:.9;
+         text-shadow:0 10px 0 #17131C,0 0 40px #7FA8FF99;-webkit-text-stroke:10px #17131C;paint-order:stroke fill}
+  #title small{display:block;font-size:64px;letter-spacing:12px;-webkit-text-stroke:6px #17131C;margin-top:18px;color:#BFD7FF}
+  #chose{top:860px;left:120px;right:120px;line-height:1.05;font-weight:900;font-size:54px;color:#17131C;background:#FFC26B;border:7px solid #17131C;
+         border-radius:30px;padding:14px 10px;box-shadow:0 10px 0 #17131C}
+  #hud{top:96px;left:48px;right:auto;text-align:left;font-weight:900;font-size:40px;color:#FFF4E0;
+       background:#17131Ccc;border:5px solid #FFC26B;border-radius:22px;padding:10px 22px;letter-spacing:2px}
+  #hud i{display:block;height:10px;margin-top:8px;border-radius:5px;background:linear-gradient(90deg,#FF5E5B 6%,#ffffff33 6%)}
+  #fact{top:250px;left:70px;right:70px;background:#FFF4E0;border:7px solid #17131C;border-radius:36px;padding:24px 30px;
+        box-shadow:0 14px 0 #17131C;transform-origin:50% 0}
+  #fact b{display:inline-block;background:#FF5E5B;color:#fff;border:5px solid #17131C;border-radius:18px;padding:6px 18px;
+          font-size:38px;letter-spacing:4px;font-weight:900}
+  #fact div{font-size:50px;font-weight:900;color:#17131C;margin-top:14px;line-height:1.05}
+  #fact svg{display:block;margin:10px auto 0}
+  #growl{top:520px;font-family:'DejaVu Serif',serif;font-style:italic;font-weight:700;font-size:96px;line-height:1.1;color:#3A2A55}
+  #grade{position:absolute;inset:0;pointer-events:none}
+</style></head>
+<body>
+<svg id="stage" xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<canvas id="grade" width="1080" height="1920"></canvas>
+<div id="title" class="ov">DAY 7<small>OF 100</small></div>
+<div id="chose" class="ov">YOU CHOSE: A<br>GIVE UP THE BELL</div>
+<div id="hud" class="ov">DAY 7/100<i style="background:linear-gradient(90deg,#FF5E5B 7%,#ffffff33 7%)"></i></div>
+<div id="fact" class="ov"><b>CAT FACT</b><div>Cats can jump up to<br>5× their own height</div>
+  <svg width="620" height="210" viewBox="0 0 620 210">
+  <g id="tower"></g>
+  <path d="M150 196 h330" stroke="#17131C" stroke-width="6" stroke-linecap="round"/>
+  <g transform="translate(230 196)"><path d="M-22 0 Q-28 -22 -12 -30 L12 -30 Q28 -22 22 0 Z" fill="#FF9F43" stroke="#17131C" stroke-width="4" stroke-linejoin="round"/>
+    <ellipse cy="-40" rx="20" ry="16" fill="#FF9F43" stroke="#17131C" stroke-width="4"/><path d="M-18 -48 l4 -16 l10 10 M18 -48 l-4 -16 l-10 10" fill="#FF9F43" stroke="#17131C" stroke-width="4" stroke-linejoin="round"/></g>
+  <g fill="none" stroke="#17131C" stroke-width="3" stroke-dasharray="6 6" opacity=".55">
+    <rect x="290" y="146" width="56" height="50" rx="8"/><rect x="290" y="108" width="56" height="38" rx="8"/><rect x="290" y="70" width="56" height="38" rx="8"/><rect x="290" y="32" width="56" height="38" rx="8"/><rect x="290" y="4" width="56" height="28" rx="8"/></g>
+  <path d="M390 190 V18" stroke="#FF5E5B" stroke-width="8" stroke-linecap="round"/><path d="M374 34 L390 10 L406 34" fill="none" stroke="#FF5E5B" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="470" y="110" text-anchor="middle" font-family="Inter" font-weight="900" font-size="64" fill="#17131C">×5</text></svg></div>
+<div id="growl" class="ov" style="color:#FFC300;-webkit-text-stroke:6px #17131C;paint-order:stroke fill">ring!</div>
+<script src="../cats.js"></script>
+<script src="../world.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const lerp = (a, b, k) => a + (b - a) * k;
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ease = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const easeOut = (x) => 1 - Math.pow(1 - x, 3);
+const back = (x) => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+
+const ORDER = ['biscuit', 'sage', 'pickles', 'bean'];
+const POS = { biscuit: 1230, sage: 1360, pickles: 1470, bean: 1560 };
+const SILL = { sage: 300, pickles: 405, biscuit: 510, bean: 645 };
+const BELL_DROP = 2.0;           // shot 1: when the bell comes off Bean's collar
+
+function endCard(t) {
+  const pulse = 1 + .04 * Math.sin(t * 6), bl = ((t * .8) % 2.4) < .12 ? .1 : 1;
+  const beam = .35 + .25 * Math.max(0, Math.sin(t * 5));
+  return `<rect x="-2000" y="-2000" width="6000" height="6000" fill="#17131C"/>
+    <rect x="40" y="380" width="485" height="900" rx="40" fill="#1B1322" stroke="#FFC26B" stroke-width="8"/>
+    <rect x="555" y="380" width="485" height="900" rx="40" fill="#0B0912" stroke="#FF5E5B" stroke-width="8"/>
+    <path d="M300 860 L500 700 L500 1020 Z" fill="#FFF3B0" opacity="${beam}"/>
+    <g transform="translate(250 860) rotate(-8)"><rect x="-90" y="-38" width="150" height="76" rx="16" fill="#3A86FF" stroke="${INK}" stroke-width="7"/>
+      <rect x="56" y="-52" width="44" height="104" rx="12" fill="#FFC300" stroke="${INK}" stroke-width="7"/><circle cx="-40" cy="0" r="12" fill="#FF5E5B" stroke="${INK}" stroke-width="5"/></g>
+    ${cat('pickles', { x: 200, y: 1110, s: .36, face: 'determined', look: 1, blink: blinkAt(t, 2), light: 'warm' })}
+    ${[[690, 820], [880, 760], [760, 1000], [930, 1060]].map(([x, y], i) => { const o = ((t * .7 + i * .6) % 2.2) < .1 ? .08 : 1;
+      return `<circle cx="${x}" cy="${y}" r="40" fill="url(#glowY)" opacity=".5"/><ellipse cx="${x - 18}" cy="${y}" rx="11" ry="${14 * o}" fill="#F4FF9A"/><ellipse cx="${x + 18}" cy="${y}" rx="11" ry="${14 * o}" fill="#F4FF9A"/>
+      <ellipse cx="${x - 18}" cy="${y}" rx="3" ry="${11 * o}" fill="${INK}"/><ellipse cx="${x + 18}" cy="${y}" rx="3" ry="${11 * o}" fill="${INK}"/>`; }).join('')}
+    <text x="282" y="520" text-anchor="middle" font-family="Inter" font-weight="900" font-size="150" fill="#FFC26B" stroke="${INK}" stroke-width="8" paint-order="stroke">A</text>
+    <text x="797" y="520" text-anchor="middle" font-family="Inter" font-weight="900" font-size="150" fill="#FF5E5B" stroke="${INK}" stroke-width="8" paint-order="stroke">B</text>
+    <text x="282" y="1200" text-anchor="middle" font-family="Inter" font-weight="900" font-size="40" fill="#FFF4E0">FLASH A</text>
+    <text x="282" y="1244" text-anchor="middle" font-family="Inter" font-weight="900" font-size="40" fill="#FFF4E0">LIGHT BACK</text>
+    <text x="797" y="1200" text-anchor="middle" font-family="Inter" font-weight="900" font-size="40" fill="#FFF4E0">HIDE IN</text>
+    <text x="797" y="1244" text-anchor="middle" font-family="Inter" font-weight="900" font-size="40" fill="#FFF4E0">THE DARK</text>
+    <g transform="translate(540 1400) scale(${pulse})"><rect x="-430" y="-70" width="860" height="120" rx="60" fill="#FFC300" stroke="${INK}" stroke-width="8"/>
+    <text y="18" text-anchor="middle" font-family="Inter" font-weight="900" font-size="58" fill="${INK}">COMMENT A or B</text></g>
+    <text x="540" y="300" text-anchor="middle" font-family="Inter" font-weight="900" font-size="64" fill="#FFF4E0">WHAT SHOULD THEY DO?</text>`;
+}
+// Subscribe scene: Bean hops onto the button and presses it; the bell rings.
+function subscribe(t, lt) {
+  const press = lt > 1.1, hop = clamp((lt - .4) / .6);
+  const bx = lerp(900, 640, easeOut(hop)), by = 1330 - Math.sin(Math.PI * hop) * 260 + (press ? 0 : 0);
+  const sq = press ? 1 - .12 * Math.exp(-(lt - 1.1) * 10) : 1;
+  const ring = lt > 1.6 ? 18 * Math.sin((lt - 1.6) * 30) * Math.exp(-(lt - 1.6) * 2.5) : 0;
+  return `<defs><linearGradient id="sub" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB36B"/><stop offset="1" stop-color="#FF6F91"/></linearGradient></defs>
+    <rect x="-2000" y="-2000" width="6000" height="6000" fill="url(#sub)"/>
+    ${Array.from({length: 26}, (_, i) => `<rect x="${(i * 173) % 1080}" y="${((i * 97 + lt * 260 * (1 + i % 3)) % 2100) - 200}" width="18" height="30" rx="4" fill="${['#FFF4E0', '#FFC300', '#3A86FF', '#17131C'][i % 4]}" transform="rotate(${i * 37 + lt * 90} ${(i * 173) % 1080} ${((i * 97 + lt * 260 * (1 + i % 3)) % 2100) - 200})" opacity=".85"/>`).join('')}
+    <text x="540" y="330" text-anchor="middle" font-family="Inter" font-weight="900" font-size="92" fill="#FFF4E0" stroke="${INK}" stroke-width="10" paint-order="stroke">DON'T MISS</text>
+    <text x="540" y="450" text-anchor="middle" font-family="Inter" font-weight="900" font-size="120" fill="#FFC300" stroke="${INK}" stroke-width="12" paint-order="stroke">DAY 8</text>
+    ${cat('sage', { x: 200, y: 1250, s: .72, face: 'happy', blink: blinkAt(t, 0), tail: t * 3 })}
+    ${cat('biscuit', { x: 430, y: 1250, s: .72, face: 'happy', blink: blinkAt(t, 1), tail: t * 3.3 })}
+    ${cat('pickles', { x: 660, y: 1250, s: .72, face: 'happy', blink: blinkAt(t, 2), tail: t * 3.6, look: 1 })}
+    <g transform="translate(540 1480) scale(${sq})">
+      <rect x="-330" y="-85" width="660" height="170" rx="85" fill="${press ? '#8E8E99' : '#E53935'}" stroke="${INK}" stroke-width="9"/>
+      <text y="26" text-anchor="middle" font-family="Inter" font-weight="900" font-size="70" fill="#fff">${press ? 'SUBSCRIBED ✓' : 'SUBSCRIBE'}</text></g>
+    <g transform="translate(900 1480) rotate(${ring})"><circle r="80" fill="#FFC300" stroke="${INK}" stroke-width="9"/>
+      <path d="M-34 22 Q-34 -40 0 -44 Q34 -40 34 22 L44 34 H-44 Z" fill="#fff" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><circle cy="44" r="10" fill="#fff" stroke="${INK}" stroke-width="6"/></g>
+    ${cat('bean', { x: bx, y: Math.min(by, press ? 1395 : by), s: .72, face: press ? 'happy' : 'determined', tail: t * 4 })}`;
+}
+
+// ---------------------------------------------------------------- shots
+const SHOTS = [
+  { scene: 'attic', cam: [[0, 1430, 1060, .86, 0], [1, 1450, 1075, .94, 0]] },                                 // 0 HOOK: DAY 7 / you chose A (hatch thumping)
+  { scene: 'attic', cam: [[0, 1420, 1380, 1.1, 0], [1, 1600, 1390, 1.4, 0]], creep: true },                     // 1 Bean pushes her bell to the stranger
+  { scene: 'attic', cam: [[0, 1250, 1460, .9, 0], [.12, 1100, 1500, 1.5, -8], [1, 1090, 1500, 1.6, -8]], shake: .6, pulse: true, crack: true }, // 2 PEAK: CRACK
+  { scene: 'attic', cam: [[0, 1150, 1440, 1.15, -4], [1, 1330, 1420, 1.2, -1]], pulse: true },                   // 3 [pause] Shambler groans
+  { scene: 'attic', cam: [[0, 1680, 1430, 1.0, 0], [.3, 1640, 1400, 1.0, 0], [.6, 1450, 1080, 1.05, 3], [1, 1440, 1020, 1.1, 3]] }, // 4 the stranger grabs the bell and leaps
+  { scene: 'attic', cam: [[0, 1230, 1180, .78, 0], [1, 1220, 1240, .86, 0]], ring: true },                      // 5 ring ring: the Shambler follows and sinks
+  { scene: 'attic', cam: [[0, 1420, 1360, 1.9, -2], [1, 1410, 1355, 2.05, 2]], fact: true },                    // 6 RELEASE: CAT FACT
+  { scene: 'attic', cam: [[0, 1690, 1400, 2.4, 0], [1, 1660, 1410, 2.1, 0]], sad: true },                       // 7 Bean's bell was gone
+  { scene: 'win',   cam: [[0, 540, 1000, .92, 0], [.5, 540, 980, 1.0, 0], [.62, 600, 880, 1.4, -5], [1, 610, 870, 1.45, -5]], stop: true }, // 8 RE-HOOK: the beam stops on them
+  { scene: 'win',   cam: [[0, 700, 860, 1.5, 0], [1, 795, 770, 2.6, 0]], blink: true, pulse: true },            // 9 CLIFFHANGER: it blinked three times
+  { scene: 'win',   cam: [[0, 645, 1120, 2.0, 3], [1, 645, 1100, 2.7, 3]], lit: true, pulse: true },             // 10 [pause] Bean in the light
+  { scene: 'end',   cam: [[0, 540, 960, 1, 0], [1, 540, 960, 1, 0]] },                                          // 11 A or B
+  { scene: 'sub',   cam: [[0, 540, 1000, 1.06, 0], [1, 540, 960, 1, 0]] },                                      // 12 SUBSCRIBE
+];
+
+let STARTS = [], DURS = [];
+window.setup = (d) => { DURS = d.durations; let a = 0; STARTS = DURS.map(x => (a += x) - x); };
+function camAt(shot, k) {
+  const c = shot.cam; let i = 0; while (i < c.length - 2 && k > c[i + 1][0]) i++;
+  const [k0, ...a] = c[i], [k1, ...b] = c[i + 1];
+  const e = ease(clamp((k - k0) / (k1 - k0 || 1)));
+  return a.map((v, j) => lerp(v, b[j], e));
+}
+
+function famPose(n, t) {
+  const S = STARTS;
+  let x = POS[n], y = 1500, face = 'scared', look = -.4, sq = 1, walk = 0, noBell = false;
+  if (n === 'sage') face = 'determined';
+  if (n === 'bean') {
+    look = 1; face = 'determined';
+    if (t >= S[1]) { const p = ease(clamp((t - S[1]) / 1.6)); x = lerp(1560, 1700, p); walk = p * 5; }
+    if (t >= S[1] + BELL_DROP) noBell = true;
+  }
+  if (t >= S[2]) { face = 'scared'; look = -1; }
+  if (n === 'sage' && t >= S[3]) { face = 'determined'; }
+  if (t >= S[4]) { look = .4; }
+  if (t >= S[5]) { look = .2; face = n === 'biscuit' ? 'scared' : 'determined'; }
+  if (t >= S[6]) { face = 'happy'; look = .3; }
+  if (t >= S[7]) {
+    if (n === 'bean') { face = 'neutral'; look = -.3; }
+    if (n === 'biscuit') { const p = ease(clamp((t - S[7] - .3) / 1.4)); x = lerp(1230, 1600, p); walk = p * 6; face = 'happy'; look = 1; }
+  }
+  y -= 8 * Math.abs(Math.sin(walk * Math.PI * 2));
+  return { x, y, face, look, sq, noBell };
+}
+// the stranger: on the floor facing the family, grabs the bell, leaps up to the vent window and slips out
+function strangerPose(t) {
+  const S = STARTS; let x = 1820, y = 1500, s = .62, op = 1, flip = true, walk = 0, look = -.6;
+  if (t >= S[4]) { const lt = t - S[4];
+    const g = ease(clamp(lt / .4)); x = lerp(1820, 1780, g);
+    const j = clamp((lt - .8) / .8);
+    if (j > 0) { x = lerp(1780, 1420, ease(j)); y = lerp(1500, 900, j) - 260 * 4 * j * (1 - j); }
+    const o = clamp((lt - 1.9) / .6);
+    if (o > 0) { x = lerp(1420, 1480, o); y = lerp(900, 860, o); s = lerp(.62, .4, o); op = 1 - o; }
+  }
+  if (t >= S[5]) op = 0;
+  return { x, y, s, op, flip, walk, look };
+}
+function bellPos(t) {
+  const S = STARTS;
+  if (t < S[1] + BELL_DROP) return null;                                      // still on Bean's collar
+  if (t < S[4] + .4) { const k = easeOut(clamp((t - S[1] - BELL_DROP) / .5));
+    return { x: lerp(1700, 1765, k), y: lerp(1449, 1488, k) - 40 * Math.sin(Math.PI * k), ring: 0 }; }
+  if (t < S[5]) { const sp = strangerPose(t); return { x: sp.x - 18, y: sp.y - 92 * sp.s / .62, ring: .5, op: sp.op }; }
+  return null;
+}
+function shamblerState(t) {
+  const S = STARTS;
+  if (t < S[2]) return null;
+  let rise = easeOut(clamp((t - S[2]) / .45)), turn = .3, glow = 1;
+  if (t >= S[3]) turn = .6 + .2 * Math.sin((t - S[3]) * 3);
+  if (t >= S[4]) turn = lerp(.6, 1, clamp((t - S[4]) / 1.6));
+  if (t >= S[5]) { const lt = t - S[5]; turn = 1; rise = 1 - ease(clamp((lt - 2.1) / 1.9)); }
+  if (t >= S[6]) return null;
+  return { rise, turn, glow };
+}
+
+window.renderFrame = (t) => {
+  let i = STARTS.length - 1; while (i > 0 && t < STARTS[i]) i--;
+  const sh = SHOTS[i], d = DURS[i], lt = t - STARTS[i], k = clamp(lt / d);
+  let [cx, cy, z, r] = camAt(sh, k);
+  if (sh.shake) { const a = sh.shake * 30 * Math.exp(-Math.max(0, lt - .1) * 3) * (lt > .1 ? 1 : 0); cx += a * Math.sin(lt * 61); cy += a * Math.cos(lt * 47); }
+  if (sh.scene !== 'end' && sh.scene !== 'sub') { cx += 4 * Math.sin(t * 1.3); cy += 3 * Math.sin(t * 1.7); }
+
+  let w = '';
+  if (sh.scene === 'attic') {
+    let front = '';
+    // hatch: thumping before the burst, open after
+    let hatch = -1;
+    if (i < 2) { const tt = t; hatch = [0.2, 1.3, 2.4, 3.5, 4.4, 5.1, 5.6].reduce((m, b) => Math.max(m, tt > b ? Math.exp(-(tt - b) * 5) * (.5 + b / 12) : 0), 0); }
+    else front += hatchOpen(t, z, i === 2 ? Math.exp(-lt * 1.6) : (i === 3 ? .25 * Math.exp(-lt) : 0));
+    const sp = strangerPose(t);
+    if (sp.op > 0) front += `<g opacity="${sp.op}">${shadowCat({ x: sp.x, y: sp.y, s: sp.s, cam: z, eyes: 1, blink: blinkAt(t, 2.2), tail: t * 2, look: sp.look, walk: sp.walk, flip: sp.flip })}</g>`;
+    for (const n of ORDER) {
+      const p = famPose(n, t);
+      const g = cat(n, { x: 0, y: 0, s: .7, cam: z, face: p.face, look: p.look, blink: blinkAt(t, p.x), tail: t * 2.4, breathe: t * 2.4, light: 'cool', noBell: p.noBell });
+      front += `<g transform="translate(${p.x} ${p.y}) scale(${2 - p.sq} ${p.sq})">${g}</g>`;
+    }
+    const b = bellPos(t);
+    if (b) front += `<g opacity="${b.op ?? 1}">${bellProp(b.x, b.y, .46, z, b.ring, t)}</g>`;
+    if (sh.ring) { const rr = clamp(1 - (lt - 2.6) / 1.2);    // the bell ringing outside the vent window
+      front += bellProp(lerp(1560, 1700, k), lerp(830, 760, k), .55, z, rr, t); }
+    const zs = shamblerState(t);
+    if (zs) front += shamblerInHatch(t, z, zs);
+    if (sh.sad) { const s2 = clamp((lt - .6) / .6) * (1 - clamp((lt - 2.6) / .4)); front += `<g opacity="${s2}"><circle cx="1700" cy="1449" r="16" fill="none" stroke="#FFC300" stroke-width="${3 / z * 2}" stroke-dasharray="5 6"/></g>`; }
+    w = atticNight(t, z, { front, hatch, note: 0 });
+  }
+  if (sh.scene === 'win') {
+    let sill = '';
+    for (const n of ['sage', 'pickles', 'biscuit', 'bean']) {
+      const lit = sh.lit;
+      const g = cat(n, { x: SILL[n], y: 1180, s: .42, cam: z, face: lit ? (n === 'bean' ? 'determined' : 'scared') : 'neutral', look: lit ? .2 : 0, blink: blinkAt(t, SILL[n]), tail: t * 2.4, breathe: t * 2.4, light: lit ? 'warm' : 'cool', noBell: n === 'bean' });
+      sill += lit ? g : `<g filter="url(#sil)">${g}</g>`;
+    }
+    let beam = .0, flash = 0;
+    if (i === 8) { beam = lerp(-1.5, 0, easeOut(clamp(k / .55))); flash = .6 * Math.exp(-Math.pow((lt - d * .56) * 5, 2)); }
+    if (i === 9) { const on = [0.55, 1.25, 1.95].reduce((m, b) => Math.max(m, Math.exp(-Math.pow((lt - b) * 7, 2))), 0); beam = on > .3 ? 0 : 1.4; flash = .45 * on; }
+    if (i === 10) { beam = 0; flash = .12 + .06 * Math.sin(lt * 9); }
+    w = atticWindowSea(t, z, { sill, beam, flash });
+  }
+  if (sh.scene === 'end') w = endCard(t);
+  if (sh.scene === 'sub') w = subscribe(t, lt);
+
+  $('stage').innerHTML = STAGE_DEFS + `<g transform="translate(540 960) rotate(${r}) scale(${z}) translate(${-cx} ${-cy})">${w}</g>`;
+
+  const tk = clamp(lt / .4);
+  $('title').style.opacity = i === 0 ? 1 : 0;
+  $('title').style.transform = `scale(${i === 0 ? back(tk) : 1}) rotate(-3deg)`;
+  const ck = clamp((lt - .55) / .3);
+  $('chose').style.opacity = i === 0 ? ck : 0;
+  $('chose').style.transform = `scale(${i === 0 ? back(ck) : 1}) rotate(2deg)`;
+  $('hud').style.opacity = i > 0 && i < 11 ? 1 : 0;
+  $('fact').style.opacity = sh.fact ? clamp(lt / .3) * clamp((d - lt) / .3) : 0;
+  $('fact').style.transform = `scale(${sh.fact ? back(clamp(lt / .4)) : 1})`;
+  let gk = 0, gtxt = '';
+  if (sh.crack) { gk = clamp(lt / .12) * clamp((1.5 - lt) / .3); gtxt = 'CRACK!'; $('growl').style.color = '#FF5E5B'; $('growl').style.top = '420px'; }
+  if (sh.ring) { gk = clamp(lt / .2) * clamp((2.4 - lt) / .4); gtxt = 'ring! ring! ring!'; $('growl').style.color = '#FFC300'; $('growl').style.top = '330px'; }
+  $('growl').textContent = gtxt;
+  $('growl').style.opacity = gk;
+  $('growl').style.fontSize = sh.ring ? '80px' : '130px';
+  $('growl').style.transform = `rotate(-8deg) scale(${.9 + .1 * gk})`;
+
+  const g = $('grade').getContext('2d');
+  g.clearRect(0, 0, 1080, 1920);
+  const v = g.createRadialGradient(540, 820, 280, 540, 960, 1150);
+  const pulse = sh.pulse ? .2 + .2 * Math.max(0, Math.sin(lt * 8.7)) : 0;
+  const base = sh.scene === 'sub' || sh.scene === 'end' ? .25 : (sh.scene === 'attic' ? .62 : .45);
+  v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, pulse ? `rgba(120,0,20,${.5 + pulse})` : `rgba(5,5,20,${base})`);
+  g.fillStyle = v; g.fillRect(0, 0, 1080, 1920);
+};
+</script></body></html>

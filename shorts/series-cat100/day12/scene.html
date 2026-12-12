@@ -1,0 +1,123 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- 100 Days: Cat Apocalypse — Day 12 (pre-made: Biscuit decided — stay perfectly still). Rendered by tools/render_frames.js. -->
+<style>
+  html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+  #stage{position:absolute;inset:0}
+  .ov{position:absolute;left:0;right:0;font-family:Inter,sans-serif;text-align:center;pointer-events:none}
+  #title{top:470px;font-weight:900;color:#FFF4E0;font-size:190px;letter-spacing:-6px;line-height:.9;
+         text-shadow:0 10px 0 #17131C,0 0 40px #7FA8FF99;-webkit-text-stroke:10px #17131C;paint-order:stroke fill}
+  #title small{display:block;font-size:64px;letter-spacing:12px;-webkit-text-stroke:6px #17131C;margin-top:18px;color:#BFD7FF}
+  #chose{top:860px;left:120px;right:120px;line-height:1.05;font-weight:900;font-size:54px;color:#17131C;background:#FFC26B;border:7px solid #17131C;
+         border-radius:30px;padding:14px 10px;box-shadow:0 10px 0 #17131C}
+  #hud{top:96px;left:48px;right:auto;text-align:left;font-weight:900;font-size:40px;color:#FFF4E0;
+       background:#17131Ccc;border:5px solid #FFC26B;border-radius:22px;padding:10px 22px;letter-spacing:2px}
+  #hud i{display:block;height:10px;margin-top:8px;border-radius:5px}
+  #fact{top:250px;left:70px;right:70px;background:#FFF4E0;border:7px solid #17131C;border-radius:36px;padding:24px 30px;
+        box-shadow:0 14px 0 #17131C;transform-origin:50% 0}
+  #fact b{display:inline-block;background:#FF5E5B;color:#fff;border:5px solid #17131C;border-radius:18px;padding:6px 18px;
+          font-size:38px;letter-spacing:4px;font-weight:900}
+  #fact div{font-size:50px;font-weight:900;color:#17131C;margin-top:14px;line-height:1.05}
+  #fact svg{display:block;margin:10px auto 0}
+  #growl{top:520px;font-family:'DejaVu Serif',serif;font-style:italic;font-weight:700;font-size:96px;line-height:1.1;-webkit-text-stroke:6px #17131C;paint-order:stroke fill}
+  #grade{position:absolute;inset:0;pointer-events:none}
+</style></head>
+<body>
+<svg id="stage" xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<canvas id="grade" width="1080" height="1920"></canvas>
+<div id="title" class="ov">DAY 12<small>OF 100</small></div>
+<div id="chose" class="ov">BISCUIT DECIDED:<br>STAY PERFECTLY STILL</div>
+<div id="hud" class="ov">DAY 12/100<i style="background:linear-gradient(90deg,#FF5E5B 12%,#ffffff33 12%)"></i></div>
+<div id="fact" class="ov"><b>CAT FACT</b><div>Each cat ear has 32 muscles.<br>Each ear turns on its own.</div>
+  <svg width="620" height="200" viewBox="0 0 620 200">
+    <g transform="translate(200 180)"><path d="M-90 0 L-40 -170 L40 -10 Z" fill="#A3AFBD" stroke="#17131C" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M-66 -20 L-38 -130 L10 -26 Z" fill="#FF8FA3"/></g>
+    <g fill="none" stroke="#FF5E5B" stroke-width="6" stroke-linecap="round"><path d="M300 120 A90 90 0 0 1 300 40"/><path d="M290 40 l10 -12 l10 12"/></g>
+    <text x="460" y="110" text-anchor="middle" font-family="Inter" font-weight="900" font-size="80" fill="#17131C">32</text>
+    <text x="460" y="160" text-anchor="middle" font-family="Inter" font-weight="900" font-size="30" fill="#17131C">muscles</text>
+  </svg></div>
+<div id="growl" class="ov"></div>
+<script src="../cats.js"></script>
+<script src="../world.js"></script>
+<script src="../ep-common.js"></script>
+<script>
+const FAM = ['sage', 'pickles', 'bean', 'biscuit'];
+const L = { sage: -120, pickles: -40, bean: 30, biscuit: 110 };
+const BOAT = { x: 1900, y: 1300, s: .8 };
+
+function catsInBoat(t, z, o = {}) {
+  const { faces = {}, freeze = false, ear = 0, look = .8 } = o;
+  return FAM.map((n, j) => cat(n, { x: L[n], y: -36, s: .32 / BOAT.s, cam: z * BOAT.s, face: faces[n] || 'scared', look: typeof look === 'number' ? look : look[n],
+    blink: freeze ? 0 : blinkAt(t, j), tail: freeze ? .5 : t * 2.4, breathe: freeze ? 0 : t * 2.4, light: 'cool', noBell: n === 'bean', ear: ear * (j % 2 ? 1 : -1) })).join('');
+}
+// the green hand coming over the side of the boat (world space); reach 0..1
+function greenHand(t, z, reach) {
+  if (reach <= 0) return '';
+  const bx = BOAT.x + 215 * BOAT.s, by = BOAT.y - 50 * BOAT.s;
+  const x1 = bx - 30 * reach, y1 = by - 40 * reach + 4 * Math.sin(t * 3);
+  return `<path d="M${bx + 40} ${BOAT.y + 70} Q${bx + 60} ${by} ${x1} ${y1}" fill="none" stroke="${INK}" stroke-width="${18 + 2 * ow(z)}" stroke-linecap="round"/>
+    <path d="M${bx + 40} ${BOAT.y + 70} Q${bx + 60} ${by} ${x1} ${y1}" fill="none" stroke="#93B27F" stroke-width="18" stroke-linecap="round"/>
+    <g transform="translate(${x1} ${y1})">${[-9, 0, 9].map(dx => `<path d="M${dx} 0 q${dx * .4} 16 ${dx * .2} 26" fill="none" stroke="${INK}" stroke-width="${7 + 2 * ow(z)}" stroke-linecap="round"/><path d="M${dx} 0 q${dx * .4} 16 ${dx * .2} 26" fill="none" stroke="#93B27F" stroke-width="7" stroke-linecap="round"/>`).join('')}</g>`;
+}
+
+const EPI = {
+  day: 12, beanNoBell: true,
+  shots: [
+    { scene: 'sea',  cam: [[0, 1900, 1240, 1.6, 0], [1, 1900, 1240, 1.75, 0]], grade: .5 },                                 // 0 HOOK
+    { scene: 'sea',  cam: [[0, 1900, 1250, 1.9, -6], [1, 1900, 1250, 2.0, 5]], shake: .8, shakeAt: .05, pulse: true },        // 1 BUMP
+    { scene: 'sea',  cam: [[0, 1960, 1230, 2.4, 0], [1, 2020, 1230, 3.0, 0]], grade: .6 },                                  // 2 the green hand (creep)
+    { scene: 'sea',  cam: [[0, 2010, 1220, 3.1, -4], [1, 2010, 1220, 3.4, -4]], pulse: true },                              // 3 [pause] PEAK
+    { scene: 'sea',  cam: [[0, 1900, 1240, 2.2, 0], [1, 1880, 1240, 2.4, 0]] },                                             // 4 nobody moved
+    { scene: 'sea',  cam: [[0, 1830, 1170, 3.3, -2], [1, 1830, 1170, 3.6, 2]], fact: true, grade: .4 },                      // 5 RELEASE: CAT FACT
+    { scene: 'sea',  cam: [[0, 1920, 1230, 2.4, 0], [1, 1900, 1240, 2.0, 0]] },                                             // 6 the hand slips away
+    { scene: 'sea',  cam: [[0, 2100, 1150, .95, 0], [1, 2350, 1100, 1.2, 0]] },                                             // 7 the tide
+    { scene: 'door', cam: [[0, 540, 1250, .82, 0], [1, 640, 1380, 1.25, 0]] },                                              // 8 RE-HOOK: the cat flap
+    { scene: 'door', cam: [[0, 540, 1200, .95, 0], [.3, 540, 1180, 1.05, 0], [1, 520, 1150, 1.45, 0]], pulse: false },       // 9 CLIFFHANGER: the door opens
+    { scene: 'end',  cam: [[0, 540, 960, 1, 0], [1, 540, 960, 1, 0]] },
+    { scene: 'sub',  cam: [[0, 540, 1000, 1.06, 0], [1, 540, 960, 1, 0]] },
+  ],
+  card: {
+    a: ['GO', 'INSIDE'], b: ['RUN BACK TO', 'THE BOAT'],
+    artA: (t) => `<path d="M170 1140 V820 Q282 720 394 820 V1140 Z" fill="#FFC26B" stroke="${INK}" stroke-width="7"/>${cat('bean', { x: 282, y: 1130, s: .5, face: 'happy', blink: blinkAt(t, 1), tail: t * 3, noBell: true })}`,
+    artB: (t) => `<rect x="580" y="1000" width="440" height="150" fill="#0F1838"/><g transform="translate(797 1050) scale(.6)">${rowboat(0, 0, 1, 1, 1, '', t)}</g>
+      <text x="797" y="820" text-anchor="middle" font-family="Inter" font-weight="900" font-size="70" fill="#FF5E5B" opacity="${.6 + .4 * Math.sin(t * 6)}">GO GO!</text>`,
+  },
+  world(i, sh, t, lt, k, z, d) {
+    if (sh.scene === 'sea') {
+      let rock = .5, front = '', reach = 0, faces = {}, freeze = false, ear = 0, look = .8, behind = '';
+      if (i === 1) rock = 3 * Math.exp(-lt * 2);
+      if (i === 2) reach = ease(clamp((lt - .3) / 1.6));
+      if (i === 3 || i === 4 || i === 5) { reach = 1; freeze = true; rock = .1; }
+      if (i === 5) { ear = .6 * Math.sin(t * 2.2); look = { sage: .9, pickles: .9, bean: .9, biscuit: .9 }; }
+      if (i === 6) { reach = 1 - ease(clamp((lt - .6) / 2.4)); freeze = lt < 2.6; }
+      faces = i === 0 ? { sage: 'determined', biscuit: 'scared' } : (i >= 6 && lt > 2.6 ? { sage: 'happy', pickles: 'happy', bean: 'happy', biscuit: 'happy' } : { sage: 'determined' });
+      if (i === 4) front += `<path d="M${BOAT.x + 140 * BOAT.s} ${BOAT.y - 210 * BOAT.s + ((lt * 60) % 40)} q-10 16 0 22 q10 -6 0 -22" fill="#7FD1FF" ${st(z, .5)}/>`;
+      if (i <= 6) behind = `<ellipse cx="${BOAT.x + 30}" cy="${BOAT.y + 70 + 10 * Math.sin(t * 2)}" rx="240" ry="46" fill="#05060F" opacity="${i === 6 ? .5 * (1 - clamp(lt / 3)) : .5}"/>`;
+      let boat = { ...BOAT, rock };
+      if (i === 7) { const p = ease(clamp(lt / d)); boat = { x: lerp(1900, 2300, p), y: lerp(1300, 1200, p), s: lerp(.8, .5, p), rock: .6 }; faces = { sage: 'happy', pickles: 'happy', bean: 'happy', biscuit: 'happy' }; }
+      const inBoat = i === 7 ? FAM.map((n, j) => cat(n, { x: L[n], y: -36, s: .32 / .8, cam: z * boat.s, face: 'happy', look: 1, blink: blinkAt(t, j), tail: t * 2.4, light: 'cool', noBell: n === 'bean' })).join('')
+        : catsInBoat(t, z, { faces, freeze, ear, look });
+      return beachNight(t, z, { boat, inBoat, behindBoat: behind, front: front + greenHand(t, z, reach), beam: t * .5 });
+    }
+    if (sh.scene === 'door') {
+      let front = '', inDoor = '', open = 0, flap = 0;
+      const X = { sage: 160, pickles: 280, bean: 620, biscuit: 760 };
+      if (i === 8) {
+        const p = ease(clamp(lt / 1.6));
+        flap = .3 + .3 * Math.sin(t * 2);
+        front = FAM.map((n, j) => { const x = lerp(-300 - j * 120, X[n], p), y = 1520;
+          return cat(n, { x, y: y - (p < 1 ? Math.abs(Math.sin(t * 8 + j)) * 8 : 0), s: .42, cam: z, face: n === 'biscuit' && lt > 1.6 ? 'happy' : 'determined', look: n === 'biscuit' ? .6 : .2, blink: blinkAt(t, j), tail: t * 2.4, light: 'warm', noBell: n === 'bean' }); }).join('');
+      }
+      if (i === 9) {
+        open = ease(clamp((lt - .4) / 1.2));
+        const reach = ease(clamp((lt - 1.5) / 1.3));
+        inDoor = `<g opacity="${clamp((lt - .9) / .4)}">${humanHand(620, 960, lerp(600, 520, reach), lerp(1000, 1260, reach), z, reach)}</g>`;
+        front = FAM.map((n, j) => cat(n, { x: X[n], y: 1520, s: .42, cam: z, face: lt > 1.6 ? 'scared' : 'neutral', look: n === 'sage' || n === 'pickles' ? .8 : -.6, blink: blinkAt(t, j), tail: t * 2.4, light: 'warm', noBell: n === 'bean' })).join('');
+      }
+      return lighthouseDoor(t, z, { open, flap, front, inDoor });
+    }
+    return '';
+  },
+};
+runEpisode(EPI);
+</script></body></html>

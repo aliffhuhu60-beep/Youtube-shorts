@@ -1,8 +1,11 @@
 *.mp4
 shorts/*/img/
 shorts/*/frames/
+shorts/**/frames/
+shorts/**/qa/
 __pycache__/
 models/
 .venv/
 .claude/settings.local.json
+.venv-voxcpm/
 **/frames/

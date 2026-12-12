@@ -1,9 +1,33 @@
 # Daily automation — 100 Days: Cat Apocalypse
 
-Series rules: `SERIES_PROMPT.md` (this series only). Runbook followed by the scheduled tasks (Malaysia time, UTC+8). Branch: `claude/cool-goldberg-8xy8t5`.
+Series rules: `SERIES_PROMPT.md` (this series only). Branch: `claude/cool-goldberg-8xy8t5`.
 Channel: Wondrift (`UCO8v8jQ9nmlJ-igC-THuZdw`), playlist `PLZNG7U0wk7sY`.
 
-## 17:00 MYT — decide & produce Day N+1
+> **JADUAL AS (mulai Day 14, atas arahan Aliff 9 Dis 2026; Day 13 diterbitkan terus 9 Dis 20:41 MYT):** audiens sasaran di luar negara, jadi episod diterbitkan
+> **00:00 tengah malam waktu New York (America/New_York)** setiap hari = 05:00 UTC (13:00 MYT) musim sejuk; 04:00 UTC (12:00 MYT) semasa DST.
+> Dua tugasan berjadual (sesi baharu dalam Project "YOUTUBE", jam ikut `CRON_TZ=America/New_York`):
+> - **18:37 ET — hasilkan & jadualkan:** kira undian episod terkini, hasilkan Day N+1, upload **private** sekali dengan
+>   `status.publishAt` = 00:00 America/New_York yang akan datang (kira dengan `zoneinfo`, jangan hardcode offset),
+>   tambah ke playlist, tambah baris tracker (tarikh = tarikh terbit di New York), simpan `upload.json`
+>   (`video_id`, `title`, `uploaded_at`, `publish_at`, `playlist_added: true`, `votes`), commit dan push.
+> - **00:13 ET — semak terbit:** pastikan episod yang dijadualkan malam ini sudah public; jika belum, tukar public.
+>   Senyap jika semuanya baik; notifikasi Aliff jika episod tiada atau gagal.
+> Undian: episod keluar 00:00 ET, undian dikira ~18.5 jam kemudian (18:37 ET) untuk episod esoknya.
+> Tugasan lama 5 petang / 7:07 malam MYT sudah diganti. Kelompok pra-buat Day 8–12 (3 Dis) sudah selesai; kad undian episod
+> yang ikut undian sebenar guna `card.title: 'WHAT SHOULD THEY DO?'` dan lencana "YOU CHOSE: A/B ..." (atau "NOBODY VOTED... BISCUIT DECIDED").
+> Kod episod kongsi: `ep-common.js`; set dalam `world.js` (Day 13 tambah `lighthouseHall`, `lighthouseMapRoom`).
+> Penjadualan: `PUT /videos?part=status` (Composio proxy, toolkit youtube) dengan `status.publishAt`, `privacyStatus: private`,
+> `selfDeclaredMadeForKids: false`. Playlist: `POST /playlistItems?part=snippet`.
+
+## Sandaran 03:07 ET (mulai 11 Dis 2026, atas arahan Aliff)
+Jika tugasan 18:37 ET gagal (biasanya `quotaExceeded`; kuota dikira semula 03:00 ET / 16:00 MYT), tugasan berjadual
+**03:07 ET** mengambil alih tanpa bertanya: kira undian sebaik kuota pulih, hasilkan Day N+1 dan **jadualkan** ke 00:00 ET yang akan datang.
+Ia berhenti senyap jika episod sudah dijadualkan (`publish_at` C<N> pada masa hadapan), `day<N+1>/upload.json` sudah wujud, atau tracker sudah ada C<N+1>.
+Selepas ia berjalan, tugasan 18:37 ET hari itu akan berhenti senyap (C<N+1> belum public), dan jadual biasa bersambung keesokannya.
+
+## 18:37 ET — decide & produce Day N+1
+0. **SEMAK DAHULU (wajib):** BERHENTI senyap tanpa upload jika `day<N>/upload.json` episod terkini masih mempunyai `publish_at` pada masa hadapan
+   (belum public, undian belum wujud), atau `day<N+1>/upload.json` sudah wujud, atau tracker sudah ada `C<N+1>`.
 1. `git fetch origin claude/cool-goldberg-8xy8t5 && git checkout claude/cool-goldberg-8xy8t5 && git pull`.
 2. Find the latest episode `C<N>` in `tracker/video-tracker.csv` (video id in `notes`).
 3. **Votes:** read the latest episode's comments (Composio `YOUTUBE` comment-threads list for that video id).
@@ -27,11 +51,17 @@ Channel: Wondrift (`UCO8v8jQ9nmlJ-igC-THuZdw`), playlist `PLZNG7U0wk7sY`.
    --caption-size 17 --caption-margin 44`.
 10. Commit + push (frames/mp4 are git-ignored). Report the vote count and the plot in the conversation.
 
-## 19:00 MYT — upload
+## Upload & jadual (bahagian akhir tugasan 18:37 ET)
 1. Upload `day<NN>/final.mp4`: stage through vidIQ `vidiq_video_upload` (localFile) → Composio workbench `upload_local_file`
-   → `YOUTUBE_MULTIPART_UPLOAD_VIDEO` (public, category 1, title `Day N/100: <hook> 🐱🧟`, description: vote recap,
+   → `YOUTUBE_MULTIPART_UPLOAD_VIDEO` (**private**, then `publishAt` = next 00:00 America/New_York; category 1, title `Day N/100: <hook> 🐱🧟`, description: vote recap,
    A/B question, cat fact, credits, hashtags `#shorts #cats #zombieapocalypse #100days #catapocalypse #animation #wondrift`).
 2. `YOUTUBE_ADD_VIDEO_TO_PLAYLIST` → `PLZNG7U0wk7sY`.
 3. Add row `C<N>` to the tracker, commit + push, post the link in the conversation.
-4. Quota note: ~1,600 units per upload, resets 16:00 MYT. If `quotaExceeded`, retry once after 30 min, else report.
+4. Quota note: ~1,600 units per upload, resets 16:00 MYT (= 03:00 ET). If `quotaExceeded`, retry once after 30 min, else report.
    Leave the rest of the daily quota for the second series.
+
+## Staging fallback (sejak Day 6)
+vidIQ `vidiq_video_upload` (localFile) kini menolak sandbox cloud ("cannot reach vidIQ storage"). Laluan yang berjaya:
+1. Composio workbench: `requests.post(BACKEND_URL + "/api/v3/tool_router/internal/presigned_url", json={"operation": "upload"})` → `upload_url` + `key`.
+2. Dari bekas ini: `curl -X PUT -H "Content-Type: video/mp4" --upload-file final.mp4 "<upload_url>"` (HTTP 200).
+3. `YOUTUBE_MULTIPART_UPLOAD_VIDEO` dengan `videoFile.s3key = <key>`.

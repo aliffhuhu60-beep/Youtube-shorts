@@ -66,6 +66,8 @@ Siri sedia ada:
 | Siri | Folder | Arahan |
 |---|---|---|
 | 100 Days: Cat Apocalypse | `shorts/series-cat100/` | `shorts/series-cat100/SERIES_PROMPT.md` |
+| The Endless Train (3D blok, Part 1, 2…) | `shorts/series-endless-train/` | `shorts/series-endless-train/SERIES_PROMPT.md` |
+| One Wish (3D blok, 30–40 s, Part 1, 2…) | `shorts/series-one-wish/` | `shorts/series-one-wish/SERIES_PROMPT.md` |
 | Gravity City (Bandar Menara Jam Terbalik) | `shorts/series-gravity-city/` | `shorts/series-gravity-city/SERIES_PROMPT.md` |
 | Shorts fakta (tiada siri tetap) | `shorts/epNN-*/` | Ikut arahan Aliff setiap video |
 
@@ -115,7 +117,7 @@ Ini prinsip asas kualiti, **bukan gaya**. Gaya sentiasa ditentukan oleh arahan s
 | `docs/` | Strategi channel; `PROJECT_INSTRUCTIONS.md` (versi tampal untuk Claude Project) |
 | `shorts/<siri>/` | Satu folder setiap siri, dengan `SERIES_PROMPT.md` sendiri |
 | `shorts/epNN-*/` | Shorts fakta individu |
-| `tools/` | Alat kongsi: `voice_kokoro.py`, `sfx_lib.py`, `render_frames.js`, `make_short.py` |
+| `tools/` | Alat kongsi: `voice_kokoro.py`, `sfx_lib.py`, `render_frames.js`, `make_short.py`, `voiceover/` (TTS tempatan VoxCPM2/MMS/Kokoro, BM + EN) |
 | `tracker/video-tracker.csv` | Rekod setiap video dan prestasinya |
 
 Channel: Wondrift (`UCO8v8jQ9nmlJ-igC-THuZdw`). Branch kerja: `claude/cool-goldberg-8xy8t5`.

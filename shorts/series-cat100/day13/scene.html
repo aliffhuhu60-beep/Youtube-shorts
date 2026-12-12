@@ -1,0 +1,143 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- 100 Days: Cat Apocalypse — Day 13 (viewers voted A 5–1: go inside). Rendered by tools/render_frames.js. -->
+<style>
+  html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+  #stage{position:absolute;inset:0}
+  .ov{position:absolute;left:0;right:0;font-family:Inter,sans-serif;text-align:center;pointer-events:none}
+  #title{top:470px;font-weight:900;color:#FFF4E0;font-size:190px;letter-spacing:-6px;line-height:.9;
+         text-shadow:0 10px 0 #17131C,0 0 40px #7FA8FF99;-webkit-text-stroke:10px #17131C;paint-order:stroke fill}
+  #title small{display:block;font-size:64px;letter-spacing:12px;-webkit-text-stroke:6px #17131C;margin-top:18px;color:#BFD7FF}
+  #chose{top:860px;left:120px;right:120px;line-height:1.05;font-weight:900;font-size:54px;color:#17131C;background:#FFC26B;border:7px solid #17131C;
+         border-radius:30px;padding:14px 10px;box-shadow:0 10px 0 #17131C}
+  #hud{top:96px;left:48px;right:auto;text-align:left;font-weight:900;font-size:40px;color:#FFF4E0;
+       background:#17131Ccc;border:5px solid #FFC26B;border-radius:22px;padding:10px 22px;letter-spacing:2px}
+  #hud i{display:block;height:10px;margin-top:8px;border-radius:5px}
+  #fact{top:250px;left:70px;right:70px;background:#FFF4E0;border:7px solid #17131C;border-radius:36px;padding:24px 30px;
+        box-shadow:0 14px 0 #17131C;transform-origin:50% 0}
+  #fact b{display:inline-block;background:#FF5E5B;color:#fff;border:5px solid #17131C;border-radius:18px;padding:6px 18px;
+          font-size:38px;letter-spacing:4px;font-weight:900}
+  #fact div{font-size:50px;font-weight:900;color:#17131C;margin-top:14px;line-height:1.05}
+  #fact svg{display:block;margin:10px auto 0}
+  #growl{top:520px;font-family:'DejaVu Serif',serif;font-style:italic;font-weight:700;font-size:96px;line-height:1.1;-webkit-text-stroke:6px #17131C;paint-order:stroke fill}
+  #grade{position:absolute;inset:0;pointer-events:none}
+</style></head>
+<body>
+<svg id="stage" xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<canvas id="grade" width="1080" height="1920"></canvas>
+<div id="title" class="ov">DAY 13<small>OF 100</small></div>
+<div id="chose" class="ov">YOU CHOSE: A<br>GO INSIDE</div>
+<div id="hud" class="ov">DAY 13/100<i style="background:linear-gradient(90deg,#FF5E5B 13%,#ffffff33 13%)"></i></div>
+<div id="fact" class="ov"><b>CAT FACT</b><div>Whiskers feel tiny movements<br>in the air.</div>
+  <svg width="620" height="200" viewBox="0 0 620 200">
+    <g transform="translate(170 110)"><ellipse rx="80" ry="64" fill="#A3AFBD" stroke="#17131C" stroke-width="6"/>
+      <path d="M-14 4 l14 10 l14 -10 z" fill="#FF8FA3" stroke="#17131C" stroke-width="4"/>
+      <circle cx="-30" cy="-16" r="9" fill="#17131C"/><circle cx="30" cy="-16" r="9" fill="#17131C"/>
+      <path d="M40 10 L190 -20 M40 20 L195 20 M40 30 L185 60" stroke="#17131C" stroke-width="5" stroke-linecap="round"/></g>
+    <g fill="none" stroke="#3A86FF" stroke-width="7" stroke-linecap="round"><path d="M420 50 q30 -20 60 0 t60 0"/><path d="M420 105 q30 -20 60 0 t60 0"/><path d="M420 160 q30 -20 60 0 t60 0"/></g>
+  </svg></div>
+<div id="growl" class="ov"></div>
+<script src="../cats.js"></script>
+<script src="../world.js"></script>
+<script src="../ep-common.js"></script>
+<script>
+const FAM = ['sage', 'pickles', 'bean', 'biscuit'];
+const OUT = { sage: 160, pickles: 300, bean: 860, biscuit: 760 };      // outside the door (lighthouseDoor coords)
+const IN = { sage: 260, pickles: 420, bean: 560, biscuit: 720 };       // inside the hall
+const NOBELL = (n) => n === 'bean';
+const eyes = (pos, s, amt, lookv = 0) => FAM.map(n => eyeShine(n, pos[n], 1520, s, amt, lookv)).join('');
+
+const EPI = {
+  day: 13, beanNoBell: true,
+  shots: [
+    { scene: 'door', cam: [[0, 540, 1150, .8, 0], [1, 520, 1300, 1.1, 0]] },                                                  // 0 HOOK
+    { scene: 'door', cam: [[0, 540, 1250, .95, 0], [.6, 540, 1300, 1.0, 0], [.75, 545, 1400, 1.9, 3], [1, 545, 1400, 1.8, 3]] }, // 1 stuck (bounce zoom)
+    { scene: 'hall', cam: [[0, 280, 1300, 1.0, 0], [.45, 260, 1300, 1.05, 0], [.55, 160, 1330, 1.45, -7], [1, 160, 1330, 1.55, -7]], shake: .9, shakeAt: 1.75, pulse: true }, // 2 SLAM
+    { scene: 'hall', cam: [[0, 480, 1250, 1.0, 0], [1, 480, 1250, 1.08, 0]], pulse: true, grade: .8 },                        // 3 pause: eyes only
+    { scene: 'hall', cam: [[0, 480, 1300, 1.0, 2], [1, 500, 1320, 1.15, -2]], grade: .7 },                                   // 4 pitch black (creep)
+    { scene: 'hall', cam: [[0, 250, 1330, 2.4, -3], [1, 270, 1330, 2.6, 3]], fact: true, grade: .45 },                        // 5 RELEASE: whiskers
+    { scene: 'hall', cam: [[0, 420, 1280, 1.0, 0], [1, 1050, 1150, 1.05, 0]], grade: .5 },                                      // 6 draft → stairs (pan)
+    { scene: 'map',  cam: [[0, 540, 1050, .72, 0], [.4, 540, 900, .9, 0], [1, 400, 720, 1.7, -2]] },                         // 7 RE-HOOK: the map
+    { scene: 'map',  cam: [[0, 700, 1350, .8, 4], [1, 1150, 1580, 1.6, 6]], pulse: true, growl: { text: 'THUD... THUD...', color: '#FF5E5B', top: 360, size: 110, at: .6, until: 3.3 } }, // 8 CLIFFHANGER
+    { scene: 'end',  cam: [[0, 540, 960, 1, 0], [1, 540, 960, 1, 0]] },
+    { scene: 'sub',  cam: [[0, 540, 1000, 1.06, 0], [1, 540, 960, 1, 0]] },
+  ],
+  card: {
+    title: 'WHAT SHOULD THEY DO?',
+    a: ['HIDE IN THE', 'LAMP ROOM'], b: ['FACE IT ON', 'THE STAIRS'],
+    artA: (t) => `<rect x="182" y="700" width="200" height="260" rx="40" fill="#E8D48A" stroke="${INK}" stroke-width="7"/><circle cx="282" cy="830" r="${120 + 10 * Math.sin(t * 3)}" fill="#FFF2B8" opacity=".35"/>
+      ${cat('bean', { x: 282, y: 1130, s: .5, face: 'scared', blink: blinkAt(t, 1), tail: t * 3, noBell: true })}`,
+    artB: (t) => `<ellipse cx="797" cy="1060" rx="190" ry="60" fill="#05040A" stroke="${INK}" stroke-width="7"/>
+      <circle cx="760" cy="1020" r="10" fill="#FF5E5B" opacity="${.6 + .4 * Math.sin(t * 5)}"/><circle cx="834" cy="1020" r="10" fill="#FF5E5B" opacity="${.6 + .4 * Math.sin(t * 5)}"/>
+      ${cat('sage', { x: 797, y: 940, s: .42, face: 'determined', blink: blinkAt(t, 2), tail: t * 2 })}`,
+  },
+  world(i, sh, t, lt, k, z, d) {
+    if (sh.scene === 'door') {
+      let open = 0, flap = 0, inDoor = '', front = '';
+      if (i === 0) {
+        open = .5; flap = .2 * Math.sin(t * 3);
+        inDoor = humanHand(620, 960, 560, 1180, z, 1);
+        front = FAM.map((n, j) => cat(n, { x: OUT[n], y: 1520, s: .42, cam: z, face: lt > 1.2 ? 'determined' : 'scared', look: n === 'bean' || n === 'biscuit' ? -.7 : .7, blink: blinkAt(t, j), tail: t * 2.4, breathe: t * 2.4, light: 'warm', noBell: NOBELL(n) })).join('');
+      }
+      if (i === 1) {
+        open = .5 * (1 - ease(clamp(lt / .9)));
+        const hr = 1 - ease(clamp(lt / .8));
+        if (hr > 0) inDoor = humanHand(620, 960, lerp(620, 560, hr), lerp(990, 1180, hr), z, 1);
+        flap = lt > 1.0 ? Math.abs(Math.sin((lt - 1) * 6)) * .9 : 0;
+        const go = (n, t0) => clamp((lt - t0) / .55);
+        front = ['sage', 'pickles', 'bean'].map((n, j) => { const p = go(n, 1.0 + j * .5); if (p >= 1) return '';
+          return `<g opacity="${1 - clamp((p - .7) / .3)}">${cat(n, { x: lerp(OUT[n], 540, ease(p)), y: 1520 - 30 * Math.sin(Math.PI * p), s: .42 * (1 - .3 * p), cam: z, face: 'determined', blink: blinkAt(t, j), tail: t * 3, light: 'warm', noBell: NOBELL(n) })}</g>`; }).join('');
+        const pb = clamp((lt - 2.4) / .6);
+        if (lt < 3.0) front += cat('biscuit', { x: lerp(OUT.biscuit, 560, ease(pb)), y: 1520, s: .42, cam: z, face: 'determined', look: -.6, blink: blinkAt(t, 3), tail: t * 2.4, light: 'warm' });
+        else { flap = .95; front += biscuitRear(470, 1484, .62, z, t * 9); }
+      }
+      return lighthouseDoor(t, z, { open, flap, front, inDoor });
+    }
+    if (sh.scene === 'hall') {
+      let doorGap = 0, dark = .75, draft = 0, front = '', glow = '';
+      const pos = { ...IN };
+      if (i === 2) {
+        doorGap = 1 - ease(clamp((lt - 1.5) / .3));
+        dark = .25 + .6 * clamp((lt - 1.6) / .4);
+        const pop = clamp((lt - .1) / .7);
+        pos.biscuit = lerp(-200, 380, easeOut(pop));
+        front = FAM.map((n, j) => cat(n, { x: pos[n] - (n === 'biscuit' ? 0 : 160), y: n === 'biscuit' ? 1520 - Math.sin(Math.PI * pop) * 160 : 1520, s: .42, cam: z, face: lt > 1.6 ? 'scared' : (n === 'biscuit' ? 'scared' : 'neutral'), look: -.8, blink: blinkAt(t, j), tail: t * 2.4, light: 'warm', noBell: NOBELL(n) })).join('');
+        if (lt > 1.6) glow = eyes(Object.fromEntries(FAM.map(n => [n, pos[n] - (n === 'biscuit' ? 0 : 160)])), .42, clamp((lt - 1.7) / .3), -.8);
+        dark = Math.min(dark, .85);
+      }
+      if (i === 3 || i === 4) {
+        dark = i === 3 ? .97 : .8;
+        const lk = i === 4 ? Math.sin(t * 1.3) : 0;
+        const p2 = Object.fromEntries(FAM.map(n => [n, pos[n] - (n === 'biscuit' ? 0 : 160)]));
+        front = FAM.map((n, j) => cat(n, { x: p2[n], y: 1520, s: .42, cam: z, face: 'scared', look: lk, blink: blinkAt(t, j), tail: t * 2, light: 'cool', noBell: NOBELL(n) })).join('');
+        glow = FAM.map((n, j) => blinkAt(t * 1.3, j) ? '' : eyeShine(n, p2[n], 1520, .42, 1, lk)).join('');
+      }
+      if (i === 5) {
+        dark = .55; draft = 1;
+        front = cat('sage', { x: 250, y: 1520, s: .42, cam: z, face: 'determined', look: .9, blink: blinkAt(t, 0), tail: t * 2, ear: .3 * Math.sin(t * 2), light: 'cool' });
+        const k2 = .42 * CAST.sage.size, wy = 1520 - 175 * k2;
+        glow = eyeShine('sage', 250, 1520, .42, .6, .9) + [-1, 0, 1].map(j => `<path d="M${250 + 30 * k2} ${wy + j * 8} L${250 + 140 * k2 + 6 * Math.sin(t * 9 + j)} ${wy - 10 + j * 22}" stroke="#BFE6FF" stroke-width="${5 / z}" stroke-linecap="round" opacity="${.7 + .3 * Math.sin(t * 7 + j)}"/>`).join('')
+          + Array.from({length: 4}, (_, j) => { const ph = (t * .6 + j / 4) % 1; return `<path d="M${lerp(420, 300, ph)} ${wy - 40 + j * 22} q15 -8 30 0 t30 0" fill="none" stroke="#BFE6FF" stroke-width="${4 / z}" opacity="${Math.sin(ph * Math.PI)}"/>`; }).join('');
+      }
+      if (i === 6) {
+        dark = .5; draft = 1;
+        const p = ease(clamp(lt / d));
+        front = FAM.map((n, j) => { const x = lerp(IN[n] - 100, 900 + j * 70, p);
+          return cat(n, { x, y: 1520 - Math.abs(Math.sin(t * 7 + j)) * 6, s: .42, cam: z, face: 'determined', look: 1, blink: blinkAt(t, j), tail: t * 2.4, light: 'cool', noBell: NOBELL(n) }); }).join('');
+        glow = FAM.map((n, j) => eyeShine(n, lerp(IN[n] - 100, 900 + j * 70, p), 1520, .42, .5, 1)).join('');
+      }
+      return lighthouseHall(t, z, { doorGap, dark, draft, front, glow });
+    }
+    if (sh.scene === 'map') {
+      const X = { sage: 180, pickles: 360, bean: 600, biscuit: 800 };
+      let rise = 0, circle = 1, faces = 'scared', lk = -.2, ear = 0;
+      if (i === 7) { circle = ease(clamp((lt - 1.4) / 1.4)); faces = lt > 2.5 ? 'scared' : 'neutral'; lk = 0; }
+      if (i === 8) { rise = ease(clamp((lt - .3) / 2.8)); lk = 1; ear = .5; }
+      const front = FAM.map((n, j) => cat(n, { x: X[n], y: 1520 + (i === 8 ? 0 : 0), s: .42, cam: z, face: faces, look: lk, ear, blink: blinkAt(t, j), tail: t * (i === 8 ? 5 : 2.4), breathe: t * 3, light: 'cool', noBell: NOBELL(n) })).join('');
+      return lighthouseMapRoom(t, z, { rise, circle, front, lamp: .3 + .1 * Math.sin(t) });
+    }
+    return '';
+  },
+};
+runEpisode(EPI);
+</script></body></html>

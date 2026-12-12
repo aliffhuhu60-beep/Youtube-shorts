@@ -207,7 +207,7 @@ function roofNight(t, z, o = {}) {
 // Attic at night: beams, boxes, moonlight shafts through the vent slats, floating dust, the humans' note.
 // o.front = SVG on top (cats); o.note (0..1 glow of the note); o.eyes (0..1 the stranger's eyes; blink by o.blink)
 function atticNight(t, z, o = {}) {
-  const { front = '', note = 0, eyes = 0, blink = 0 } = o;
+  const { front = '', note = 0, eyes = 0, blink = 0, hatch = -1, noteOn = true } = o;
   let s = `<defs><linearGradient id="atw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140F1E"/><stop offset="1" stop-color="#251A30"/></linearGradient>
       <linearGradient id="shaft" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#BFD7FF" stop-opacity=".42"/><stop offset="1" stop-color="#BFD7FF" stop-opacity="0"/></linearGradient></defs>
     <rect x="-1200" y="-800" width="4200" height="3600" fill="url(#atw)"/>
@@ -223,8 +223,10 @@ function atticNight(t, z, o = {}) {
     <rect x="1560" y="1080" width="220" height="180" fill="#5A3E2C" ${st(z)}/>
     <path d="M-150 1500 v-260 h220 v260 M-150 1300 h220 M-130 1240 v-180" fill="#3A2A22" ${st(z)}/>
     <rect x="-450" y="1180" width="260" height="320" fill="#2C2033" ${st(z)}/>`;
+  // the attic hatch in the floor (Day 6): hatch >= 0 draws it, value = how far it jumps up (0..1)
+  if (hatch >= 0) s += atticHatch(t, z, hatch);
   // the note on the floor, in the moonlight
-  s += `<g transform="translate(620 1560) rotate(-8)"><circle r="${150 + 30 * note}" fill="url(#glowY)" opacity="${.35 * note}"/>
+  if (noteOn) s += `<g transform="translate(620 1560) rotate(-8)"><circle r="${150 + 30 * note}" fill="url(#glowY)" opacity="${.35 * note}"/>
       <rect x="-120" y="-70" width="240" height="140" rx="6" fill="#F4EDE1" ${st(z)}/>
       ${[-35, -5, 25].map(y => `<path d="M-90 ${y} q40 -10 80 0 t80 0" fill="none" stroke="#3A2A55" stroke-width="5" opacity=".75"/>`).join('')}
       <path d="M60 40 q12 -16 22 0 q10 -16 22 0 q-10 18 -22 26 q-12 -8 -22 -26z" fill="#E63946"/></g>`;
@@ -250,4 +252,446 @@ function colanderProp(x, y, s, z, rot = 0) {
     <path d="M-95 0 q-30 4 -40 -14 M95 0 q30 4 40 -14" fill="none" stroke="${INK}" stroke-width="${o}" stroke-linecap="round"/></g>`;
 }
 
-if (typeof module !== 'undefined') module.exports = { STAGE_DEFS, eyeShine, biscuitRear, extNight, bedroom, doorScene, pov, blinkAt, colanderProp, roofNight, atticNight };
+
+// Attic floor hatch (Day 6). lift 0..1: the lid jumps up and dust puffs out.
+function atticHatch(t, z, lift = 0) {
+  const a = -14 * lift, dy = -26 * lift;
+  return `<path d="M880 1640 L1180 1640 L1220 1720 L840 1720 Z" fill="#07050A" ${st(z)}/>
+    ${lift > .05 ? `<path d="M880 1640 L1180 1640 L1220 1720 L840 1720 Z" fill="#FF5E5B" opacity="${.25 * lift}"/>` : ''}
+    <g transform="translate(0 ${dy}) rotate(${a} 1030 1720)">
+      <path d="M880 1636 L1180 1636 L1220 1716 L840 1716 Z" fill="#4A3426" ${st(z)}/>
+      <path d="M900 1662 H1192 M890 1690 H1205" stroke="${INK}" stroke-width="${ow(z) * .5}"/>
+      <rect x="1010" y="1670" width="44" height="16" rx="8" fill="#9AA3B0" ${st(z, .6)}/></g>
+    ${lift > .05 ? Array.from({length: 10}, (_, i) => `<circle cx="${860 + i * 38}" cy="${1700 - 40 * lift - (i % 3) * 18}" r="${14 + (i % 4) * 6}" fill="#B9A9C9" opacity="${.35 * lift}"/>`).join('') : ''}`;
+}
+
+// The stranger (Day 6): kept as a shadow with glowing eyes — its full look is not revealed yet.
+function shadowCat(o = {}) {
+  const { x = 0, y = 0, s = 1, cam = 1, eyes = 1, blink = 0, tail = 0, look = 0, flip = false, walk = 0 } = o;
+  const k = s, w = .82, o2 = OUTLINE / (k * cam), hy = -205;
+  const stk = `stroke="${INK}" stroke-width="${o2}" stroke-linejoin="round"`;
+  const bodyD = `M${-75 * w} 0 Q${-95 * w} -110 ${-40 * w} -150 L${40 * w} -150 Q${95 * w} -110 ${75 * w} 0 Z`;
+  const ta = 22 * Math.sin(tail), tailD = `M${60 * w} -40 Q${170 * w} ${-40 + ta} ${150 * w} ${-200 + ta * 2}`;
+  const bob = 6 * Math.abs(Math.sin(walk));
+  const open = Math.max(.06, 1 - blink);
+  return `<g transform="translate(${x} ${y - bob}) scale(${flip ? -k : k} ${k})">
+    <ellipse cx="0" cy="${6 + bob / k}" rx="80" ry="14" fill="#000" opacity=".4"/>
+    <path d="${tailD}" fill="none" stroke="${INK}" stroke-width="${16 + 2 * o2}" stroke-linecap="round"/>
+    <path d="${tailD}" fill="none" stroke="#0D0A14" stroke-width="16" stroke-linecap="round"/>
+    <path d="${bodyD}" fill="#0D0A14" ${stk}/><path d="${bodyD}" fill="none" stroke="#7FD1FF" stroke-width="6" opacity=".35" transform="translate(-5 -3)"/>
+    <path d="M-80 ${hy - 20} L-66 ${hy - 112} L-22 ${hy - 62} Z M80 ${hy - 20} L66 ${hy - 112} L22 ${hy - 62} Z" fill="#0D0A14" ${stk}/>
+    <ellipse cx="0" cy="${hy}" rx="86" ry="72" fill="#0D0A14" ${stk}/>
+    <ellipse cx="0" cy="${hy}" rx="86" ry="72" fill="none" stroke="#7FD1FF" stroke-width="6" opacity=".3" transform="translate(-6 -5)"/>
+    ${[-1, 1].map(sx => `<circle cx="${sx * 34 + look * 8}" cy="${hy - 6}" r="${54}" fill="url(#glowY)" opacity="${.75 * eyes}"/>
+      <ellipse cx="${sx * 34 + look * 8}" cy="${hy - 6}" rx="19" ry="${23 * open}" fill="#F4FF9A" opacity="${eyes}"/>
+      <ellipse cx="${sx * 34 + look * 10}" cy="${hy - 6}" rx="5" ry="${19 * open}" fill="${INK}" opacity="${eyes}"/>`).join('')}
+  </g>`;
+}
+
+// Inside the attic, looking out of the gable window at the sea and the lighthouse (Day 6).
+// o.sill = SVG on the sill (silhouettes); o.beam = beam angle (rad, 0 = pointing at camera); o.flash 0..1
+function atticWindowSea(t, z, o = {}) {
+  const { sill = '', beam = 0, flash = 0, outside = '' } = o;
+  const LX = 800, LY = 760;
+  const bx = Math.sin(beam), bw = .5 + .5 * Math.cos(beam);
+  const beamD = `M${LX} ${LY} L${LX + 1600 * bx - 120} ${LY - 260 * Math.cos(beam) - 30} L${LX + 1600 * bx + 120 + 200 * bw} ${LY - 260 * Math.cos(beam) + 120} Z`;
+  let s = skyGrad('skyW', '#060A1E', '#1C1840', '#3E2752') + `
+    <defs><clipPath id="gwin"><path d="M160 1180 V640 L540 330 L920 640 V1180 Z"/></clipPath>
+      <linearGradient id="seaW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B2A55"/><stop offset="1" stop-color="#0A1030"/></linearGradient></defs>
+    <rect x="-1200" y="-800" width="3600" height="3600" fill="#120D1A"/>
+    <g clip-path="url(#gwin)">
+      <rect x="0" y="200" width="1100" height="1000" fill="url(#skyW)"/>
+      <circle cx="330" cy="520" r="230" fill="url(#moon)"/><circle cx="330" cy="520" r="56" fill="#F3F7FF"/>
+      ${Array.from({length: 30}, (_, i) => `<circle cx="${180 + (i * 137) % 740}" cy="${360 + (i * 89) % 380}" r="${1.5 + i % 3}" fill="#fff" opacity="${.3 + .3 * Math.sin(t * 2 + i)}"/>`).join('')}
+      <rect x="0" y="860" width="1100" height="340" fill="url(#seaW)"/>
+      ${Array.from({length: 9}, (_, i) => `<path d="M${120 + ((i * 173 + t * 30) % 820)} ${890 + i * 32} q20 -8 40 0 t40 0" fill="none" stroke="#9FC3FF" stroke-width="3" opacity=".45"/>`).join('')}
+      <path d="M620 870 Q700 800 760 812 Q860 790 960 840 V900 H600 Z" fill="#0E0B1C" ${st(z, .7)}/>
+      <path d="M${LX} ${LY} L${LX + 2000 * bx} ${LY - 400} L${LX + 2000 * bx} ${LY + 300} Z" fill="none"/>
+      <path d="${beamD}" fill="#FFF3B0" opacity="${.35 + .4 * bw}"/>
+      <rect x="${LX - 20}" y="${LY}" width="40" height="70" fill="#E8E2D6" ${st(z, .6)}/>
+      <path d="M${LX - 20} ${LY + 22} h40 M${LX - 20} ${LY + 46} h40" stroke="#E63946" stroke-width="10"/>
+      <rect x="${LX - 16}" y="${LY - 22}" width="32" height="22" fill="#FFF3B0" ${st(z, .5)}/>
+      <path d="M${LX - 24} ${LY - 22} L${LX} ${LY - 40} L${LX + 24} ${LY - 22} Z" fill="#2A2140" ${st(z, .5)}/>
+      <circle cx="${LX}" cy="${LY - 11}" r="${40 + 60 * bw}" fill="#FFF3B0" opacity="${.25 + .5 * bw}"/>
+      ${outside}
+    </g>
+    <path d="M160 1180 V640 L540 330 L920 640 V1180 Z" fill="none" stroke="#3A2A22" stroke-width="44"/>
+    <path d="M540 340 V1180 M160 820 H920" stroke="#3A2A22" stroke-width="22"/>
+    <path d="M160 1180 V640 L540 330 L920 640 V1180 Z" fill="none" ${st(z, 1.2)}/>
+    <rect x="80" y="1180" width="920" height="70" fill="#4A3426" ${st(z)}/>
+    <rect x="-1200" y="1250" width="3600" height="1400" fill="#1B1322"/>
+    <path d="M160 1180 L540 2000 L920 1180 Z" fill="#BFD7FF" opacity=".06"/>`;
+  s += sill;
+  if (flash > 0) s += `<rect x="-1200" y="-800" width="3600" height="3600" fill="#FFF8D6" opacity="${flash}"/>`;
+  return s;
+}
+
+// Bean's golden bell as a loose prop (Day 7). ring > 0 swings it and draws sound arcs.
+function bellProp(x, y, s, z, ring = 0, t = 0) {
+  const o = OUTLINE / (s * z), a = ring * 22 * Math.sin(t * 28);
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+    ${ring > 0 ? [1, 2, 3].map(j => `<path d="M${-40 - j * 22} ${-30 - j * 6} q-16 30 0 60 M${40 + j * 22} ${-30 - j * 6} q16 30 0 60" fill="none" stroke="#FFC300" stroke-width="${o * .9}" stroke-linecap="round" opacity="${ring * (1 - j * .25)}"/>`).join('') : ''}
+    <g transform="rotate(${a} 0 -36)"><path d="M-18 -44 q18 -14 36 0" fill="none" stroke="#3A86FF" stroke-width="10" stroke-linecap="round"/>
+    <circle r="34" cy="-4" fill="#FFC300" stroke="${INK}" stroke-width="${o}"/><circle cx="-11" cy="-15" r="11" fill="#FFF3B0"/>
+    <path d="M-17 10 h34" stroke="${INK}" stroke-width="${o * .7}" stroke-linecap="round"/><circle cy="22" r="7" fill="${INK}"/></g></g>`;
+}
+
+// The attic hatch after it bursts open (Day 7): open hole, lid thrown aside, dust. burst 0..1 = dust amount.
+function hatchOpen(t, z, burst = 0) {
+  return `<path d="M880 1640 L1180 1640 L1220 1720 L840 1720 Z" fill="#07050A" ${st(z)}/>
+    <path d="M880 1640 L1180 1640 L1220 1720 L840 1720 Z" fill="#FF5E5B" opacity=".18"/>
+    <g transform="translate(1330 1745) rotate(12)"><path d="M-170 -22 L170 -22 L190 22 L-190 22 Z" fill="#4A3426" ${st(z)}/>
+      <path d="M-160 0 H170" stroke="${INK}" stroke-width="${ow(z) * .5}"/></g>
+    ${burst > .02 ? Array.from({length: 14}, (_, i) => `<circle cx="${820 + i * 32 + 40 * Math.sin(i)}" cy="${1640 - 160 * burst * (1 + (i % 3) * .4)}" r="${18 + (i % 4) * 8}" fill="#B9A9C9" opacity="${.4 * burst}"/>`).join('') : ''}`;
+}
+
+// A Shambler rising out of the open floor hatch (Day 7). rise 0..1; clipped so it comes out of the hole.
+function shamblerInHatch(t, z, o = {}) {
+  const { rise = 1, turn = 0, glow = 0 } = o;
+  const y = 2120 - 280 * rise;
+  return `<defs><clipPath id="hclip"><rect x="-2000" y="-2000" width="6000" height="3690"/><path d="M840 1680 L1220 1680 L1220 1722 L840 1722 Z"/></clipPath></defs>
+    <g clip-path="url(#hclip)">${zombie({ x: 1030, y, s: .78, cam: z, sway: t * 2.2, turn, light: 'red', glow })}</g>`;
+}
+
+// Pickles' little flashlight (Day 8). on 0..1 = lamp brightness; beam drawn separately with torchBeam.
+function torchProp(x, y, s, z, on = 0, rot = 0) {
+  const o = OUTLINE / (s * z);
+  return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">
+    <rect x="-70" y="-22" width="110" height="44" rx="12" fill="#3A86FF" stroke="${INK}" stroke-width="${o}"/>
+    <path d="M40 -32 L86 -40 L86 40 L40 32 Z" fill="#FFC300" stroke="${INK}" stroke-width="${o}" stroke-linejoin="round"/>
+    <rect x="-30" y="-32" width="28" height="12" rx="5" fill="#FF5E5B" stroke="${INK}" stroke-width="${o * .7}"/>
+    <ellipse cx="86" cy="0" rx="10" ry="36" fill="${on > .5 ? '#FFFBE0' : '#9AA3B0'}" stroke="${INK}" stroke-width="${o * .7}"/>
+    ${on > 0 ? `<circle cx="90" cy="0" r="70" fill="#FFF3B0" opacity="${.6 * on}"/>` : ''}</g>`;
+}
+// A light cone from (x,y) toward (tx,ty); w = half-width at the far end.
+function torchBeam(x, y, tx, ty, w, on = 1) {
+  if (on <= 0) return '';
+  const a = Math.atan2(ty - y, tx - x), px = -Math.sin(a) * w, py = Math.cos(a) * w;
+  return `<path d="M${x} ${y} L${tx + px} ${ty + py} L${tx - px} ${ty - py} Z" fill="#FFF3B0" opacity="${.45 * on}"/>`;
+}
+
+// Back alley at night (Day 10). Floor from y=1450 (far, chain-link fence) to y=2100 (near). Bins at x≈880.
+// o.front = SVG on top; o.lid 0..1 the bin lid rolling away; o.scarf 0..1 glow of the humans' scarf on the fence; o.behindBins = SVG drawn behind the bins
+function alleyNight(t, z, o = {}) {
+  const { front = '', lid = 0, scarf = 0, behindBins = '', fenceGlow = 0 } = o;
+  let s = `<defs><linearGradient id="alw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2A1E33"/><stop offset="1" stop-color="#3A2A44"/></linearGradient>
+      <linearGradient id="alf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1D1824"/><stop offset="1" stop-color="#2B2433"/></linearGradient>
+      <pattern id="brick" width="120" height="60" patternUnits="userSpaceOnUse"><rect width="120" height="60" fill="none"/><path d="M0 0 H120 M0 30 H120 M60 0 V30 M0 30 V60 M120 30 V60" stroke="#17131C" stroke-width="3" opacity=".55"/></pattern>
+      <pattern id="chain" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 0 L40 40 M40 0 L0 40" stroke="#8E95A3" stroke-width="3"/></pattern></defs>
+    <rect x="-1500" y="-800" width="4200" height="3600" fill="#0B0A14"/>
+    <rect x="250" y="500" width="580" height="960" fill="#1C2448"/>
+    <circle cx="540" cy="820" r="260" fill="#FFC26B" opacity=".12"/>
+    <path d="M250 1450 L830 1450 L1700 2300 L-620 2300 Z" fill="url(#alf)"/>
+    ${[0, 1, 2, 3].map(i => `<ellipse cx="${420 + i * 90 - 60 * (i % 2)}" cy="${1600 + i * 120}" rx="${90 + i * 40}" ry="${14 + i * 6}" fill="#7FA8FF" opacity="${.12 + .05 * Math.sin(t * 2 + i)}"/>`).join('')}
+    <path d="M-900 -400 L250 380 L250 1450 L-900 2300 Z" fill="url(#alw)" ${st(z)}/><path d="M-900 -400 L250 380 L250 1450 L-900 2300 Z" fill="url(#brick)"/>
+    <path d="M1980 -400 L830 380 L830 1450 L1980 2300 Z" fill="url(#alw)" ${st(z)}/><path d="M1980 -400 L830 380 L830 1450 L1980 2300 Z" fill="url(#brick)"/>
+    <path d="M1980 -400 L830 380 L830 1450 L1980 2300 Z" fill="#000" opacity=".25"/>
+    <rect x="80" y="900" width="70" height="200" fill="#0E0B16" ${st(z, .7)}/><path d="M130 520 v360" ${st(z, .8)}/>
+    <g opacity="${.9}"><rect x="255" y="960" width="570" height="490" fill="url(#chain)"/><path d="M255 960 H825 M255 1450 H825 M255 960 V1450 M540 960 V1450 M825 960 V1450" ${st(z, .9)}/>
+      <path d="M420 1450 Q470 1380 520 1450" fill="#0B0A14"/></g>`;
+  if (fenceGlow > 0) s += `<rect x="255" y="960" width="570" height="490" fill="#FFC26B" opacity="${.15 * fenceGlow}"/>`;
+  // the humans' scarf, snagged on the fence
+  s += `<g transform="translate(640 1060) rotate(${6 * Math.sin(t * 1.4)})">${scarf > 0 ? `<circle cx="0" cy="80" r="${120 + 20 * Math.sin(t * 3)}" fill="#FFC26B" opacity="${.35 * scarf}"/>` : ''}
+      <path d="M-30 0 Q-40 90 -20 200 L20 200 Q10 90 30 0 Z" fill="#2BB673" ${st(z)}/>
+      ${[40, 90, 140].map(y => `<path d="M${-28 + y * .05} ${y} H${24 - y * .02}" stroke="#FFC300" stroke-width="14"/>`).join('')}
+      <path d="M-20 200 v26 M-6 200 v30 M8 200 v26 M20 200 v22" ${st(z, .6)}/></g>`;
+  s += behindBins;
+  // bins (right side)
+  s += `<g transform="translate(900 1760)"><path d="M-90 0 L-78 -200 H78 L90 0 Z" fill="#2E7D5B" ${st(z)}/><path d="M-50 -180 V-20 M0 -180 V-20 M50 -180 V-20" ${st(z, .5)}/>
+      <g transform="translate(${-300 * lid} ${-200 + 196 * lid}) rotate(${-540 * lid})"><rect x="-96" y="-22" width="192" height="28" rx="10" fill="#38966D" ${st(z)}/></g></g>
+    <g transform="translate(1110 1820)"><path d="M-90 0 L-78 -200 H78 L90 0 Z" fill="#276B4F" ${st(z)}/><rect x="-96" y="-222" width="192" height="28" rx="10" fill="#2E7D5B" ${st(z)}/></g>
+    <rect x="-60" y="1880" width="200" height="120" fill="#5A3E2C" ${st(z)} transform="rotate(-8 40 1940)"/>`;
+  return s + front;
+}
+
+// Night beach (Day 10-12). Sand y>1480, sea 1180..1480, wooden pier from (400,1500) out to (1450,1380) with the rowing boat at its end,
+// lighthouse on a rock island at (2500,1150). o.boat {x, y, rock, inside} overrides the boat; o.beam = beam angle; o.front on top.
+function beachNight(t, z, o = {}) {
+  const { front = '', beam = t * .9, boat = null, behindBoat = '', inBoat = '', fog = 0 } = o;
+  const LX = 2500, LY = 820;
+  let s = skyGrad('skyB', '#060A1E', '#1C1840', '#3E2752') + `
+    <defs><linearGradient id="seaB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B2A55"/><stop offset="1" stop-color="#0A1030"/></linearGradient>
+      <linearGradient id="sand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A3E52"/><stop offset="1" stop-color="#2A2232"/></linearGradient></defs>
+    <rect x="-1500" y="-900" width="5600" height="2100" fill="url(#skyB)"/>
+    <circle cx="300" cy="420" r="320" fill="url(#moon)"/><circle cx="300" cy="420" r="80" fill="#F3F7FF"/>
+    ${Array.from({length: 60}, (_, i) => `<circle cx="${(i * 397) % 4600 - 1200}" cy="${(i * 211) % 900 - 200}" r="${1.5 + i % 3}" fill="#fff" opacity="${(.3 + (i % 5) * .12) * (.7 + .3 * Math.sin(t * 2 + i))}"/>`).join('')}
+    <rect x="-1500" y="1180" width="5600" height="1400" fill="url(#seaB)"/>
+    ${Array.from({length: 26}, (_, i) => `<path d="M${-1300 + ((i * 331 + t * 40) % 5000)} ${1210 + (i % 9) * 32} q30 -10 60 0 t60 0" fill="none" stroke="#9FC3FF" stroke-width="${3 / z * 1.2}" opacity=".4"/>`).join('')}
+    <path d="M220 1220 L300 1180 L340 1210 Z" fill="#0E0B1C"/>`;
+  // lighthouse island + rotating beam
+  const bx = Math.sin(beam), bw = .5 + .5 * Math.cos(beam);
+  s += `<path d="M2200 1200 Q2300 1080 2420 1100 Q2560 1060 2700 1120 Q2800 1160 2820 1210 Z" fill="#14112A" ${st(z, .8)}/>
+    <path d="M2460 1110 L2475 ${LY + 40} H2525 L2540 1110 Z" fill="#E8E2D6" ${st(z, .8)}/>
+    <path d="M2464 1040 H2536 M2470 960 H2530 M2473 890 H2527" stroke="#E63946" stroke-width="22"/>
+    <path d="M2460 1110 L2475 ${LY + 40} H2525 L2540 1110 Z" fill="none" ${st(z, .8)}/>
+    <rect x="2478" y="${LY}" width="44" height="40" fill="#FFF3B0" ${st(z, .6)}/><path d="M2468 ${LY} L2500 ${LY - 30} L2532 ${LY} Z" fill="#2A2140" ${st(z, .6)}/>
+    <rect x="2490" y="1070" width="20" height="40" fill="#FFC26B" ${st(z, .5)}/>
+    <path d="M${LX} ${LY + 20} L${LX + 2600 * bx - 180} ${LY - 300 * Math.cos(beam)} L${LX + 2600 * bx + 180 + 260 * bw} ${LY - 300 * Math.cos(beam) + 260} Z" fill="#FFF3B0" opacity="${.25 + .3 * bw}"/>
+    <circle cx="${LX}" cy="${LY + 20}" r="${50 + 70 * bw}" fill="#FFF3B0" opacity="${.3 + .5 * bw}"/>`;
+  // beach + pier
+  s += `<path d="M-1500 1480 Q0 1440 600 1500 Q1200 1560 1800 1540 Q2600 1520 4100 1600 V2700 H-1500 Z" fill="url(#sand)" ${st(z)}/>
+    ${Array.from({length: 18}, (_, i) => `<path d="M${-1300 + i * 300} ${1530 + 4 * Math.sin(t * 1.5 + i)} q60 -12 120 0" fill="none" stroke="#DCE8FF" stroke-width="${4 / z * 1.2}" opacity=".5"/>`).join('')}
+    ${[460, 700, 940, 1180, 1400].map(x => `<rect x="${x - 10}" y="${1380 + (1450 - x) * .12}" width="20" height="${150 - (x - 460) * .06}" fill="#3A2A22" ${st(z, .6)}/>`).join('')}
+    <path d="M300 1500 L1460 1360 L1470 1385 L310 1530 Z" fill="#6B4630" ${st(z)}/>
+    ${Array.from({length: 14}, (_, i) => `<path d="M${330 + i * 80} ${1496 - i * 9.6} l10 28" ${st(z, .4)}/>`).join('')}`;
+  s += behindBoat;
+  const b = boat || { x: 1380, y: 1440, rock: 0 };
+  s += rowboat(b.x, b.y, b.s || 1, z, b.rock ?? 0, inBoat, t);
+  if (fog > 0) s += `<rect x="-1500" y="1100" width="5600" height="600" fill="#BFD7FF" opacity="${.12 * fog}"/>`;
+  return s + front;
+}
+// The little rowing boat (Day 10-12). inside = SVG of whoever sits in it (drawn between the back and front of the hull).
+function rowboat(x, y, s, z, rock = 0, inside = '', t = 0) {
+  const a = rock * 6 * Math.sin(t * 2.2), o = OUTLINE / (s * z);
+  return `<g transform="translate(${x} ${y}) rotate(${a}) scale(${s})">
+    <ellipse cx="0" cy="40" rx="230" ry="20" fill="#000" opacity=".3"/>
+    <path d="M-200 -50 Q0 -80 200 -50 L200 -40 Q0 -66 -200 -40 Z" fill="#5A3A2A" stroke="${INK}" stroke-width="${o}"/>
+    ${inside}
+    <path d="M-220 -50 Q-200 30 -120 40 H120 Q200 30 220 -50 Q0 -20 -220 -50 Z" fill="#C2583A" stroke="${INK}" stroke-width="${o}" stroke-linejoin="round"/>
+    <path d="M-210 -34 Q0 -6 210 -34" fill="none" stroke="#FFF4E0" stroke-width="10"/>
+    <path d="M-140 -10 Q-130 30 -90 34" fill="none" stroke="#8E3A24" stroke-width="10" stroke-linecap="round"/>
+    <path d="M160 -60 L300 -150" stroke="${INK}" stroke-width="${16 + 2 * o}" stroke-linecap="round"/><path d="M160 -60 L300 -150" stroke="#B88A5A" stroke-width="16" stroke-linecap="round"/>
+    <text x="40" y="18" font-family="Inter" font-weight="900" font-size="34" fill="#FFF4E0" opacity=".9">MAY</text></g>`;
+}
+
+// Foot of the lighthouse, close up (Day 12): striped wall, wooden door with a cat flap, a food bowl, wet rocks.
+// o.open 0..1 door swings in (warm light); o.flap 0..1 flap swing; o.front on top; o.inDoor = SVG inside the doorway (behind the door).
+function lighthouseDoor(t, z, o = {}) {
+  const { open = 0, flap = 0, front = '', inDoor = '' } = o;
+  let s = skyGrad('skyL', '#060A1E', '#1C1840', '#3E2752') + `
+    <rect x="-1500" y="-900" width="4200" height="3800" fill="url(#skyL)"/>
+    ${Array.from({length: 40}, (_, i) => `<circle cx="${(i * 397) % 3400 - 1100}" cy="${(i * 211) % 700 - 200}" r="${1.5 + i % 3}" fill="#fff" opacity="${.3 + .3 * Math.sin(t * 2 + i)}"/>`).join('')}
+    <rect x="-1500" y="1250" width="4200" height="1400" fill="#0F1838"/>
+    ${Array.from({length: 14}, (_, i) => `<path d="M${-1300 + ((i * 331 + t * 40) % 3800)} ${1300 + (i % 7) * 40} q30 -10 60 0 t60 0" fill="none" stroke="#9FC3FF" stroke-width="${3 / z * 1.2}" opacity=".4"/>`).join('')}
+    <path d="M60 -900 L40 1520 H1040 L1020 -900 Z" fill="#E8E2D6" ${st(z)}/>
+    <path d="M58 -300 H1022 V-120 H52 Z M54 420 H1026 V600 H48 Z" fill="#E63946"/>
+    <path d="M700 -900 L720 1520 H1040 L1020 -900 Z" fill="#000" opacity=".16"/>
+    <path d="M60 -900 L40 1520" fill="none" stroke="#7FD1FF" stroke-width="10" opacity=".35" transform="translate(8 0)"/>
+    <path d="M340 1500 V820 Q540 640 740 820 V1500 Z" fill="#2A1A12" ${st(z)}/>
+    <path d="M360 1500 V830 Q540 680 720 830 V1500 Z" fill="#FFC26B" opacity="${.15 + .85 * open}"/>
+    ${inDoor}`;
+  const w = 360 * (1 - .8 * open);
+  s += `<g><path d="M360 830 Q540 680 720 830 V1500 H360 Z" fill="none"/>
+    <polygon points="360,830 ${360 + w},${830 - 60 * (1 - open) + 40 * open} ${360 + w},1500 360,1500" fill="#8A5634" ${st(z)}/>
+    ${open < .5 ? `<path d="M${360 + w * .25} 860 V1480 M${360 + w * .5} 830 V1480 M${360 + w * .75} 860 V1480" ${st(z, .5)}/>
+      <circle cx="${360 + w * .86}" cy="1180" r="14" fill="#FFC93C" ${st(z, .7)}/>
+      <rect x="${360 + w * .3}" y="1380" width="${w * .4}" height="100" rx="10" fill="#5A3A22" ${st(z, .8)}/>
+      <g transform="translate(0 1380) scale(1 ${Math.cos(flap * 1.2)})"><rect x="${360 + w * .31}" y="0" width="${w * .38}" height="98" rx="8" fill="#6B4630"/></g>
+      ${flap > .05 ? `<rect x="${360 + w * .31}" y="1380" width="${w * .38}" height="${98 * (1 - Math.cos(flap * 1.2))}" fill="#FFC26B" opacity=".9"/>` : ''}` : ''}</g>`;
+  if (open > 0) s += `<path d="M360 1500 L720 1500 L${980 + 300 * open} 2300 L${100 - 300 * open} 2300 Z" fill="#FFC26B" opacity="${.3 * open}"/>`;
+  s += `<path d="M-1500 1520 Q-600 1480 0 1510 Q600 1540 1100 1500 Q1800 1480 2700 1540 V2700 H-1500 Z" fill="#2C2638" ${st(z)}/>
+    ${[[-300, 1560, 220], [1300, 1580, 260], [200, 1700, 160], [860, 1720, 200]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * .45}" fill="#3A3348" ${st(z, .8)}/>`).join('')}
+    <path d="M-1500 1520 Q-600 1480 0 1510 Q600 1540 1100 1500 Q1800 1480 2700 1540" fill="none" stroke="#9FC3FF" stroke-width="10" opacity=".25"/>
+    <g transform="translate(860 1540)"><ellipse cx="0" cy="0" rx="80" ry="24" fill="#3A86FF" ${st(z)}/><ellipse cx="0" cy="-8" rx="62" ry="14" fill="#C2583A"/>
+      ${[-30, -10, 12, 32].map((x, i) => `<circle cx="${x}" cy="${-14 - (i % 2) * 6}" r="9" fill="#D9844A" ${st(z, .4)}/>`).join('')}
+      <path d="M-20 -50 q10 -20 0 -40 M10 -54 q10 -20 0 -40" fill="none" stroke="#DCE8FF" stroke-width="${4 / z * 1.2}" stroke-linecap="round" opacity="${.5 + .3 * Math.sin(t * 3)}"/></g>`;
+  return s + front;
+}
+// A human hand + sleeve reaching out (Day 12). No face, no body — the humans stay a mystery.
+function humanHand(x0, y0, x1, y1, z, open = 1) {
+  const a = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI;
+  return `<path d="M${x0} ${y0} L${x1} ${y1}" stroke="${INK}" stroke-width="${110 + 2 * ow(z)}" stroke-linecap="round"/>
+    <path d="M${x0} ${y0} L${x1} ${y1}" stroke="#2F6F7A" stroke-width="110" stroke-linecap="round"/>
+    <g transform="translate(${x1} ${y1}) rotate(${a})">
+      <rect x="10" y="-44" width="80" height="88" rx="34" fill="#E9B48A" ${st(z)}/>
+      ${[-30, -10, 10, 30].map((y, i) => `<rect x="70" y="${y - 9}" width="${60 * open + 20}" height="18" rx="9" fill="#E9B48A" ${st(z, .7)}/>`).join('')}
+      <rect x="30" y="-62" width="50" height="20" rx="10" fill="#E9B48A" ${st(z, .7)} transform="rotate(${-30 * open} 30 -52)"/></g>`;
+}
+
+// ---- Day 13: inside the lighthouse ----
+// Ground room: round stone walls, the front door on the left (doorGap = 0..1 warm light strip), spiral stairs on the right.
+// dark = 0..1 blackout drawn over everything except `glow` (eye shine etc.); draft = 0..1 cold air lines toward the stairs.
+function lighthouseHall(t, z, o = {}) {
+  const { doorGap = 0, dark = 0, draft = 0, front = '', glow = '' } = o;
+  let s = `<rect x="-1500" y="-1200" width="4200" height="4200" fill="#2A2436"/>
+    <path d="M-600 -600 Q540 -900 1700 -600 V1520 H-600 Z" fill="#3B3350" ${st(z)}/>
+    ${Array.from({length: 7}, (_, r) => Array.from({length: 9}, (_, c) => `<rect x="${-560 + c * 260 + (r % 2) * 130}" y="${-500 + r * 260}" width="240" height="240" rx="18" fill="#443B5C" opacity=".7"/>`).join('')).join('')}
+    <path d="M-600 -600 Q540 -900 1700 -600" fill="none" stroke="#7FD1FF" stroke-width="${6 / z * 1.2}" opacity=".2"/>
+    <rect x="-1500" y="1500" width="4200" height="1400" fill="#1E1A28"/>
+    <path d="M-1500 1520 H2700" ${st(z)}/>
+    ${Array.from({length: 9}, (_, i) => `<path d="M${-1200 + i * 420} 1520 L${-1500 + i * 520} 2600" stroke="#2C2638" stroke-width="${8 / z}"/>`).join('')}
+    <!-- the front door, seen from inside -->
+    <path d="M-420 1500 V820 Q-220 640 -20 820 V1500 Z" fill="#5A3A22" ${st(z)}/>
+    <path d="M-340 1500 V860 M-220 1500 V800 M-100 1500 V860" ${st(z, .5)}/>
+    ${doorGap > 0 ? `<path d="M-20 1500 V820 L${-20 + 50 * doorGap} 830 V1500 Z" fill="#FFC26B"/><path d="M-20 1500 L${300 + 400 * doorGap} 2200 L${-20 + 50 * doorGap} 1500 Z" fill="#FFC26B" opacity=".25"/>` : ''}
+    <rect x="-280" y="1380" width="130" height="100" rx="10" fill="#3E2716" ${st(z, .8)}/>
+    <!-- spiral staircase -->
+    <g transform="translate(1250 0)">
+      <rect x="-30" y="-700" width="60" height="2220" fill="#5C5470" ${st(z)}/>
+      ${Array.from({length: 12}, (_, i) => { const y = 1440 - i * 190, sx = Math.cos(i * 1.1) * 220, w = 200 + 60 * Math.sin(i * 1.1);
+        return `<path d="M0 ${y} L${sx} ${y - 30} L${sx + (sx > 0 ? w : -w) * .4} ${y + 30} Z" fill="#8C7A64" ${st(z, .8)}/>`; }).join('')}
+      <path d="M-260 1480 ${Array.from({length: 12}, (_, i) => `L${Math.cos(i * 1.1 + .4) * 300} ${1360 - i * 190}`).join(' ')}" fill="none" ${st(z, .6)}/>
+    </g>
+    <circle cx="1250" cy="-700" r="160" fill="#0B0912" ${st(z)}/>
+    <path d="M1090 -700 A160 160 0 0 1 1410 -700" fill="none" stroke="#7FD1FF" stroke-width="${8 / z}" opacity=".3"/>`;
+  if (draft > 0) s += Array.from({length: 7}, (_, i) => { const ph = ((t * .35 + i / 7) % 1), x = lerp(1250, 120, ph), y = 1300 - i * 50 - 200 * Math.sin(ph * 3);
+    return `<path d="M${x} ${y} q60 -30 120 0 t120 0" fill="none" stroke="#BFE6FF" stroke-width="${5 / z * 1.2}" stroke-linecap="round" opacity="${draft * .7 * Math.sin(ph * Math.PI)}"/>`; }).join('');
+  s += front;
+  if (dark > 0) s += `<rect x="-2000" y="-2000" width="6000" height="6000" fill="#05040A" opacity="${dark}"/>`;
+  return s + glow;
+}
+// Lamp room at the top: the big lens, windows to the night sea, a map pinned to the wall with one street circled,
+// and the stairwell hole in the floor (rise = 0..1 a huge shadow climbing up it).
+function lighthouseMapRoom(t, z, o = {}) {
+  const { rise = 0, circle = 1, front = '', lamp = .3 } = o;
+  const sw = (x, y) => `<rect x="${x}" y="${y}" width="160" height="16" fill="#C9B99A"/>`;
+  let s = skyGrad('skyM', '#060A1E', '#1C1840', '#3E2752') + `
+    <rect x="-1500" y="-1200" width="4200" height="4200" fill="#2C2438"/>
+    ${[-300, 1100].map(x => `<rect x="${x}" y="200" width="420" height="700" rx="20" fill="url(#skyM)" ${st(z)}/>
+      <path d="M${x + 210} 200 V900 M${x} 550 H${x + 420}" ${st(z, .6)}/>`).join('')}
+    <g transform="translate(540 -220)"><circle r="${260}" fill="#FFF2B8" opacity="${lamp * .5}"/>
+      <rect x="-200" y="-260" width="400" height="460" rx="60" fill="#E8D48A" ${st(z)}/>
+      ${[-120, -40, 40, 120].map(x => `<path d="M${x} -240 V180" stroke="#B89B4A" stroke-width="${10}" opacity=".7"/>`).join('')}
+      <rect x="-240" y="200" width="480" height="70" fill="#5C5470" ${st(z)}/></g>
+    <!-- the map -->
+    <g transform="translate(540 760) rotate(-2)">
+      <rect x="-360" y="-260" width="720" height="520" fill="#F2E6C8" ${st(z)}/>
+      <path d="M-360 -260 L-300 -200 M360 -260 L300 -200" ${st(z, .4)}/>
+      <path d="M-360 120 Q-120 60 0 140 T360 100" fill="none" stroke="#7FB0E8" stroke-width="40" opacity=".8"/>
+      ${[-300, -120, 60, 240].map(x => `<path d="M${x} -240 V240" stroke="#C9B99A" stroke-width="14"/>`).join('')}
+      ${[-180, -40, 80].map(y => `<path d="M-340 ${y} H340" stroke="#C9B99A" stroke-width="14"/>`).join('')}
+      ${[[-250, -220], [-80, -130], [100, -220], [160, -10], [-260, 20]].map(([x, y]) => `<rect x="${x}" y="${y}" width="40" height="34" fill="#A08C6A"/>`).join('')}
+      <g transform="translate(-150 -60)"><path d="M-22 10 L0 -14 L22 10 V30 H-22 Z" fill="#E63946" ${st(z, .5)}/></g>
+      <circle cx="-150" cy="-50" r="${70 + 6 * Math.sin(t * 5)}" fill="none" stroke="#E63946" stroke-width="12" stroke-dasharray="${440 * circle} 440" transform="rotate(-90 -150 -50)"/>
+      <g transform="translate(250 160)"><path d="M0 -40 V40 M-30 0 H30" stroke="#17131C" stroke-width="6"/><circle r="16" fill="#FFC300" ${st(z, .5)}/></g>
+      <circle cx="0" cy="-262" r="14" fill="#E63946" ${st(z, .5)}/></g>
+    <rect x="-1500" y="1500" width="4200" height="1400" fill="#3A3044"/>
+    <path d="M-1500 1520 H2700" ${st(z)}/>
+    ${Array.from({length: 10}, (_, i) => `<path d="M${-1500 + i * 440} 1520 V2600" stroke="#2C2438" stroke-width="${8 / z}"/>`).join('')}
+    <!-- stairwell hole -->
+    <ellipse cx="1180" cy="1660" rx="260" ry="90" fill="#05040A" ${st(z)}/>
+    <path d="M940 1640 Q1180 1560 1420 1640" fill="none" stroke="#7FD1FF" stroke-width="${6 / z}" opacity=".3"/>`;
+  if (rise > 0) {
+    const y = lerp(1760, 1560, rise);
+    s += `<g clip-path="url(#hole13)"><defs><clipPath id="hole13"><path d="M900 1300 H1460 V1660 Q1180 1750 900 1660 Z"/></clipPath></defs>
+      <path d="M1000 ${y + 200} Q1000 ${y - 120} 1180 ${y - 160} Q1360 ${y - 120} 1360 ${y + 200} Z" fill="#05040A"/>
+      <circle cx="1120" cy="${y - 60}" r="10" fill="#FF5E5B" opacity="${rise}"/><circle cx="1230" cy="${y - 60}" r="10" fill="#FF5E5B" opacity="${rise}"/></g>`;
+  }
+  return s + front;
+}
+
+// ---- Day 14: the lamp ----
+// Key ring hanging from a Shambler's belt: three keys and a paper tag with a tiny house + a circled street.
+// (x, y) = the ring's hook; swing = radians; tagBig = 0..1 grows the tag for a readable insert shot.
+function keyRing(x, y, s, z, swing = 0, t = 0) {
+  const o = OUTLINE / (s * z), k = `stroke="${INK}" stroke-width="${o}" stroke-linejoin="round" stroke-linecap="round"`;
+  const glint = .5 + .5 * Math.sin(t * 6);
+  return `<g transform="translate(${x} ${y}) scale(${s}) rotate(${swing * 57.3})">
+    <circle cx="0" cy="40" r="34" fill="none" stroke="${INK}" stroke-width="${12 + 2 * o}"/><circle cx="0" cy="40" r="34" fill="none" stroke="#D9DEE8" stroke-width="12"/>
+    ${[-40, 0, 40].map((a, i) => `<g transform="translate(0 70) rotate(${a + 8 * Math.sin(t * 3 + i)})">
+      <rect x="-12" y="0" width="24" height="90" rx="6" fill="${i === 1 ? '#FFC93C' : '#C9CED8'}" ${k}/>
+      <path d="M12 60 h14 v10 h-14 M12 78 h10" ${k} fill="none"/><circle cx="0" cy="0" r="20" fill="${i === 1 ? '#FFC93C' : '#C9CED8'}" ${k}/></g>`).join('')}
+    <g transform="translate(-10 74) rotate(${-14 + 6 * Math.sin(t * 2)})">
+      <path d="M0 0 L22 30" stroke="#E63946" stroke-width="6"/>
+      <rect x="-40" y="30" width="150" height="104" rx="14" fill="#F2E6C8" ${k}/>
+      <path d="M-24 64 H94 M-24 94 H94 M10 40 V126 M60 40 V126" stroke="#C9B99A" stroke-width="8"/>
+      <path d="M16 80 L32 64 L48 80 V100 H16 Z" fill="#E63946" ${k}/>
+      <circle cx="32" cy="84" r="40" fill="none" stroke="#E63946" stroke-width="7"/></g>
+    <circle cx="-26" cy="20" r="${10 + 8 * glint}" fill="#FFFFFF" opacity="${.6 * glint}"/>
+  </g>`;
+}
+// Close-up of the giant lighthouse lens with its brass cage; the cats sit on the ledge in front (y = 1500).
+// on = 0..1 the lamp switching on (core glow, lens rings light up, beams sweep).
+function lighthouseLens(t, z, o = {}) {
+  const { on = 0, front = '' } = o;
+  let s = skyGrad('skyN', '#060A1E', '#1C1840', '#3E2752') + `
+    <rect x="-1500" y="-1200" width="4200" height="4200" fill="url(#skyN)"/>
+    ${Array.from({length: 30}, (_, i) => `<circle cx="${(i * 397) % 3400 - 1100}" cy="${(i * 263) % 1400 - 600}" r="${1.5 + i % 3}" fill="#fff" opacity="${.3 + .3 * Math.sin(t * 2 + i)}"/>`).join('')}
+    ${[-700, 1780].map(x => `<rect x="${x - 40}" y="-1200" width="80" height="2800" fill="#3A3044" ${st(z)}/>`).join('')}`;
+  if (on > 0) s += [0, 1].map(j => { const a = (t * 40 + j * 180) % 360; return `<path d="M540 520 L${540 + 3000 * Math.cos(a * Math.PI / 180) - 300} ${520 + 600 * Math.sin(a * Math.PI / 180) - 500} L${540 + 3000 * Math.cos(a * Math.PI / 180) + 300} ${520 + 600 * Math.sin(a * Math.PI / 180) + 500} Z" fill="#FFF6C8" opacity="${.22 * on}"/>`; }).join('');
+  s += `<g transform="translate(540 520)">
+      <circle r="${520 + 120 * on}" fill="#FFF2B8" opacity="${.05 + .45 * on}"/>
+      <rect x="-420" y="-640" width="840" height="1100" rx="120" fill="${on > .3 ? '#FFF3C2' : '#B8C6D8'}" ${st(z)}/>
+      ${[0, 1, 2, 3, 4].map(r => `<ellipse rx="${380 - r * 72}" ry="${520 - r * 96}" cy="-90" fill="none" stroke="${on > .3 ? '#FFD36B' : '#8EA0B8'}" stroke-width="${18}" opacity=".9"/>`).join('')}
+      <circle cy="-90" r="${70 + 30 * on}" fill="${on > 0 ? '#FFFFFF' : '#3A3348'}" ${st(z)}/>
+      ${on > 0 ? `<circle cy="-90" r="${180 + 40 * Math.sin(t * 9)}" fill="#FFFDE8" opacity="${.6 * on}"/>` : ''}
+      ${[-420, -210, 0, 210, 420].map(x => `<path d="M${x} -640 V460" stroke="#B88A3A" stroke-width="22"/><path d="M${x} -640 V460" ${st(z, .5)}/>`).join('')}
+      <path d="M-460 -660 H460 M-460 480 H460" stroke="#B88A3A" stroke-width="40"/><path d="M-460 -680 H460 M-460 500 H460" ${st(z, .6)}/></g>
+    <rect x="-1500" y="1000" width="4200" height="520" fill="#2C2438"/>
+    <rect x="-200" y="1060" width="1480" height="440" fill="#5C5470" ${st(z)}/>
+    <rect x="-1500" y="1500" width="4200" height="1400" fill="#3A3044"/><path d="M-1500 1520 H2700" ${st(z)}/>`;
+  return s + front;
+}
+
+// ---- Day 15 ----
+// Outside on the lantern gallery, looking out over the bay. Railing in front, the beach far below on the left,
+// the far shore on the horizon. o.beam = beam angle (rad), o.mob 0..1 Shamblers on the beach turn to the lighthouse,
+// o.walk = how far they have shuffled toward the base, o.flash 0..1 the light on the far shore, o.front on top.
+function lanternGallery(t, z, o = {}) {
+  const { beam = t * .9, mob = 0, walk = 0, flash = 0, front = '' } = o;
+  let s = skyGrad('skyG', '#060A1E', '#1C1840', '#3E2752') + `
+    <rect x="-2000" y="-1400" width="5200" height="4800" fill="url(#skyG)"/>
+    ${Array.from({length: 50}, (_, i) => `<circle cx="${(i * 397) % 4400 - 1600}" cy="${(i * 211) % 900 - 700}" r="${1.5 + i % 3}" fill="#fff" opacity="${.3 + .3 * Math.sin(t * 2 + i)}"/>`).join('')}
+    <rect x="-2000" y="300" width="5200" height="3000" fill="#13204A"/>
+    ${Array.from({length: 30}, (_, i) => `<path d="M${-1800 + ((i * 331 + t * 30) % 4800)} ${330 + (i % 10) * 70} q30 -10 60 0 t60 0" fill="none" stroke="#9FC3FF" stroke-width="${3 / z * 1.2}" opacity=".35"/>`).join('')}
+    <!-- far shore + the mystery light -->
+    <path d="M300 310 Q700 250 1100 290 Q1500 260 2200 300 V320 H300 Z" fill="#0B0A1C" ${st(z, .6)}/>
+    ${[520, 640, 820, 1010].map((x, i) => `<rect x="${x}" y="${285 - i % 2 * 14}" width="${26 + i * 4}" height="${30 + i % 2 * 14}" fill="#0B0A1C"/>`).join('')}
+    <circle cx="900" cy="270" r="${10 + 60 * flash}" fill="#FFF6C8" opacity="${.2 + .7 * flash}"/>
+    <circle cx="900" cy="270" r="${5 + 8 * flash}" fill="#FFFFFF" opacity="${.35 + .65 * flash}"/>
+    <!-- the beach far below -->
+    <path d="M-2000 720 Q-900 620 -200 860 Q200 1000 300 1400 V3300 H-2000 Z" fill="#3A3046" ${st(z)}/>
+    <path d="M-2000 720 Q-900 620 -200 860 Q200 1000 300 1400" fill="none" stroke="#DCE8FF" stroke-width="${5 / z}" opacity=".5"/>`;
+  // the rotating beam (a soft cone from the top of the frame)
+  const a = Math.sin(beam);
+  s += `<path d="M540 -1400 L${540 + 2600 * a - 420} 1600 L${540 + 2600 * a + 420} 1600 Z" fill="#FFF6C8" opacity="${.16 + .1 * Math.cos(beam)}"/>`;
+  // Shamblers on the beach (tiny, lit where the beam passes)
+  const mobPos = [[-1500, 860], [-1300, 980], [-1150, 820], [-980, 1060], [-860, 900], [-700, 1180], [-560, 1000], [-430, 1300], [-300, 1120], [-1650, 1120], [-1100, 1260], [-800, 1420]];
+  s += mobPos.map(([x, y], i) => {
+    const y2 = 760 + (y - 820) * .55, wx = x - 150 + walk * (200 - i * 6), wy = y2 + walk * 90;
+    return zombie({ x: wx, y: wy, s: .2 + (wy - 760) / 3000, cam: z, sway: t * 1.4 + i, turn: lerp(-.8, .9, clamp(mob * 1.6 - i * .05)), light: 'cool', glow: mob, flip: i % 3 === 0 });
+  }).join('');
+  // the gallery railing in the foreground
+  s += `<rect x="-2000" y="1500" width="5200" height="1800" fill="#2C2438"/>
+    <path d="M-2000 1500 H3200" ${st(z)}/>
+    ${Array.from({length: 14}, (_, i) => `<rect x="${-1600 + i * 300}" y="1180" width="22" height="330" fill="#5C5470" ${st(z, .6)}/>`).join('')}
+    <rect x="-2000" y="1160" width="5200" height="34" rx="16" fill="#8C7A64" ${st(z)}/>`;
+  return s + front;
+}
+// A single big gold key with a name engraved on its bow (Day 15: "MAY", like the boat). rot in degrees.
+function goldKey(x, y, s, z, rot = 0, name = 'MAY', t = 0) {
+  const o = OUTLINE / (s * z), k = `stroke="${INK}" stroke-width="${o}" stroke-linejoin="round"`;
+  const glint = .5 + .5 * Math.sin(t * 5);
+  return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">
+    <circle r="${150 + 30 * glint}" fill="#FFF2B8" opacity="${.25 + .2 * glint}"/>
+    <rect x="-28" y="40" width="56" height="300" rx="14" fill="#FFC93C" ${k}/>
+    <path d="M28 250 h50 v34 h-50 M28 300 h36 v30 h-36" fill="#FFC93C" ${k}/>
+    <circle r="100" fill="#FFC93C" ${k}/><circle cy="-50" r="22" fill="#2C2438" ${k}/>
+    <text y="40" text-anchor="middle" font-family="Inter" font-weight="900" font-size="70" fill="#8A5A12" letter-spacing="4">${name}</text>
+    <path d="M-60 -70 q20 -20 40 -24" fill="none" stroke="#FFF6C8" stroke-width="12" stroke-linecap="round" opacity="${.5 + .5 * glint}"/>
+  </g>`;
+}
+// Behind the giant lens: a brass clockwork timer switch, wires to the lamp, and a paper note taped on it.
+// o.tick = seconds (hand angle), o.note 0..1 the note unfolds, o.names = list of names written on it.
+function lampTimer(t, z, o = {}) {
+  const { note = 0, names = ['BISCUIT', 'SAGE', 'PICKLES', 'BEAN'], front = '' } = o;
+  const hand = Math.floor(t * 2) * 6;
+  let s = `<rect x="-2000" y="-1400" width="5200" height="4800" fill="#FFE9A8"/>
+    <circle cx="540" cy="200" r="1500" fill="#FFF8DA" opacity=".7"/>
+    ${Array.from({length: 8}, (_, i) => `<ellipse cx="540" cy="200" rx="${1500 - i * 170}" ry="${1700 - i * 190}" fill="none" stroke="#F2C95A" stroke-width="22" opacity=".45"/>`).join('')}
+    <rect x="-2000" y="1300" width="5200" height="2000" fill="#5C5470"/><path d="M-2000 1300 H3200" ${st(z)}/>
+    <path d="M540 700 Q300 500 200 -400 M600 700 Q860 480 900 -400" fill="none" stroke="#E63946" stroke-width="18"/>
+    <path d="M540 700 Q300 500 200 -400 M600 700 Q860 480 900 -400" fill="none" ${st(z, .5)}/>
+    <g transform="translate(560 960)">
+      <rect x="-300" y="-300" width="600" height="600" rx="50" fill="#B88A3A" ${st(z)}/>
+      <rect x="-300" y="-300" width="600" height="80" rx="40" fill="#D9A94A"/>
+      <circle r="220" fill="#FFF4E0" ${st(z)}/>
+      ${Array.from({length: 12}, (_, i) => `<path d="M0 -200 V-170" transform="rotate(${i * 30})" ${st(z, .8)}/>`).join('')}
+      <path d="M0 0 L0 -150" transform="rotate(${hand})" ${st(z, 1.4)}/>
+      <path d="M0 0 L0 -100" transform="rotate(${t * 2})" ${st(z, 2)}/>
+      <circle r="18" fill="#E63946" ${st(z, .6)}/>
+      <path d="M-210 -10 A210 210 0 0 1 -30 -207" fill="none" stroke="#E63946" stroke-width="20" opacity=".7"/>
+      <text y="130" text-anchor="middle" font-family="Inter" font-weight="900" font-size="44" fill="${INK}">ON · 18:00</text>
+    </g>`;
+  if (note > 0) {
+    const nk = clamp(note);
+    s += `<g transform="translate(${lerp(820, 560, nk)} ${lerp(1240, 1000, nk)}) rotate(${lerp(18, -4, nk)}) scale(${lerp(.4, 1, nk)})">
+      <rect x="-280" y="-230" width="560" height="460" fill="#FFFDF3" ${st(z)}/>
+      <rect x="-60" y="-260" width="120" height="50" fill="#F2E6C8" opacity=".85" ${st(z, .4)}/>
+      ${names.map((n, i) => `<text x="-200" y="${-120 + i * 96}" font-family="'DejaVu Serif',serif" font-style="italic" font-weight="700" font-size="64" fill="#2F4AA8" opacity="${clamp(note * 4 - 1 - i * .5)}">${n}</text>`).join('')}
+      <path d="M150 140 q20 -40 40 0 q20 -40 40 0" fill="none" stroke="#E63946" stroke-width="8" opacity="${clamp(note * 4 - 3)}"/></g>`;
+  }
+  return s + front;
+}
+
+if (typeof module !== 'undefined') module.exports = { STAGE_DEFS, eyeShine, biscuitRear, extNight, bedroom, doorScene, pov, blinkAt, colanderProp, roofNight, atticNight, atticHatch, shadowCat, atticWindowSea, bellProp, hatchOpen, shamblerInHatch, torchProp, torchBeam, alleyNight, beachNight, rowboat, lighthouseDoor, humanHand, lighthouseHall, lighthouseMapRoom, keyRing, lighthouseLens, lanternGallery, goldKey, lampTimer };

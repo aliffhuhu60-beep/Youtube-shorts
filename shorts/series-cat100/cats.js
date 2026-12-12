@@ -3,7 +3,7 @@
 //
 // cat(name, opts) / zombie(opts) return an SVG <g> string.
 // Outline is a constant OUTLINE px on screen for every character at any size (pass the camera zoom as `cam`).
-// opts: x, y, s (scale), face (neutral|scared|determined|happy|sleep), look (-1..1), blink (0..1), noAcc (hide colander),
+// opts: x, y, s (scale), face (neutral|scared|determined|happy|sleep), look (-1..1), blink (0..1), noAcc (hide colander), noBell (Bean's empty collar, Day 7+),
 //       tail (phase), breathe (phase), ear (0..1 ear swivel), flip, light ('warm'|'cool'|'red'), cam (camera zoom)
 
 const INK = '#17131C';
@@ -30,7 +30,7 @@ let UID = 0;
 function cat(name, o = {}) {
   const c = CAST[name];
   const { x = 0, y = 0, s = 1, face = 'neutral', look = 0, blink = 0, tail = 0, breathe = 0, ear = 0,
-          flip = false, light = 'warm', cam = 1, noAcc = false } = o;
+          flip = false, light = 'warm', cam = 1, noAcc = false, noBell = false } = o;
   const id = 'c' + (UID++);
   const k = s * c.size, w = c.chubby;
   const ow = OUTLINE / (k * cam);                // outline width in local units -> constant on screen
@@ -116,8 +116,8 @@ function cat(name, o = {}) {
       <path d="M58 ${hy + 64} l38 26 l-6 -34 z" fill="#E63946" ${st}/>`;
   if (c.acc === 'bell') g += `<path d="M-50 ${hy + 62} Q0 ${hy + 82} 50 ${hy + 62}" fill="none" stroke="${INK}" stroke-width="${14 + 2 * ow}" stroke-linecap="round"/>
       <path d="M-50 ${hy + 62} Q0 ${hy + 82} 50 ${hy + 62}" fill="none" stroke="#3A86FF" stroke-width="14" stroke-linecap="round"/>
-      <circle cx="0" cy="${hy + 88}" r="18" fill="#FFC300" ${st}/><circle cx="-6" cy="${hy + 82}" r="6" fill="#FFF3B0"/>
-      <path d="M-9 ${hy + 94} h18" stroke="${INK}" stroke-width="${ow * .6}"/>`;
+      ${noBell ? '' : `<circle cx="0" cy="${hy + 88}" r="18" fill="#FFC300" ${st}/><circle cx="-6" cy="${hy + 82}" r="6" fill="#FFF3B0"/>
+      <path d="M-9 ${hy + 94} h18" stroke="${INK}" stroke-width="${ow * .6}"/>`}`;
   if (c.acc === 'backpack') g += `<path d="M-70 ${hy + 60} L-90 -110" stroke="${INK}" stroke-width="${10 + 2 * ow}"/><path d="M-70 ${hy + 60} L-90 -110" stroke="#F0662F" stroke-width="10"/>`;
   return g + '</g>';
 }

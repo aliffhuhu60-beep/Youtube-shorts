@@ -1,0 +1,139 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- 100 Days: Cat Apocalypse — Day 11 (pre-made: Biscuit decided — make a distraction). Rendered by tools/render_frames.js. -->
+<style>
+  html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+  #stage{position:absolute;inset:0}
+  .ov{position:absolute;left:0;right:0;font-family:Inter,sans-serif;text-align:center;pointer-events:none}
+  #title{top:470px;font-weight:900;color:#FFF4E0;font-size:190px;letter-spacing:-6px;line-height:.9;
+         text-shadow:0 10px 0 #17131C,0 0 40px #7FA8FF99;-webkit-text-stroke:10px #17131C;paint-order:stroke fill}
+  #title small{display:block;font-size:64px;letter-spacing:12px;-webkit-text-stroke:6px #17131C;margin-top:18px;color:#BFD7FF}
+  #chose{top:860px;left:120px;right:120px;line-height:1.05;font-weight:900;font-size:54px;color:#17131C;background:#FFC26B;border:7px solid #17131C;
+         border-radius:30px;padding:14px 10px;box-shadow:0 10px 0 #17131C}
+  #hud{top:96px;left:48px;right:auto;text-align:left;font-weight:900;font-size:40px;color:#FFF4E0;
+       background:#17131Ccc;border:5px solid #FFC26B;border-radius:22px;padding:10px 22px;letter-spacing:2px}
+  #hud i{display:block;height:10px;margin-top:8px;border-radius:5px}
+  #fact{top:250px;left:70px;right:70px;background:#FFF4E0;border:7px solid #17131C;border-radius:36px;padding:24px 30px;
+        box-shadow:0 14px 0 #17131C;transform-origin:50% 0}
+  #fact b{display:inline-block;background:#FF5E5B;color:#fff;border:5px solid #17131C;border-radius:18px;padding:6px 18px;
+          font-size:38px;letter-spacing:4px;font-weight:900}
+  #fact div{font-size:50px;font-weight:900;color:#17131C;margin-top:14px;line-height:1.05}
+  #fact svg{display:block;margin:10px auto 0}
+  #growl{top:520px;font-family:'DejaVu Serif',serif;font-style:italic;font-weight:700;font-size:96px;line-height:1.1;-webkit-text-stroke:6px #17131C;paint-order:stroke fill}
+  #grade{position:absolute;inset:0;pointer-events:none}
+</style></head>
+<body>
+<svg id="stage" xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<canvas id="grade" width="1080" height="1920"></canvas>
+<div id="title" class="ov">DAY 11<small>OF 100</small></div>
+<div id="chose" class="ov">BISCUIT DECIDED:<br>MAKE A DISTRACTION</div>
+<div id="hud" class="ov">DAY 11/100<i style="background:linear-gradient(90deg,#FF5E5B 11%,#ffffff33 11%)"></i></div>
+<div id="fact" class="ov"><b>CAT FACT</b><div>Cats hear up to 64,000 Hz.<br>We stop at about 20,000.</div>
+  <svg width="620" height="200" viewBox="0 0 620 200">
+    <rect x="40" y="130" width="160" height="40" rx="8" fill="#3A86FF" stroke="#17131C" stroke-width="5"/>
+    <rect x="40" y="70" width="520" height="40" rx="8" fill="#FF9F43" stroke="#17131C" stroke-width="5"/>
+    <text x="120" y="160" text-anchor="middle" font-family="Inter" font-weight="900" font-size="26" fill="#fff">us 20k</text>
+    <text x="300" y="100" text-anchor="middle" font-family="Inter" font-weight="900" font-size="26" fill="#17131C">cat 64k</text>
+    <path d="M220 40 q15 -24 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0" fill="none" stroke="#FF5E5B" stroke-width="6" stroke-linecap="round"/>
+    <text x="500" y="160" text-anchor="middle" font-family="Inter" font-weight="900" font-size="28" fill="#FF5E5B">whistle ✓</text>
+  </svg></div>
+<div id="growl" class="ov"></div>
+<script src="../cats.js"></script>
+<script src="../world.js"></script>
+<script src="../ep-common.js"></script>
+<script>
+const FAM = ['sage', 'pickles', 'bean', 'biscuit'];
+const BX = { sage: 760, pickles: 660, bean: 580, biscuit: 470 };
+const DECK = (x) => 1500 - 140 * (x - 300) / 1160;           // pier deck height at x
+const BUCKET = [930, 1600];
+
+function bucket(x, y, z, hit = 0) {
+  const a = 10 * Math.sin(hit * 40) * Math.exp(-hit * 3);
+  return `<g transform="translate(${x} ${y}) rotate(${a})"><path d="M-40 0 L-50 -80 H50 L40 0 Z" fill="#9AA3B0" ${st(z)}/><path d="M-50 -80 Q0 -140 50 -80" fill="none" ${st(z)}/><path d="M-40 -40 H40" ${st(z, .5)}/></g>`;
+}
+function catsInBoat(t, zz, faces = {}, o = {}) {      // drawn in the boat's local space (boat scale bs)
+  const { bs = 1, colander = true, earP = 0 } = o;
+  const L = { sage: -120, pickles: -40, bean: 30, biscuit: 110 };
+  return FAM.map((n, j) => cat(n, { x: L[n], y: -36, s: .32 / bs, cam: zz * bs, face: faces[n] || 'neutral', look: .8, blink: blinkAt(t, j), tail: t * 2.4, breathe: t * 2.4,
+    light: 'cool', noBell: n === 'bean', noAcc: n === 'biscuit' && !colander, ear: n === 'pickles' ? earP : 0 })).join('');
+}
+function splash(x, y, z, p) {
+  if (p <= 0 || p >= 1) return '';
+  return Array.from({length: 12}, (_, j) => { const a = -Math.PI * (j + .5) / 12, r = 160 * p;
+    return `<circle cx="${x + Math.cos(a) * r}" cy="${y + Math.sin(a) * r * 1.4 + 260 * p * p}" r="${16 * (1 - p) + 4}" fill="#DCE8FF" ${st(z, .4)}/>`; }).join('') +
+    `<ellipse cx="${x}" cy="${y + 10}" rx="${200 * p}" ry="${30 * p}" fill="none" stroke="#DCE8FF" stroke-width="${6 / z}" opacity="${1 - p}"/>`;
+}
+
+const EPI = {
+  day: 11, beanNoBell: true,
+  shots: [
+    { scene: 'beach', cam: [[0, 900, 1460, 1.15, 0], [1, 960, 1440, 1.25, 0]] },                                       // 0 HOOK
+    { scene: 'beach', cam: [[0, 1380, 1240, 1.8, 0], [1, 1380, 1230, 2.2, 0]], grade: .55 },                            // 1 the Shambler turns (creep)
+    { scene: 'beach', cam: [[0, 640, 1500, 1.5, 0], [.35, 900, 1500, 1.9, 0], [.6, 930, 1500, 2.4, 4], [1, 930, 1500, 2.5, 4]], growl: { text: 'CLANG!', at: 2.75, until: 3.9, top: 380, color: '#FFC300' }, shake: .4, shakeAt: 2.75 }, // 2 Biscuit's colander
+    { scene: 'beach', cam: [[0, 1250, 1400, 1.2, 0], [.55, 1100, 1400, 1.4, -6], [1, 1150, 1420, 1.5, -6]], shake: .6, shakeAt: 2.6, pulse: true, growl: { text: 'SPLASH!', at: 2.6, until: 3.7, top: 420, color: '#7FD1FF' } }, // 3 PEAK
+    { scene: 'beach', cam: [[0, 1150, 1440, 1.8, 3], [1, 1150, 1440, 1.9, 3]] },                                        // 4 [pause] bubbles
+    { scene: 'beach', cam: [[0, 1380, 1380, 1.6, 0], [1, 1600, 1330, 1.3, 0]] },                                        // 5 into the boat, push off
+    { scene: 'sea',   cam: [[0, 1800, 1220, 2.6, 0], [1, 1790, 1220, 2.9, 0]], grade: .45 },                            // 6 Pickles' ears twitch
+    { scene: 'sea',   cam: [[0, 1790, 1230, 3.0, -2], [1, 1790, 1230, 3.2, 2]], fact: true, grade: .4 },                 // 7 RELEASE: CAT FACT
+    { scene: 'sea',   cam: [[0, 2200, 1050, 1.0, 0], [1, 2450, 900, 1.6, 0]] },                                         // 8 a whistle
+    { scene: 'sea',   cam: [[0, 2500, 900, 1.8, 0], [1, 2500, 880, 2.6, 0]] },                                          // 9 calling them
+    { scene: 'sea',   cam: [[0, 1900, 1250, 1.5, 0], [.25, 1900, 1260, 2.1, -7], [1, 1900, 1270, 2.4, -7]], shake: .9, shakeAt: .9, pulse: true }, // 10 CLIFFHANGER: bump
+    { scene: 'end',  cam: [[0, 540, 960, 1, 0], [1, 540, 960, 1, 0]] },
+    { scene: 'sub',  cam: [[0, 540, 1000, 1.06, 0], [1, 540, 960, 1, 0]] },
+  ],
+  card: {
+    a: ['ROW', 'FASTER!'], b: ['STAY PERFECTLY', 'STILL'],
+    artA: (t) => `<g transform="translate(282 1000) scale(.55)">${rowboat(0, 0, 1, 1, 1, '', t * 3)}</g>${[0, 1, 2].map(j => `<path d="M${120 - j * 30} ${1010 + j * 14} h-60" stroke="#BFD7FF" stroke-width="8" stroke-linecap="round" opacity="${.4 + .3 * Math.sin(t * 8 + j)}"/>`).join('')}`,
+    artB: (t) => `<g transform="translate(797 1000) scale(.55)">${rowboat(0, 0, 1, 1, 0, '', t)}</g><text x="797" y="830" text-anchor="middle" font-family="Inter" font-weight="900" font-size="54" fill="#BFD7FF" opacity=".75">. . .</text>`,
+  },
+  world(i, sh, t, lt, k, z, d) {
+    const S = STARTS;
+    let front = '', inBoat = '', behindBoat = '', boat = null;
+    const zFall = i === 3 ? clamp((lt - 1.9) / .7) : (i > 3 ? 1 : 0);
+    // the Shambler: sitting in the boat (0-1), climbs onto the pier and lurches toward the noise (3), falls in
+    if (i <= 2) inBoat = zombie({ x: -40, y: -40, s: .55, cam: z, sway: .2 + .1 * Math.sin(t), turn: i === 1 ? -lerp(0, 1, ease(clamp(lt / 1.6))) : (i === 2 ? -1 : 0), light: 'cool', glow: i >= 1 ? 1 : 0, flip: true });
+    if (i === 3) { const w = clamp(lt / 1.9), x = lerp(1340, 1050, w), y = DECK(x) - 10;
+      const g = zombie({ x: 0, y: 0, s: .55, cam: z, sway: t * 2.2, turn: -1, light: 'red', glow: 1, flip: true });
+      if (zFall < 1) behindBoat += `<g transform="translate(${x - 40 * zFall} ${y + 120 * zFall * zFall}) rotate(${-70 * zFall})" opacity="${1 - clamp((zFall - .8) / .2)}">${g}</g>`;
+      behindBoat += splash(1000, 1440, z, clamp((lt - 2.5) / 1.1));
+    }
+    if (i === 4) behindBoat += [0, 1, 2, 3].map(j => `<circle cx="${990 + 20 * Math.sin(t * 3 + j)}" cy="${1440 - ((lt * 120 + j * 40) % 140)}" r="${8 + j * 3}" fill="none" stroke="#DCE8FF" stroke-width="${4 / z}"/>`).join('') +
+      `<ellipse cx="1000" cy="1450" rx="${120 + 60 * lt}" ry="20" fill="none" stroke="#DCE8FF" stroke-width="${5 / z}" opacity="${1 - lt}"/>`;
+    // the family
+    if (i <= 1) front += FAM.map((n, j) => cat(n, { x: BX[n], y: 1560 + j * 6, s: .3, cam: z, face: i === 1 ? 'scared' : 'determined', look: 1, blink: blinkAt(t, j), tail: t * 2.4, light: 'cool', noBell: n === 'bean' })).join('');
+    if (i === 2 || i === 3 || i === 4) {
+      front += ['sage', 'pickles', 'bean'].map((n, j) => cat(n, { x: BX[n], y: 1560 + j * 6, s: .3, cam: z, face: i === 2 ? 'scared' : 'happy', look: 1, blink: blinkAt(t, j), tail: t * 2.4, light: 'cool', noBell: n === 'bean' })).join('');
+      const run = i === 2 ? ease(clamp(lt / 1.4)) : 1;
+      const hit = i === 2 ? lt - 2.75 : 9;
+      const bx = lerp(BX.biscuit, BUCKET[0] - 110, run);
+      front += bucket(BUCKET[0], BUCKET[1], z, hit > 0 ? hit : 0);
+      front += cat('biscuit', { x: bx, y: BUCKET[1] - (run < 1 ? Math.abs(Math.sin(t * 9)) * 8 : 0), s: .3, cam: z, face: i === 2 && lt > 1.4 ? 'determined' : 'happy', look: 1, blink: blinkAt(t, 3), tail: t * 4, light: 'cool', noAcc: i === 2 ? lt > 1.6 : true });
+      if (i === 2 && lt > 1.6 || i > 2) { const sw = i === 2 ? clamp((lt - 2.3) / .45) : 1;
+        front += colanderProp(bx + 50 + 60 * sw, BUCKET[1] - 120 + 40 * sw, .32, z, -30 + 120 * sw); }
+      if (i === 2 && hit > 0 && hit < 1) front += `<g fill="none" stroke="#FFC300" stroke-width="${6 / z}" stroke-linecap="round" opacity="${1 - hit}">${[1, 2, 3].map(j => `<circle cx="${BUCKET[0]}" cy="${BUCKET[1] - 50}" r="${60 * j * (.4 + hit)}"/>`).join('')}</g>`;
+    }
+    if (i === 5) {   // everyone in the boat, pushing off
+      const p = clamp((lt - 1.4) / 3.4);
+      boat = { x: lerp(1380, 1700, ease(p)), y: lerp(1440, 1330, ease(p)), rock: .5, s: 1 - .2 * ease(p) };
+      const hop = clamp(lt / 1.2);
+      if (hop < 1) front += FAM.map((n, j) => { const q = clamp(hop * 1.4 - j * .12); return cat(n, { x: lerp(1000 + j * 40, 1380, q), y: lerp(DECK(1000), 1400, q) - 80 * Math.sin(Math.PI * q), s: .3, cam: z, face: 'determined', look: 1, blink: 0, tail: t * 3, light: 'cool', noBell: n === 'bean' }); }).join('');
+      else inBoat = catsInBoat(t, z, { biscuit: 'happy', sage: 'determined', pickles: 'happy', bean: 'happy' }, { bs: boat.s, colander: lt > 3.4 });
+      if (hop >= 1) inBoat += `<path d="M-190 -60 L-330 ${-10 + 20 * Math.sin(t * 3)}" stroke="${INK}" stroke-width="${12 + 2 * 7 / (z * boat.s)}" stroke-linecap="round"/><path d="M-190 -60 L-330 ${-10 + 20 * Math.sin(t * 3)}" stroke="#B88A5A" stroke-width="12" stroke-linecap="round"/>`;
+    }
+    if (sh.scene === 'sea' || i === 5) {
+      if (i >= 6) boat = { x: i === 10 ? 1900 : 1800, y: i === 10 ? 1300 : 1270, rock: i === 10 ? 2.5 * Math.exp(-Math.max(0, lt - .9) * 2) * (lt > .9 ? 1 : .2) : .6, s: .8 };
+      if (i >= 6) inBoat = catsInBoat(t, z, i === 10 && lt > .9 ? { sage: 'scared', pickles: 'scared', bean: 'scared', biscuit: 'scared' } : { pickles: 'determined', sage: 'neutral', biscuit: 'neutral', bean: 'happy' },
+        { bs: .8, earP: i === 6 ? (lt > .5 ? .5 + .5 * Math.sin((lt - .5) * 12) : 0) : (i === 7 ? .6 + .4 * Math.sin(t * 3) : 0) });
+      if (i === 10) behindBoat += `<ellipse cx="1900" cy="${1360 + 10 * Math.sin(t * 2)}" rx="260" ry="50" fill="#05060F" opacity="${.6 * clamp((lt - .3) / .5)}"/>` +
+        [0, 1, 2].map(j => `<circle cx="${1820 + j * 70}" cy="${1300 - ((lt * 90 + j * 30) % 90)}" r="${6 + j * 2}" fill="none" stroke="#DCE8FF" stroke-width="${4 / z}"/>`).join('');
+    }
+    // the whistle: thin high-frequency waves from the lighthouse window
+    if (i >= 6 && i <= 9) { const on = i === 6 ? clamp((lt - .6) / .5) : 1;
+      front += `<g fill="none" stroke="#FF8FA3" stroke-width="${4 / z * 1.2}" stroke-linecap="round" opacity="${on * (.5 + .3 * Math.sin(t * 12))}">${[0, 1, 2].map(j => { const r = ((t * 260 + j * 200) % 600) + 60;
+        return `<path d="M${2500 - r} ${1090 - r * .25} ${Array.from({length: 8}, (_, q) => `q${r * .03} -10 ${r * .06} 0 t${r * .06} 0`).join(' ')}"/>`; }).join('')}</g>`;
+      if (i === 9) front += `<rect x="2490" y="1070" width="20" height="40" fill="#FFE7A8" opacity="${.6 + .4 * Math.sin(t * 7)}"/>`; }
+    return beachNight(t, z, { front, inBoat, behindBoat, boat, beam: t * .6 });
+  },
+};
+runEpisode(EPI);
+</script></body></html>
