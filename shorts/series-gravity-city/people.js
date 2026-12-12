@@ -3,7 +3,7 @@
 // o: x, y, s, cam, shirt, pattern ('stripes'|'plaid'|null), face (neutral|happy|scared|panic|sly|angry|shout|smug|bored),
 //    look (-1..1), blink, la/ra (arm angles: 0 down, 90 sideways, 180 up), walk (phase), sweat, tape, mustache,
 //    hair ('helmet'|'bun'|'none'), hairCol, glasses, hat ('police'|'top'|'beanie'|'bike'|null), sash, boots, meter ('2%'),
-//    flip, light ('day'|'night'), wobble (filter id for the hand-drawn boil)
+//    flip, light ('day'|'night'), wobble (filter id for the hand-drawn boil), back (seen from behind: no face)
 const INK = '#16141C';
 const OUTLINE = 7;
 const C = {
@@ -20,7 +20,7 @@ let PID = 0;
 function person(o = {}) {
   const { x = 0, y = 0, s = 1, cam = 1, shirt = C.red, pattern = null, face = 'neutral', look = 0, blink = 0, la = 10, ra = 10,
           walk = 0, sweat = 0, tape = false, mustache = false, hair = 'none', hairCol = '#2B2B33', glasses = false, hat = null,
-          sash = false, boots = false, meter = null, flip = false, light = 'day', wobble = null } = o;
+          sash = false, boots = false, meter = null, flip = false, light = 'day', wobble = null, back = false } = o;
   const id = 'p' + (PID++);
   const ow = OUTLINE / (s * cam);
   const st = `stroke="${INK}" stroke-width="${ow}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -58,6 +58,8 @@ function person(o = {}) {
   if (hair === 'helmet') g += `<path d="M-68 ${hy + 2} Q-74 ${hy - 80} 0 ${hy - 82} Q74 ${hy - 80} 70 ${hy - 2} Q40 ${hy - 34} -10 ${hy - 30} Q-40 ${hy - 26} -68 ${hy + 2}Z" fill="${hairCol}" ${st}/>
       ${[-40, -20, 0, 20, 40].map(dx => `<path d="M${dx - 14} ${hy - 60} q14 -8 28 0" fill="none" stroke="#5B5B66" stroke-width="${ow * .45}"/>`).join('')}`;
   if (hair === 'bun') g += `<path d="M-66 ${hy - 4} Q-70 ${hy - 76} 0 ${hy - 76} Q70 ${hy - 76} 66 ${hy - 4} Q30 ${hy - 46} -66 ${hy - 4}Z" fill="${hairCol}" ${st}/><circle cx="0" cy="${hy - 92}" r="24" fill="${hairCol}" ${st}/>`;
+  if (back) g += `<path d="M-66 ${hy + 6} Q-72 ${hy - 76} 0 ${hy - 78} Q72 ${hy - 76} 66 ${hy + 6} Q60 ${hy + 50} 0 ${hy + 58} Q-60 ${hy + 50} -66 ${hy + 6}Z" fill="${hair === 'none' ? '#3B2F2A' : hairCol}" ${st}/>`;
+  if (!back) {
   // eyes
   const E = { neutral: [16, 6], happy: [16, 6], sly: [15, 6], angry: [15, 6], smug: [15, 6], bored: [15, 6], scared: [20, 4], shout: [18, 5], panic: [25, 3] }[face] || [16, 6];
   const open = Math.max(.08, 1 - blink);
@@ -79,6 +81,7 @@ function person(o = {}) {
   if (tape) g += `<rect x="-28" y="${my - 13}" width="56" height="26" rx="4" fill="#D1D5DB" ${st}/><path d="M-20 ${my - 7} l40 14 M-20 ${my + 7} l40 -14" stroke="#9CA3AF" stroke-width="4"/>`;
   else g += `<path d="${mouth}" fill="${['shout', 'panic'].includes(face) ? '#7F1D1D' : 'none'}" ${st}/>`;
   if (mustache) g += `<path d="M-30 ${my - 10} q15 -12 30 -2 q15 -10 30 2 q-15 10 -30 2 q-15 8 -30 -2z" fill="${INK}"/>`;
+  }
   // hats
   if (hat === 'police') g += `<path d="M-60 ${hy - 40} Q-56 ${hy - 104} 0 ${hy - 108} Q56 ${hy - 104} 60 ${hy - 40}Z" fill="${C.navy}" ${st}/><path d="M-66 ${hy - 40} Q0 ${hy - 28} 66 ${hy - 40}" fill="none" stroke="${INK}" stroke-width="${ow * 2}" stroke-linecap="round"/><path d="M-8 ${hy - 86} l8 -12 l8 12 l-8 10z" fill="${C.gold}" ${st}/>`;
   if (hat === 'top') g += `<rect x="-42" y="${hy - 164}" width="84" height="100" rx="6" fill="#1F2937" ${st}/><rect x="-42" y="${hy - 92}" width="84" height="14" fill="${C.gold}"/><path d="M-68 ${hy - 62} h136" stroke="${INK}" stroke-width="${ow * 2}" stroke-linecap="round"/>`;
