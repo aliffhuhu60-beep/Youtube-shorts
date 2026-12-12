@@ -1,0 +1,129 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- 100 Days: Cat Apocalypse — Day 16 (no votes — Biscuit decided A: flash back). Rendered by tools/render_frames.js. -->
+<style>
+  html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+  #stage{position:absolute;inset:0}
+  .ov{position:absolute;left:0;right:0;font-family:Inter,sans-serif;text-align:center;pointer-events:none}
+  #title{top:470px;font-weight:900;color:#FFF4E0;font-size:190px;letter-spacing:-6px;line-height:.9;
+         text-shadow:0 10px 0 #17131C,0 0 40px #7FA8FF99;-webkit-text-stroke:10px #17131C;paint-order:stroke fill}
+  #title small{display:block;font-size:64px;letter-spacing:12px;-webkit-text-stroke:6px #17131C;margin-top:18px;color:#BFD7FF}
+  #chose{top:860px;left:120px;right:120px;line-height:1.05;font-weight:900;font-size:54px;color:#17131C;background:#FFC26B;border:7px solid #17131C;
+         border-radius:30px;padding:14px 10px;box-shadow:0 10px 0 #17131C}
+  #hud{top:96px;left:48px;right:auto;text-align:left;font-weight:900;font-size:40px;color:#FFF4E0;
+       background:#17131Ccc;border:5px solid #FFC26B;border-radius:22px;padding:10px 22px;letter-spacing:2px}
+  #hud i{display:block;height:10px;margin-top:8px;border-radius:5px}
+  #fact{top:250px;left:70px;right:70px;background:#FFF4E0;border:7px solid #17131C;border-radius:36px;padding:24px 30px;
+        box-shadow:0 14px 0 #17131C;transform-origin:50% 0}
+  #fact b{display:inline-block;background:#FF5E5B;color:#fff;border:5px solid #17131C;border-radius:18px;padding:6px 18px;
+          font-size:38px;letter-spacing:4px;font-weight:900}
+  #fact div{font-size:50px;font-weight:900;color:#17131C;margin-top:14px;line-height:1.05}
+  #fact svg{display:block;margin:10px auto 0}
+  #growl{top:520px;font-family:'DejaVu Serif',serif;font-style:italic;font-weight:700;font-size:96px;line-height:1.1;-webkit-text-stroke:6px #17131C;paint-order:stroke fill}
+  #grade{position:absolute;inset:0;pointer-events:none}
+</style></head>
+<body>
+<svg id="stage" xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<canvas id="grade" width="1080" height="1920"></canvas>
+<div id="title" class="ov">DAY 16<small>OF 100</small></div>
+<div id="chose" class="ov">NOBODY VOTED... BISCUIT DECIDED:<br>A · FLASH BACK</div>
+<div id="hud" class="ov">DAY 16/100<i style="background:linear-gradient(90deg,#FF5E5B 16%,#ffffff33 16%)"></i></div>
+<div id="fact" class="ov"><b>CAT FACT</b><div>Cat claws curve backwards,<br>so cats climb down tail first.</div>
+  <svg width="620" height="220" viewBox="0 0 620 220">
+    <g transform="translate(150 110)"><path d="M-70 -60 Q40 -60 60 40 Q20 0 -70 -10 Z" fill="#FFF" stroke="#17131C" stroke-width="7" stroke-linejoin="round"/>
+      <path d="M-40 -30 Q20 -30 30 10" fill="none" stroke="#FF5E5B" stroke-width="6" stroke-linecap="round"/><path d="M22 2 l10 14 l8 -16 z" fill="#FF5E5B"/></g>
+    <text x="150" y="208" text-anchor="middle" font-family="Inter" font-weight="900" font-size="30" fill="#17131C">HOOKED CLAW</text>
+    <path d="M300 50 V190" stroke="#8C7A64" stroke-width="20" stroke-linecap="round"/>
+    <g transform="translate(400 90)"><circle cy="-34" r="30" fill="#FF9F43" stroke="#17131C" stroke-width="6"/><path d="M-22 -58 l6 -22 l14 16 M22 -58 l-6 -22 l-14 16" fill="#FF9F43" stroke="#17131C" stroke-width="6" stroke-linejoin="round"/>
+      <ellipse cy="22" rx="34" ry="44" fill="#FF9F43" stroke="#17131C" stroke-width="6"/><path d="M0 62 q-10 40 10 60" fill="none" stroke="#17131C" stroke-width="10" stroke-linecap="round"/></g>
+    <path d="M520 40 V170" stroke="#FF5E5B" stroke-width="10" stroke-linecap="round"/><path d="M500 160 l20 30 l20 -30 z" fill="#FF5E5B"/>
+    <text x="440" y="208" text-anchor="middle" font-family="Inter" font-weight="900" font-size="30" fill="#17131C">TAIL FIRST</text>
+  </svg></div>
+<div id="growl" class="ov"></div>
+<script src="../cats.js"></script>
+<script src="../world.js"></script>
+<script src="../ep-common.js"></script>
+<script>
+const FAM = ['sage', 'pickles', 'bean', 'biscuit'];
+const LEDGE = { sage: 120, pickles: 300, bean: 780, biscuit: 960 };
+const RAIL = { sage: 640, pickles: 760, bean: 870, biscuit: 990 };
+const NOBELL = (n) => n === 'bean';
+const railCats = (t, z, face = 'scared', look = -.8) => FAM.map((n, j) => cat(n, { x: RAIL[n], y: 1170, s: .34, cam: z, face, look,
+  blink: blinkAt(t, j), tail: t * 2.4, breathe: t * 3, light: 'cool', noBell: NOBELL(n) })).join('');
+// climbing order down the cable: Sage first, then Pickles, Bean, Biscuit last (he's heaviest)
+const CLIMB = ['sage', 'pickles', 'bean', 'biscuit'];
+const SWAY = 26;
+const onCable = (n, y, t, z, s = .32, face = 'scared', look = .3) => cat(n, { x: cableX(y, t, SWAY), y, s, cam: z, face, look,
+  blink: blinkAt(t, CLIMB.indexOf(n)), tail: t * 3.2, breathe: t * 4, light: 'cool', noBell: NOBELL(n) });
+const FLASHES = [.5, 1.2, 1.9];
+
+const EPI = {
+  day: 16, beanNoBell: true,
+  shots: [
+    { scene: 'lens', cam: [[0, 540, 820, .6, 0], [1, 540, 780, .76, 0]] },                                                         // 0 HOOK stamp (dolly-in)
+    { scene: 'gal', cam: [[0, 640, 920, .56, 0], [.5, 480, 920, .6, 0], [1, -720, 1060, 1.15, -3]], grade: .55 },                   // 1 flashes, the mob looks up (creep → push)
+    { scene: 'hole', cam: [[0, 700, 1300, .6, 0], [.08, 1180, 1600, 1.5, 8], [1, 1180, 1610, 1.62, 8]], shake: 1, shakeAt: .2, pulse: true, growl: { text: 'CRASH!', at: .1, until: 1.4, top: 360, size: 150 } }, // 2 PEAK
+    { scene: 'hole', cam: [[0, 1180, 1580, 1.9, -6], [1, 1180, 1570, 2.05, -6]], pulse: true, grade: .75 },                       // 3 pause: eyes at the top of the stairs
+    { scene: 'out', cam: [[0, 600, -380, .78, 0], [.25, 640, -250, .74, 0], [1, 720, 560, .68, 0]], grade: .45 },                   // 4 tilt down the tower
+    { scene: 'out', cam: [[0, 840, 900, 1.45, -3], [1, 850, 930, 1.55, 3]], fact: true, grade: .35 },                              // 5 RELEASE: fact (orbit)
+    { scene: 'rock', cam: [[0, 0, 1250, .62, 0], [.15, 120, 1280, .66, 0], [1, 420, 1330, .88, 2]], grade: .5 },                  // 6 RE-HOOK: untied boat (pan)
+    { scene: 'rock', cam: [[0, 640, 1320, 1.0, 0], [1, 690, 1310, 2.7, 0]], grade: .55, growl: { text: '"Bean?"', at: 2.7, until: 4.4, color: '#C8FFB8', top: 330, size: 120 } }, // 7 CLIFFHANGER: push-in to the radio
+    { scene: 'end', cam: [[0, 540, 960, 1, 0], [1, 540, 960, 1, 0]] },
+    { scene: 'sub', cam: [[0, 540, 1000, 1.06, 0], [1, 540, 960, 1, 0]] },
+  ],
+  card: {
+    title: 'WHAT SHOULD THEY DO?',
+    a: ['ROW TO THE', 'FAR LIGHT'], b: ['ANSWER THE', 'RADIO'],
+    artA: (t) => `<circle cx="282" cy="640" r="${30 + 20 * (Math.sin(t * 5) > 0)}" fill="#FFF6C8" opacity=".9"/>
+      <path d="M90 700 Q282 660 480 700" fill="none" stroke="#9FC3FF" stroke-width="6" opacity=".6"/>
+      ${rowboat(282, 980, .78, 1, 1, cat('sage', { x: 0, y: -40, s: .38, face: 'determined', blink: blinkAt(t, 1), tail: t * 3 }), t)}`,
+    artB: (t) => `${radioProp(797, 820, 1.1, 1, 1, t)}
+      ${cat('bean', { x: 797, y: 1130, s: .5, face: 'scared', blink: blinkAt(t, 2), tail: t * 2, noBell: true })}`,
+  },
+  world(i, sh, t, lt, k, z, d) {
+    if (sh.scene === 'gal') {
+      const flash = bumpAt(lt, FLASHES, 5);
+      const mob = clamp((lt - .6) / 1.8);
+      const front = railCats(t, z, 'scared', lt < 2 ? .3 : -.9);
+      return lanternGallery(t, z, { beam: -1.0 + .05 * Math.sin(t), mob, walk: .1 * mob, flash: 0, front }) +
+        `<rect x="-3000" y="-3000" width="8000" height="8000" fill="#FFF6C8" opacity="${.55 * flash}"/>`;
+    }
+    if (sh.scene === 'hole') {
+      const rise = i === 2 ? easeOut(clamp((lt - .4) / 3.2)) : 1;
+      const back = i === 2 ? easeOut(clamp((lt - .3) / 1)) : 1;
+      const front = ['sage', 'pickles', 'bean', 'biscuit'].map((n, j) => cat(n, { x: 930 + j * 150 + 40 * back, y: 1900 + (j % 2) * 30 - 30 * back, s: .48, cam: z,
+        face: 'scared', look: .9, blink: blinkAt(t, j), tail: t * 5, breathe: t * 6, light: 'red', noBell: NOBELL(n) })).join('');
+      return lighthouseMapRoom(t, z, { rise, lamp: .6 + .3 * Math.sin(t * 7), front });
+    }
+    if (sh.scene === 'out') {
+      let front = '';
+      if (i === 4) {
+        front = CLIMB.map((n, j) => {
+          const p = clamp((lt - .2 - j * .45) / 2.4);
+          if (p <= 0) return '';
+          const y = lerp(-520, 1000 - j * 190, ease(p));
+          return onCable(n, y, t, z, .42);
+        }).join('');
+      } else {
+        front = CLIMB.map((n, j) => onCable(n, n === 'biscuit' ? 960 + 50 * k : 1250 + (3 - j) * 170 + 30 * k, t, z, .32, n === 'biscuit' ? 'determined' : 'scared', .2)).join('');
+      }
+      return lighthouseOutside(t, z, { sway: SWAY, arms: i === 4 ? clamp((lt - 2.4) / 1) : 1, flash: 0, front });
+    }
+    if (sh.scene === 'lens') {
+      const front = FAM.map((n, j) => cat(n, { x: LEDGE[n], y: 1060, s: .5, cam: z, face: n === 'sage' ? 'determined' : 'scared', look: j < 2 ? .5 : -.5,
+        blink: blinkAt(t, j), tail: t * 4, breathe: t * 3, light: 'warm', noBell: NOBELL(n) })).join('');
+      return lighthouseLens(t, z, { on: .55 + .45 * bumpAt(lt, [1.4, 2.0, 2.6], 6), front });
+    }
+    // rock landing + boat + radio
+    const talk = i === 7 ? clamp((lt - .5) / .2) : 0;
+    const inBoat = radioProp(-30, -95, .55, z, talk, t);
+    const front = i === 6 ? FAM.map((n, j) => {
+      const land = clamp((lt - j * .25) / .5);
+      return cat(n, { x: -260 + j * 170, y: lerp(1300, 1590, back(land)), s: .5, cam: z, face: lt > 1.6 ? 'scared' : 'determined', look: .9,
+        blink: blinkAt(t, j), tail: t * 3, breathe: t * 4, light: 'cool', noBell: NOBELL(n) });
+    }).join('') : '';
+    return rockLanding(t, z, { boat: { x: 700, y: 1420, rock: 1 }, inBoat, rope: 1, front, farFlash: bumpAt(lt, [2.2], 6) * (i === 6 ? 1 : 0) });
+  },
+};
+runEpisode(EPI);
+</script></body></html>

@@ -694,4 +694,89 @@ function lampTimer(t, z, o = {}) {
   return s + front;
 }
 
-if (typeof module !== 'undefined') module.exports = { STAGE_DEFS, eyeShine, biscuitRear, extNight, bedroom, doorScene, pov, blinkAt, colanderProp, roofNight, atticNight, atticHatch, shadowCat, atticWindowSea, bellProp, hatchOpen, shamblerInHatch, torchProp, torchBeam, alleyNight, beachNight, rowboat, lighthouseDoor, humanHand, lighthouseHall, lighthouseMapRoom, keyRing, lighthouseLens, lanternGallery, goldKey, lampTimer };
+// ---- Day 16: down the outside of the lighthouse ----
+// The tower seen from the side at night: red/white stripes (x 240..840), lantern gallery + railing at y≈-300,
+// the lamp cable hanging from the rail (x≈800) down to the rocks at y≈1900, sea below. o.flash 0..1 lamp burst,
+// o.sway = cable swing (px), o.front on top (cats on the cable), o.arms 0..1 Shambler arms reaching over the rail.
+function lighthouseOutside(t, z, o = {}) {
+  const { flash = 0, sway = 0, front = '', arms = 0 } = o;
+  const cab = (y) => 800 + sway * Math.sin(t * 2.1) * clamp((y + 300) / 2200);
+  let s = skyGrad('skyO', '#060A1E', '#2A1840', '#7A2E44') + `
+    <rect x="-2000" y="-2400" width="5200" height="5600" fill="url(#skyO)"/>
+    ${Array.from({length: 46}, (_, i) => `<circle cx="${(i * 397) % 4400 - 1600}" cy="${(i * 263) % 2400 - 2200}" r="${1.5 + i % 3}" fill="#fff" opacity="${.3 + .3 * Math.sin(t * 2 + i)}"/>`).join('')}
+    <circle cx="-500" cy="-900" r="260" fill="url(#moon)"/><circle cx="-500" cy="-900" r="70" fill="#F3F7FF"/>
+    <rect x="-2000" y="1650" width="5200" height="1600" fill="#13204A"/>
+    ${Array.from({length: 24}, (_, i) => `<path d="M${-1800 + ((i * 331 + t * 30) % 4800)} ${1680 + (i % 8) * 40} q30 -10 60 0 t60 0" fill="none" stroke="#9FC3FF" stroke-width="${3 / z * 1.2}" opacity=".35"/>`).join('')}
+    <path d="M1500 1660 Q2000 1600 2600 1640 V1670 H1500 Z" fill="#0B0A1C"/>
+    <circle cx="2100" cy="1610" r="${8 + 4 * Math.sin(t * 3)}" fill="#FFF6C8" opacity=".8"/>`;
+  // tower
+  s += `<path d="M300 2000 L360 -260 H720 L780 2000 Z" fill="#E8E2D6" ${st(z)}/>
+    ${[0, 1, 2, 3, 4].map(i => { const y0 = -60 + i * 420, y1 = y0 + 210, w0 = 360 - (y0 + 260) * .026, w1 = 360 - (y1 + 260) * .026;
+      return `<path d="M${540 - 180 - (y0 + 260) * .026} ${y0} H${540 + 180 + (y0 + 260) * .026} L${540 + 180 + (y1 + 260) * .026} ${y1} H${540 - 180 - (y1 + 260) * .026} Z" fill="#E63946"/>`; }).join('')}
+    <path d="M300 2000 L360 -260 H720 L780 2000 Z" fill="none" ${st(z)}/>
+    <path d="M700 -200 L760 1980" stroke="#FFFFFF" stroke-width="${10 / z}" opacity=".15"/>
+    ${[380, 980, 1500].map(y => `<rect x="500" y="${y}" width="80" height="120" rx="40" fill="#2A2140" ${st(z, .7)}/>`).join('')}
+    <!-- lantern room + gallery -->
+    <circle cx="540" cy="-560" r="${240 + 260 * flash}" fill="#FFF6C8" opacity="${.25 + .5 * flash}"/>
+    <rect x="390" y="-760" width="300" height="420" rx="30" fill="${flash > .2 ? '#FFF3C2' : '#E8D48A'}" ${st(z)}/>
+    <path d="M440 -760 V-340 M540 -760 V-340 M640 -760 V-340" stroke="#B88A3A" stroke-width="14"/>
+    <path d="M360 -760 L540 -900 L720 -760 Z" fill="#2A2140" ${st(z)}/>
+    <rect x="240" y="-300" width="600" height="50" fill="#5C5470" ${st(z)}/>
+    ${Array.from({length: 7}, (_, i) => `<rect x="${262 + i * 92}" y="-470" width="16" height="175" fill="#5C5470" ${st(z, .5)}/>`).join('')}
+    <rect x="232" y="-490" width="616" height="26" rx="12" fill="#8C7A64" ${st(z)}/>`;
+  if (arms > 0) s += [380, 520, 650].map((x, i) => { const r = clamp(arms * 1.5 - i * .25);
+    return `<path d="M${x} -470 q${10 * Math.sin(t * 5 + i)} ${-40 * r} ${30 + 20 * Math.sin(t * 4 + i)} ${-90 * r}" stroke="${INK}" stroke-width="${28 + 2 * ow(z)}" stroke-linecap="round" fill="none" opacity="${r}"/>
+      <path d="M${x} -470 q${10 * Math.sin(t * 5 + i)} ${-40 * r} ${30 + 20 * Math.sin(t * 4 + i)} ${-90 * r}" stroke="${PAL.zombie}" stroke-width="28" stroke-linecap="round" fill="none" opacity="${r}"/>`; }).join('');
+  // the cable
+  s += `<path d="M800 -480 Q${cab(700) + 40} 700 ${cab(1900)} 1900" fill="none" stroke="${INK}" stroke-width="${18 + 2 * ow(z)}" stroke-linecap="round"/>
+    <path d="M800 -480 Q${cab(700) + 40} 700 ${cab(1900)} 1900" fill="none" stroke="#3A3348" stroke-width="18" stroke-linecap="round"/>
+    <path d="M-400 2000 Q100 1820 460 1900 Q800 1840 1200 1960 Q1600 1900 2200 2000 V3300 H-400 Z" fill="#1E1A28" ${st(z)}/>`;
+  return s + front;
+}
+// Where a cat on the lighthouse cable sits at world y (so episodes can hang cats on it).
+const cableX = (y, t, sway = 0) => { const k = clamp((y + 480) / 2380); return lerp(800, 800 + sway * Math.sin(t * 2.1), k) + 80 * k * (1 - k); };
+
+// A small battered walkie-talkie radio (Day 16). talk 0..1 = crackle (dial glow, red LED, sound arcs).
+function radioProp(x, y, s, z, talk = 0, t = 0) {
+  const o = OUTLINE / (s * z), k = `stroke="${INK}" stroke-width="${o}" stroke-linejoin="round" stroke-linecap="round"`;
+  const led = talk > 0 && Math.sin(t * 14) > 0 ? '#FF5E5B' : '#5A2230';
+  return `<g transform="translate(${x} ${y}) scale(${s}) rotate(${talk * 3 * Math.sin(t * 40)})">
+    <rect x="30" y="-210" width="18" height="130" rx="9" fill="#3A3348" ${k}/>
+    <rect x="-80" y="-100" width="160" height="220" rx="26" fill="#F2B544" ${k}/>
+    <rect x="-56" y="-76" width="112" height="60" rx="10" fill="${talk > 0 ? '#C8FFB8' : '#5E7F55'}" ${k}/>
+    <path d="M-44 -46 ${Array.from({length: 9}, (_, i) => `L${-44 + i * 11} ${-46 + (talk > 0 ? 14 * Math.sin(t * 30 + i * 2) : 0)}`).join(' ')}" fill="none" stroke="#17131C" stroke-width="4"/>
+    ${[0, 1, 2, 3].map(r => `<path d="M-50 ${16 + r * 22} H50" stroke="#17131C" stroke-width="7" stroke-linecap="round"/>`).join('')}
+    <circle cx="-56" cy="-122" r="12" fill="${led}" ${k}/>
+    ${talk > 0 ? [0, 1, 2].map(r => `<path d="M${100 + r * 34} -60 q${20 + r * 8} 50 0 100" fill="none" stroke="#C8FFB8" stroke-width="10" stroke-linecap="round" opacity="${talk * (.4 + .6 * (Math.sin(t * 9 - r) > 0))}"/>`).join('') : ''}
+  </g>`;
+}
+
+// Foot of the lighthouse rock at sea level (Day 16): tower base on the left, wet rocks in front (y>1500),
+// the rowing boat tied (or not) to an iron ring; the far shore with its light on the horizon.
+// o.boat {x, y, rock}; o.inBoat = SVG inside the hull; o.rope 0..1 the loose rope drifting; o.front on top.
+function rockLanding(t, z, o = {}) {
+  const { boat = { x: 700, y: 1420, rock: 1 }, inBoat = '', rope = 1, front = '', farFlash = 0 } = o;
+  let s = skyGrad('skyR', '#060A1E', '#1C1840', '#3E2752') + `
+    <rect x="-2000" y="-1400" width="5200" height="4800" fill="url(#skyR)"/>
+    ${Array.from({length: 40}, (_, i) => `<circle cx="${(i * 397) % 4400 - 1600}" cy="${(i * 211) % 1500 - 600}" r="${1.5 + i % 3}" fill="#fff" opacity="${.3 + .3 * Math.sin(t * 2 + i)}"/>`).join('')}
+    <rect x="-2000" y="1000" width="5200" height="2400" fill="#13204A"/>
+    <path d="M500 1000 Q1100 950 1900 990 V1010 H500 Z" fill="#0B0A1C" ${st(z, .6)}/>
+    <circle cx="1300" cy="975" r="${8 + 40 * farFlash}" fill="#FFF6C8" opacity="${.5 + .5 * farFlash}"/>
+    ${Array.from({length: 26}, (_, i) => `<path d="M${-1800 + ((i * 331 + t * 40) % 4800)} ${1030 + (i % 9) * 50} q30 -10 60 0 t60 0" fill="none" stroke="#9FC3FF" stroke-width="${3 / z * 1.2}" opacity=".4"/>`).join('')}
+    <!-- tower base -->
+    <path d="M-900 1500 L-760 -1400 H120 L260 1500 Z" fill="#E8E2D6" ${st(z)}/>
+    ${[-1200, -500, 200, 900].map(y => `<path d="M${-760 - (y + 1400) * .048} ${y} H${120 + (y + 1400) * .048} L${120 + (y + 350 + 1400) * .048} ${y + 350} H${-760 - (y + 350 + 1400) * .048} Z" fill="#E63946"/>`).join('')}
+    <path d="M-900 1500 L-760 -1400 H120 L260 1500 Z" fill="none" ${st(z)}/>
+    <path d="M100 -1400 L240 1490" stroke="#FFFFFF" stroke-width="${12 / z}" opacity=".2"/>
+    <circle cx="300" cy="1330" r="34" fill="none" stroke="${INK}" stroke-width="${16 + 2 * ow(z)}"/><circle cx="300" cy="1330" r="34" fill="none" stroke="#8E8E99" stroke-width="16"/>`;
+  // the loose rope: from the boat's bow, drifting in the water (not tied)
+  const bx = boat.x - 200 * (boat.s || 1), by = boat.y - 40;
+  s += `<path d="M${bx} ${by} Q${bx - 120} ${by + 80 + 10 * Math.sin(t * 2)} ${bx - 260 - 30 * rope} ${by + 50 + 20 * Math.sin(t * 1.7)}" fill="none" stroke="${INK}" stroke-width="${12 + 2 * ow(z)}" stroke-linecap="round"/>
+    <path d="M${bx} ${by} Q${bx - 120} ${by + 80 + 10 * Math.sin(t * 2)} ${bx - 260 - 30 * rope} ${by + 50 + 20 * Math.sin(t * 1.7)}" fill="none" stroke="#D9C48A" stroke-width="12" stroke-linecap="round"/>`;
+  s += rowboat(boat.x, boat.y, boat.s || 1, z, boat.rock ?? 1, inBoat, t);
+  s += `<path d="M-2000 1560 Q-1200 1480 -500 1540 Q100 1470 420 1560 Q700 1620 1000 1600 Q1500 1560 3200 1660 V3400 H-2000 Z" fill="#2A2232" ${st(z)}/>
+    ${[[-700, 1540], [-200, 1520], [360, 1570], [900, 1610]].map(([x, y]) => `<path d="M${x - 90} ${y + 10} Q${x} ${y - 50} ${x + 90} ${y + 10}" fill="#3A3046" ${st(z, .8)}/><path d="M${x - 40} ${y - 18} q30 -10 50 0" fill="none" stroke="#9FC3FF" stroke-width="${5 / z}" opacity=".5"/>`).join('')}`;
+  return s + front;
+}
+
+if (typeof module !== 'undefined') module.exports = { STAGE_DEFS, eyeShine, biscuitRear, extNight, bedroom, doorScene, pov, blinkAt, colanderProp, roofNight, atticNight, atticHatch, shadowCat, atticWindowSea, bellProp, hatchOpen, shamblerInHatch, torchProp, torchBeam, alleyNight, beachNight, rowboat, lighthouseDoor, humanHand, lighthouseHall, lighthouseMapRoom, keyRing, lighthouseLens, lanternGallery, goldKey, lampTimer, lighthouseOutside, cableX, radioProp, rockLanding };
