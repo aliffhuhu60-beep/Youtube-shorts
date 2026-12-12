@@ -1,7 +1,7 @@
 ARAHAN KHAS SIRI: "Gravity City" (Bandar Menara Jam Terbalik)
 
 Arahan ini HANYA untuk siri Gravity City di channel Wondrift. Jangan gunakan gaya, watak, suara atau format siri ini dalam siri lain, dan jangan bawa apa-apa dari siri lain (contoh: Cat Apocalypse) ke sini, kecuali Aliff mengarahkannya. Garis merah dalam CLAUDE.md tetap terpakai.
-Sumber gaya: "Analisis Gaya Visual & Panduan Prompt Animasi" dan "Papan Cerita & Skrip 1 Minit – Bandar Menara Jam Terbalik" (diberi oleh Aliff, 12 Dis 2026).
+Sumber gaya: "Analisis Gaya Visual & Panduan Prompt Animasi" dan "Papan Cerita & Skrip 1 Minit – Bandar Menara Jam Terbalik" (diberi oleh Aliff, 12 Dis 2026), dinaik taraf mengikut video rujukan yang Aliff beri pada hari yang sama (Bahagian 8 mengatasi Bahagian 2, 4 dan 6 jika bercanggah).
 
 1. KONSEP
 - Bandar fantasi dengan peraturan ajaib: setiap kali seseorang menipu, graviti badannya berkurang 1%. Penipu tegar terapung terbalik di siling kubah kaca dan diikat pada batu bata.
@@ -43,3 +43,13 @@ Sumber gaya: "Analisis Gaya Visual & Panduan Prompt Animasi" dan "Papan Cerita &
 - Setiap episod: shorts/series-gravity-city/epNN/ (script.txt, captions.js, sound.py, scene.html, mix.mp3, final.mp4).
 - QA satu bingkai setiap shot sebelum render penuh.
 - Tiada jadual automatik untuk siri ini melainkan Aliff menetapkannya.
+
+8. NAIK TARAF GAYA v2 (diluluskan Aliff, 12 Dis 2026) — MENGATASI bahagian di atas jika bercanggah
+Analisis video rujukan: kita ambil ciri GENRE sahaja (dunia 3D sebenar + watak 2D, sinematik, sari kata satu perkataan). Jangan tiru watak, bandar bulat, butang merah, cerita atau aset video rujukan itu.
+- Dunia 3D sebenar dengan perspektif kamera (enjin sendiri: engine3d.js + world3d.js). Kabus mengikut jarak, depth-of-field (latar jauh kabur pada shot dekat), bayang lembut, langit gradien, silau matahari / sinar cahaya pada siang, bintang + gerhana ambar pada malam.
+- Watak 2D billboard (people.js v2): kepala bulat besar, garis luar ~7px, rambut/topi/cermin mata/corak baju/lutut, garisan "boil" goyang tangan (penapis wobble, tukar 12 kali sesaat). Pose snappy 12fps.
+- Rentak: ~20–25 shot setiap episod (satu shot setiap 2–3 saat), setiap shot ada tujuan: crash-dive dari langit, close-up prop (contoh: tolok graviti), worm's-eye, pandangan dari bawah kubah, bird's-eye, vertigo tangga, over-the-shoulder, freeze-frame. Dissolve pendek (0.3 s) hanya untuk peralihan masa/tempat; selebihnya hard cut.
+- Pita mulut Arif kekal sepanjang episod sehingga babak dia mengoyakkannya (kesinambungan).
+- Sari kata: SATU perkataan setiap kali, huruf asal (sentence case, bukan huruf besar semua), putih Inter Black ~84px dengan garis hitam tebal, y≈1240, pop kecil. Tiada perkataan emas.
+- Gred akhir: vignette, bijian filem halus, tona sejuk siang / ungu malam, denyut merah untuk bahaya, warna ungu mimpi untuk babak bayangan.
+- Fail: ep01/scene.html ialah templat rujukan v2 (versi 2.5D lama disimpan sebagai ep01/scene_v1_2p5d.html; city.js hanya untuk versi lama).
