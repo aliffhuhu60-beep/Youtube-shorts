@@ -23,6 +23,11 @@ Channel: Wondrift (`UCO8v8jQ9nmlJ-igC-THuZdw`), playlist `PLZNG7U0wk7sY`.
 Jika tugasan 18:37 ET gagal (biasanya `quotaExceeded`; kuota dikira semula 03:00 ET / 16:00 MYT), tugasan berjadual
 **03:07 ET** mengambil alih tanpa bertanya: kira undian sebaik kuota pulih, hasilkan Day N+1 dan **jadualkan** ke 00:00 ET yang akan datang.
 Ia berhenti senyap jika episod sudah dijadualkan (`publish_at` C<N> pada masa hadapan), `day<N+1>/upload.json` sudah wujud, atau tracker sudah ada C<N+1>.
+**Juga berhenti senyap jika C<N> terbit pada 00:00 ET hari ini (tarikh New York sama dengan hari ini).** Pada 03:07 ET episod
+00:00 ET itu sentiasa sudah lepas, jadi semakan `publish_at` sahaja tidak cukup: episod yang terbit hari ini bermaksud slot
+hari ini sudah diisi, undiannya baru ~3 jam, dan C<N+1> ialah kerja tugasan 18:37 ET hari ini. Sandaran hanya bertindak bila
+episod terkini terbit **sebelum** hari ini di New York (tugasan 18:37 ET semalam benar-benar gagal).
+(Ditambah 13 Dis 2026 oleh sandaran 03:07 ET: C16 terbit 13 Dis 00:00 ET, jadi C17 ditinggalkan untuk 18:37 ET.)
 Selepas ia berjalan, tugasan 18:37 ET hari itu akan berhenti senyap (C<N+1> belum public), dan jadual biasa bersambung keesokannya.
 
 ## 18:37 ET — decide & produce Day N+1
