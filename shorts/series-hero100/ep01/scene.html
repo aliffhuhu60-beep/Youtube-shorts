@@ -1,0 +1,381 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- "My 100 Hours" ep01 — long-form 16:9. Shots follow STORYBOARD.md; times are VO-source seconds mapped by vt(). -->
+<style>
+  html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+  #st{position:absolute;inset:0}
+  #grade,#grain{position:absolute;inset:0;pointer-events:none}
+</style></head>
+<body>
+<svg id="st" xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+<canvas id="grade" width="1920" height="1080"></canvas>
+<canvas id="grain" width="960" height="540" style="width:1920px;height:1080px"></canvas>
+<script>window.ENGINE_SIZE = [1920, 1080];</script>
+<script src="../../../tools/engine3d.js"></script>
+<script src="../rig.js"></script>
+<script src="../city.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const lerp = (a, b, k) => a + (b - a) * k, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ease = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2, easeOut = (x) => 1 - Math.pow(1 - x, 3), easeIn = (x) => x * x * x;
+const back = (x) => { const c = 1.8; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const snap = (t, f = 12) => Math.floor(t * f) / f;
+const blinkAt = (t, o) => ((t * .7 + o) % 3.3) < .1 ? 1 : 0;
+const K = .0058;                       // char units → metres (300 u ≈ 1.75 m)
+
+// ---------- timeline: VO-source seconds → video seconds (1 s pad + silent inserts) ----------
+const PAD = 1, INSERTS = [[140.5, 8], [157.8, 4], [205.0, 4]], VO_END = 259.13, END = VO_END + PAD + 16 + 10.5;
+const vt = (vo) => vo + PAD + INSERTS.filter(([a]) => vo >= a).reduce((s, [, d]) => s + d, 0);
+
+// ---------- worlds ----------
+const W = {}; for (const k in LOOKS) { W[k] = buildCity(k); W[k].base = W[k].faces.length; }
+const BROKEN = (() => { const S = buildCity('storm'); S.faces = S.faces.filter(f => !(f.pts.every(p => p[0] > 196 && p[0] < 264 && Math.abs(p[2]) < 6 && p[1] > 8 && p[1] < 11))); bridge(S, S.L, true); S.base = S.faces.length; return S; })();
+const ROOM = (() => { const S = new Scene3({ fog: '#F3E6D3', amb: .72, dif: .3, sun: [-.4, .8, .4], fogDist: 80, fogMax: .2, inkW: 1.6 });
+  S.box(0, -.2, 0, 8, .2, 6, '#B08968', 0, { line: false });                                   // floor
+  S.face([[-4, 0, -3], [4, 0, -3], [4, 3.2, -3], [-4, 3.2, -3]], '#F2D7B6', { n: [0, 0, 1], layer: 0 });   // back wall
+  S.face([[-4, 0, -3], [-4, 0, 3], [-4, 3.2, 3], [-4, 3.2, -3]], '#E9C9A3', { n: [1, 0, 0], layer: 0 });
+  S.face([[1, 1.1, -2.98], [3.4, 1.1, -2.98], [3.4, 2.7, -2.98], [1, 2.7, -2.98]], '#9CC8EE', { n: [0, 0, 1], emissive: true, bias: -.1 });  // window
+  S.box(-2.6, 0, -1.6, 2.4, .6, 2.6, '#60A5FA', 0, { top: '#F8FAFC' });                       // bed
+  S.box(.4, 0, -2.6, 1.8, .8, .8, '#8B5E3C');                                                  // desk
+  S.box(-3.9, 1.2, 1, .1, .9, 1.6, '#111827');                                                 // TV on side wall
+  S.base = S.faces.length; return S; })();
+
+const SH_CROWD = ['#F9A8D4', '#93C5FD', '#FCD34D', '#A7F3D0', '#C4B5FD', '#FDBA74', '#CBD5E1', '#99F6E4', '#FCA5A5'];
+const crowd = (cx, cz, n, rx, rz, o = {}) => Array.from({length: n}, (_, i) => ({ p: [cx + (((i * 37) % 97) / 97 - .5) * rx * 2, .3, cz + (((i * 53) % 89) / 89 - .5) * rz * 2],
+  o: { kind: 'person', shirt: SH_CROWD[i % 9], hair: ['short', 'bob', 'bald', 'short'][i % 4], hairCol: ['#2B2622', '#7C4A1E', '#C2A26B', '#1F2937'][i % 4], hat: i % 6 === 0 ? 'beanie' : null, ...o(i) } }));
+
+// ---------- per-frame helpers ----------
+let T = 0;
+function camKey(c, k) {
+  if (c.length === 1) return c[0].slice(1);
+  let i = 0; while (i < c.length - 2 && k > c[i + 1][0]) i++;
+  const [k0, p0, t0, f0] = c[i], [k1, p1, t1, f1] = c[i + 1], e = ease(clamp((k - k0) / (k1 - k0 || 1)));
+  return [v3.lerp(p0, p1, e), v3.lerp(t0, t1, e), lerp(f0, f1, e)];
+}
+function sky(L, cam, o = {}) {
+  let s = `<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${L.skyTop}"/><stop offset=".62" stop-color="${L.skyMid}"/><stop offset="1" stop-color="${L.skyBot}"/></linearGradient></defs><rect width="1920" height="1080" fill="url(#sk)"/>`;
+  const yaw = Math.atan2(cam.fwd[0], cam.fwd[2]), pitch = Math.asin(clamp(cam.fwd[1], -1, 1));
+  const horizon = 540 + Math.tan(pitch) * cam.f;
+  if (L.night) s += Array.from({length: 120}, (_, i) => { const x = ((i * 397 - yaw * 900) % 1920 + 1920) % 1920, y = (i * 211) % 1080 - (540 - horizon) * .2; return y < horizon ? `<circle cx="${x}" cy="${y}" r="${1 + i % 3}" fill="#fff" opacity="${.25 + .3 * Math.abs(Math.sin(T * 1.5 + i))}"/>` : ''; }).join('');
+  // sun / eclipse
+  const sp = v3.add(cam.pos, v3.mul(v3.norm(o.sunDir || L.sun), 900)), c = toCam(cam, sp);
+  if (c[2] > 0) { const x = 960 + c[0] * cam.f / c[2], y = 540 - c[1] * cam.f / c[2];
+    if (S_LOOK === 'night' || o.eclipse) s += `<g transform="translate(${x} ${y})"><circle r="420" fill="url(#ambGlow)" opacity=".55"/><circle r="150" fill="#06051A"/><circle r="150" fill="none" stroke="#F59E0B" stroke-width="16" filter="url(#bloomBig)"/><circle r="150" fill="none" stroke="#FFE7A3" stroke-width="5"/></g>`;
+    else if (!L.night) s += `<circle cx="${x}" cy="${y}" r="520" fill="url(#sunGlow)"/>` + (S_LOOK !== 'storm' ? Array.from({length: 7}, (_, i) => { const a = 1.2 + i * .25 + .02 * Math.sin(T); return `<path d="M${x} ${y} L${x + Math.cos(a) * 3000 - 120} ${y + Math.sin(a) * 3000} L${x + Math.cos(a) * 3000 + 120} ${y + Math.sin(a) * 3000}Z" fill="#FFFFFF" opacity=".045"/>`; }).join('') : '');
+    else s += `<circle cx="${x}" cy="${y}" r="380" fill="url(#ambGlow)" opacity=".35"/>`; }
+  // clouds (parallax with yaw), drift with time
+  if (S_LOOK !== 'storm') for (let i = 0; i < 9; i++) { const x = ((i * 520 + T * (6 + i) - yaw * 1400) % 3200 + 3200) % 3200 - 600, y = horizon - 160 - (i % 4) * 90, sc = .7 + (i % 3) * .4;
+    const col = L.night ? '#2E2A63' : S_LOOK === 'golden' ? '#FFE0B8' : S_LOOK === 'dusk' ? '#F2A0A8' : '#FFFFFF';
+    s += `<g transform="translate(${x} ${y}) scale(${sc})" opacity="${L.night ? .55 : .9}"><ellipse rx="150" ry="38" fill="${col}"/><ellipse cx="-60" cy="-22" rx="70" ry="44" fill="${col}"/><ellipse cx="40" cy="-34" rx="80" ry="52" fill="${col}"/><ellipse cx="0" cy="18" rx="160" ry="20" fill="#000" opacity=".05"/></g>`; }
+  else s += Array.from({length: 6}, (_, i) => `<ellipse cx="${((i * 420 + T * 30) % 2600) - 300}" cy="${horizon - 300 + (i % 3) * 60}" rx="360" ry="70" fill="#0B1022" opacity=".7"/>`).join('');
+  return s;
+}
+let S_LOOK = 'noon';
+// render a 3D world view with actors. A = [{p, o, bias}] (o = char options; scale handled here)
+function world(look, cam, A = [], o = {}) {
+  const S = o.scene || W[look]; S_LOOK = look; CURCAM = cam;
+  S.faces.length = S.base; S.sprites = [];
+  if (!o.noLife) addLife(S, T, { near: o.near || cam.target || [0, 0, 0], ...(o.life || {}) });
+  if (S.boards) addBoards(S, T, o.arts || {});
+  if (o.extra) o.extra(S);
+  // clock hands on the tower face
+  if (!o.scene || o.scene === BROKEN) S.sprite([0, 46.5, 4.62], (sx, sy, k) => { const r = 2.6 * k; return r < 4 ? '' : `<path d="M${sx} ${sy} L${sx + Math.sin(T * .2) * r * .55} ${sy - Math.cos(T * .2) * r * .55} M${sx} ${sy} L${sx + Math.sin(T * 2) * r * .8} ${sy - Math.cos(T * 2) * r * .8}" stroke="#121018" stroke-width="${Math.max(2, .16 * k)}" stroke-linecap="round"/><circle cx="${sx}" cy="${sy}" r="${.2 * k}" fill="#DC2626"/>`; }, { bias: -.5 });
+  for (const a of A) S.sprite(a.p, (sx, sy, k) => char({ x: sx, y: sy, s: k * K * (a.o.k || 1), wob: 'wob', ...a.o }), { bias: a.bias || 0 });
+  const L = S.L || LOOKS[look];
+  const sk = o.noSky ? (o.bg || '') : sky(L, cam, o);
+  return sk + S.render(cam, { dofFar: o.dof || 1e9, blur: o.dof ? 1 : 0 });
+}
+const cam = (p, t, f) => { const c = makeCam(p, t, f); c.target = t; return c; };
+
+// ---------- 2D overlays ----------
+const rain = (k = 1, tilt = .25) => Array.from({length: Math.floor(160 * k)}, (_, i) => { const x = (i * 131 + T * 300 * tilt) % 2100 - 90, y = ((i * 287 + T * 2200) % 1300) - 120; return `<path d="M${x} ${y} l${-32 * tilt} 64" stroke="#C7D7FF" stroke-width="2.4" opacity="${.25 + (i % 3) * .12}"/>`; }).join('');
+const speed = (n = 30, col = '#fff') => Array.from({length: n}, (_, i) => { const y = (i * 97) % 1080, x = ((i * 613 - T * 4200) % 2400 + 2400) % 2400 - 200; return `<path d="M${x} ${y} h${200 + (i % 4) * 120}" stroke="${col}" stroke-width="${3 + i % 3}" opacity=".5" stroke-linecap="round"/>`; }).join('');
+const radial = (cx = 960, cy = 540, n = 40, op = .45) => Array.from({length: n}, (_, i) => { const a = i / n * Math.PI * 2 + i * .3, r0 = 300 + (i * 53 % 200) + ((T * 900) % 300); return `<path d="M${cx + Math.cos(a) * r0} ${cy + Math.sin(a) * r0} L${cx + Math.cos(a) * (r0 + 500)} ${cy + Math.sin(a) * (r0 + 500)}" stroke="#fff" stroke-width="5" opacity="${op}"/>`; }).join('');
+const flash = (lt, at, col = '#fff', d = .25) => lt >= at && lt < at + d ? `<rect width="1920" height="1080" fill="${col}" opacity="${1 - (lt - at) / d}"/>` : '';
+const ring = (cx, cy, r, w, op, col = '#FFF7CC') => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${col}" stroke-width="${w}" opacity="${op}"/>`;
+const wind = (n = 18) => Array.from({length: n}, (_, i) => { const y = (i * 71) % 1080, x = ((i * 397 + T * 2600) % 2400) - 300; return `<path d="M${x} ${y} q120 -20 260 0" fill="none" stroke="#E0E7FF" stroke-width="3" opacity=".35"/>`; }).join('');
+const smoke = (cx, cy, n, s = 1, col = '#1F1B2E') => Array.from({length: n}, (_, i) => { const a = i * 2.4, r = (40 + i * 18) * s, y = cy - ((T * 30 + i * 40) % 240) * s; return `<circle cx="${cx + Math.cos(a + T * .3) * r}" cy="${y}" r="${(70 + (i % 4) * 30) * s}" fill="${col}" opacity=".45"/>`; }).join('');
+function bigText(txt, y, size, col = '#fff', o = {}) { return `<text x="${o.x ?? 960}" y="${y}" text-anchor="${o.anchor || 'middle'}" font-family="Inter" font-weight="900" font-size="${size}" fill="${col}" stroke="#121018" stroke-width="${o.sw ?? size * .12}" paint-order="stroke" letter-spacing="${o.ls ?? 0}" ${o.extra || ''}>${txt}</text>`; }
+function hud(hour) { if (hour == null) return ''; const h = String(hour).padStart(2, '0');
+  return `<g transform="translate(60 54)"><rect width="250" height="66" rx="14" fill="#0B0F19" opacity=".72"/><circle cx="36" cy="33" r="17" fill="none" stroke="${hour >= 90 ? '#EF4444' : '#4ADE80'}" stroke-width="4"/><path d="M36 33 V22 M36 33 L44 38" stroke="${hour >= 90 ? '#EF4444' : '#4ADE80'}" stroke-width="4" stroke-linecap="round"/>
+    <text x="68" y="45" font-family="JetBrains Mono" font-weight="800" font-size="34" fill="#F8FAFC">HOUR ${h}</text></g>`; }
+// big wrist-watch close-up (2D prop) over a blurred background svg
+function watchCard(bg, txt, col, lt, o = {}) {
+  const on = o.blink ? (Math.floor(lt * 3) % 2 === 0) : true, sc = 1.25 + .12 * easeOut(clamp(lt / .4)) + lt * .015;
+  return `<g filter="url(#blurBig)">${bg}</g><rect width="1920" height="1080" fill="#000" opacity=".35"/>
+   <g transform="translate(960 560) scale(${sc}) rotate(${o.rot ?? -6})">
+    <path d="M-900 120 Q-300 60 -170 70 L170 70 Q300 60 900 140 L900 420 L-900 420Z" fill="${o.sleeve || '#DC2626'}" stroke="#121018" stroke-width="10"/>
+    <path d="M-180 -40 L180 -40 L200 90 L-200 90Z" fill="#FBFBFA" stroke="#121018" stroke-width="10"/>
+    <rect x="-170" y="-150" width="340" height="40" rx="10" fill="#1F2937" stroke="#121018" stroke-width="8"/><rect x="-170" y="110" width="340" height="40" rx="10" fill="#1F2937" stroke="#121018" stroke-width="8"/>
+    <rect x="-230" y="-130" width="460" height="260" rx="40" fill="#0B0F19" stroke="#121018" stroke-width="12"/>
+    <rect x="-200" y="-100" width="400" height="200" rx="24" fill="#030712"/>
+    ${on ? `<circle r="260" fill="${col}" opacity=".16"/><text y="48" text-anchor="middle" font-family="JetBrains Mono" font-weight="800" font-size="${o.size || 130}" fill="${col}" filter="url(#bloom)">${txt}</text>` : ''}
+    ${o.crack ? `<path d="M-200 -80 L-40 10 L-120 100 M-40 10 L60 -100 M-40 10 L120 60 L200 40" stroke="#E5E7EB" stroke-width="6" fill="none"/>` : ''}
+    ${o.label ? `<text y="-112" text-anchor="middle" font-family="Inter" font-weight="900" font-size="26" fill="#94A3B8">${o.label}</text>` : ''}
+   </g>`;
+}
+function tvCard(title, ticker, inner, lt, o = {}) {
+  return `<rect width="1920" height="1080" fill="${o.wall || '#2A2340'}"/><g transform="translate(960 520) scale(${1 + lt * .02})">
+    <rect x="-760" y="-430" width="1520" height="860" rx="30" fill="#0B0F19" stroke="#121018" stroke-width="14"/><rect x="-720" y="-390" width="1440" height="780" fill="${o.bg || '#1D4ED8'}"/>
+    <g transform="translate(0 -40)">${inner}</g>
+    <rect x="-720" y="210" width="1440" height="110" fill="#DC2626"/><text x="-690" y="285" font-family="Inter" font-weight="900" font-size="64" fill="#fff">${title}</text>
+    <rect x="-720" y="320" width="1440" height="70" fill="#0F172A"/><text x="${-700 + ((-lt * 260) % 1400)}" y="368" font-family="Inter" font-weight="800" font-size="38" fill="#FDE68A">${ticker} • ${ticker} • ${ticker}</text>
+    <rect x="-700" y="-370" width="150" height="56" rx="8" fill="#DC2626"/><text x="-625" y="-330" text-anchor="middle" font-family="Inter" font-weight="900" font-size="36" fill="#fff">LIVE</text></g>`;
+}
+const emblem = (x, y, s, col = '#DC2626') => `<g transform="translate(${x} ${y}) scale(${s})"><circle r="60" fill="none" stroke="${col}" stroke-width="14"/><path d="M-30 -30 H30 L-30 30 H30" fill="none" stroke="${col}" stroke-width="16" stroke-linejoin="round"/></g>`;
+const flyO = (o = {}) => ({ kind: 'zack', face: 'grin', la: 175, ra: 40, re: 30, timer: true, ...o });
+
+// ============================== SHOTS ==============================
+// each: {vo | v, look, f(lt, d, t) → svg, hour}
+const HERO = [-36, 30.3, 40], SPIRE_Z = [-2.4, 53.9, 4.8], SPIRE_V = [2.6, 53.9, 4.6];
+const zackO = (o = {}) => ({ kind: 'zack', timer: true, timerCol: '#4ADE80', ...o });
+const SHOTS = [
+  // ---------------- PROLOGUE (hour 99, night eclipse) ----------------
+  { v: 0, hour: null, f: (lt) => { const c = cam([30, 2, 60], [0, 62, 0], 60); return world('night', c, [], { near: [0, 0, 0] }) + flash(lt, .55, '#F59E0B', .5); } },
+  { vo: 0, hour: 99, f: (lt, d) => { const k = clamp(lt / 1.4); const [p, t, f] = camKey([[0, [80, 140, 200], [0, 50, 0], 55], [.85, [-.5, 56.2, 13], [-1, 55.2, 4.8], 40], [1, [-.8, 56, 12], [-1.2, 55.2, 4.8], 38]], easeIn(k) * .85 + (k >= 1 ? .15 * clamp((lt - 1.4) / (d - 1.4)) : 0));
+      const sh = k >= 1 ? Math.exp(-(lt - 1.4) * 3) * .1 : 0;
+      return world('night', cam(v3.add(p, [sh * Math.sin(lt * 70), sh * Math.cos(lt * 53), 0]), t, f), [{ p: SPIRE_Z, o: zackO({ kneel: 1, face: 'panic', sweat: 1, la: 20, ra: 50, re: 60, timerCol: '#EF4444', look: .4 }) }], { dof: k >= 1 ? 40 : 0 }) + wind(14); } },
+  { vo: 4, hour: 99, f: (lt, d) => { const c = cam([10, 4.5, 21], [0, 2, 8], 50);
+      const A = crowd(0, 9.5, 40, 9, 2.6, (i) => ({ face: ['angry', 'angry', 'scared', 'angry'][i % 4], la: i % 3 ? 160 + 10 * Math.sin(T * 8 + i) : 20, ra: i % 2 ? 150 : 15, look: -.2 }));
+      const ex = (S) => { for (let i = 0; i < 6; i++) S.sprite([-12 + i * 5, 0, -3 + (i % 2) * 3], (sx, sy, k) => `<circle cx="${sx}" cy="${sy - 1.4 * k}" r="${2.4 * k}" fill="${(Math.floor(T * 4) + i) % 2 ? '#EF4444' : '#3B82F6'}" opacity=".35"/>`);
+        A.forEach((a, i) => { if (i % 5 === 0) S.sprite([a.p[0], 2.6, a.p[2]], (sx, sy, k) => `<g transform="translate(${sx} ${sy + Math.sin(T * 6 + i) * .08 * k})"><path d="M0 0 v${1.2 * k}" stroke="#121018" stroke-width="${.08 * k}"/><rect x="${-.7 * k}" y="${-.5 * k}" width="${1.4 * k}" height="${.7 * k}" fill="#FEF3C7" stroke="#121018" stroke-width="${.05 * k}"/><text y="${.05 * k}" text-anchor="middle" font-family="Inter" font-weight="900" font-size="${.28 * k}" fill="#B91C1C">${['CAGE HIM', 'UNMASK!', 'TRAITOR'][i % 3]}</text></g>`, { bias: -.1 }); }); };
+      return world('night', c, A, { extra: ex, life: { drones: 7, droneAt: [0, 12, 6], heli: true } }); } },
+  { vo: 8.5, hour: 99, f: (lt) => watchCard(world('night', cam([-1, 56, 12], [-1.2, 55.2, 4.8], 40), [], { noLife: true }), lt < 2.6 ? '00:59' : '00:58', '#EF4444', lt, { blink: true, label: 'TIME LEFT' }) },
+  { vo: 13, hour: 99, f: (lt, d) => { const [p, t, f] = camKey([[0, [5.2, 55.8, 10.5], [2.6, 55.4, 4.6], 34], [1, [4.4, 55.6, 9], [2.6, 55.6, 4.6], 28]], lt / d);
+      return world('night', cam(p, t, f), [{ p: SPIRE_V, o: { kind: 'villain', glow: .5 + .3 * Math.sin(T * 3), la: 10, ra: 14 } }], { dof: 30, noLife: true }) + smoke(1250, 900, 10, 1.2) + `<rect width="1920" height="1080" fill="#0B0620" opacity="${.5 - lt * .1}"/>`; } },
+  { vo: 17.5, hour: 99, f: (lt, d) => { const k = easeIn(clamp(lt / 1.2)); const sh = .03 * Math.sin(lt * 90);
+      return world('night', cam([-1.6 + sh, 55.4, lerp(10, 6.9, k)], [-2.4, 55.15, 4.8], lerp(40, 16, k)), [{ p: SPIRE_Z, o: zackO({ kneel: 1, face: 'shock', sweat: 1, la: 20, ra: 50, re: 60, timerCol: '#EF4444' }) }], { dof: 10, noLife: true }) + radial(960, 520, 36, .35 * k) + (lt > d - .25 ? `<rect width="1920" height="1080" fill="#000"/>` : ''); } },
+  // flashback — four days ago (morning)
+  { vo: 20.7, hour: null, f: (lt, d) => { const x = -152 + lt * 9, z = 15.8; const c = cam([x + 4.5, 1.7, 21.5], [x + .3, 1.1, z], 44);
+      const ex = (S) => { S.sprite([x, .3, z], (sx, sy, k) => scooter(sx, sy, k), { bias: .2 }); for (let i = 0; i < 6; i++) { const a = (lt * 1.6 + i * .3) % 1.8; S.sprite([x - .9 - a * 2.4, .7 + a * .6, z], (sx, sy, k) => `<circle cx="${sx}" cy="${sy}" r="${(.25 + a * .4) * k}" fill="#6B7280" opacity="${.5 * (1 - a / 1.8)}"/>`); } };
+      return world('morning', c, [{ p: [x + .1, .9, z - .05], o: { kind: 'civil', hat: 'cap', face: lt % 2 < 1.6 ? 'tired' : 'sad', la: 70, ra: 70, le: -20, re: -20, walk: 1.2 } }], { extra: ex, dof: 35, near: [x, 0, z] }) + `<text x="1860" y="1030" text-anchor="end" font-family="Inter" font-weight="900" font-size="40" fill="#fff" stroke="#121018" stroke-width="6" paint-order="stroke">4 DAYS EARLIER</text>`; } },
+  { vo: 24.8, hour: null, f: (lt, d) => { const c = cam([-48, 1.3, -20], [-53, 1, -26.6], 50); const cat = lt > 1.2 ? (lt - 1.2) * 9 : 0;
+      const ex = (S) => { S.box(-55, .3, -27.4, 3.2, 1.6, 1.6, '#166534', 0, { top: '#14532D' }); S.sprite([-52.8, .4, -26.6], (sx, sy, k) => capsule(sx, sy, k, lt), { bias: -.3 });
+        if (cat < 20) S.sprite([-53.5 + cat, .3, -26.2 + cat * .3], (sx, sy, k) => catSprite(sx, sy, k, lt), { bias: -.2 }); };
+      return world('morning', c, [{ p: [-51 + Math.min(1.2, lt * .4), .3, -24.8], o: { kind: 'civil', hat: 'cap', face: lt > 1.4 ? 'shock' : 'neutral', look: -1, walk: lt < 3 ? snap(lt) * 6 : 0, la: lt > 1.4 ? 60 : 12, ra: 12 } }], { extra: ex, near: [-53, 0, -26], dof: 25 }); } },
+  { vo: 29.5, hour: 0, f: (lt, d) => { const clamped = easeOut(clamp(lt / .5)); const secs = Math.max(0, Math.floor((lt - 1.2) * 1));
+      const bg = world('morning', cam([-48, 1.3, -20], [-53, 1, -26.6], 50), [], { noLife: true });
+      const holo = `<g opacity="${clamp((lt - 1.5) / .5)}" transform="translate(960 230)"><rect x="-640" y="-110" width="1280" height="200" rx="20" fill="#0EA5E9" opacity=".18" stroke="#7DD3FC" stroke-width="4"/>
+        <text y="-30" text-anchor="middle" font-family="Inter" font-weight="900" font-size="52" fill="#E0F2FE">SURVIVE 100 HOURS AS THE CITY'S #1 HERO</text><text y="50" text-anchor="middle" font-family="Inter" font-weight="900" font-size="48" fill="#FCA5A5">NEVER LET ANYONE SEE YOUR FACE</text></g>`;
+      return watchCard(bg, `00:0${Math.min(9, secs)}`, '#4ADE80', lt, { sleeve: '#9CA3AF', rot: lerp(-20, -6, clamped) }) + holo + flash(lt, .45, '#A7F3D0', .3); } },
+  { vo: 35.9, hour: 0, f: (lt, d) => { const k = lt / d; const c = cam([-49.8, 1.5 + k * 1.5, -22.4 + k * 6], [-49.8, 1.3, -24.8], 40 + k * 10);
+      const conf = Array.from({length: 50}, (_, i) => { const x = (i * 211) % 1920, y = ((i * 97 + lt * 500) % 1200) - 100; return `<rect x="${x}" y="${y}" width="16" height="9" fill="${SH_CROWD[i % 9]}" transform="rotate(${lt * 200 + i * 40} ${x} ${y})"/>`; }).join('');
+      return world('morning', c, [{ p: [-49.8, .3, -24.8], o: { kind: 'civil', hat: 'cap', face: 'laugh', la: 160, ra: 160, re: -20, le: -20, timer: true } }], { near: [-50, 0, -25], dof: 20 }) + conf +
+        (lt > 2 ? `<g transform="translate(960 470) scale(${back(clamp((lt - 2) / .4))})">${bigText('MY 100 HOURS', 40, 150, '#fff', { ls: 4 })}${bigText('OF BEING THE CITY\'S #1 SUPERHERO', 130, 54, '#FCD34D')}</g>` : ''); } },
+
+  // ---------------- ACT I (hours 1–30, morning → noon) ----------------
+  { vo: 39.8, hour: 1, f: (lt, d) => { const p = [-80 + lt * 26, 34 + Math.sin(lt * 5) * 4, 18 + Math.sin(lt * 2.3) * 5]; const c = cam(v3.add(p, [-7, 2.5, 9]), p, 50);
+      return world('morning', c, [{ p, o: flyO({ face: 'panic', sweat: 1, la: 170 + 20 * Math.sin(T * 12), ra: 120 + 40 * Math.sin(T * 14), walk: T * 16 }) }], { near: p }) + speed(16); } },
+  { vo: 43, hour: 1, f: (lt, d) => { const p = [-20 + lt * 26, 36, 18]; const c = cam(v3.add(p, [-3, .6, 5.5]), v3.add(p, [.5, 1.3, 0]), 44);
+      return world('morning', c, [{ p, o: flyO({ face: 'grin', la: 175, ra: 60, re: 20 }) }], { near: p, dof: 18 }) + speed(36); } },
+  { vo: 45.5, hour: 1, f: (lt, d) => { const hit = .55; const fly = lt < hit; const p = fly ? [lerp(5, 27.4, lt / hit), 27 + (lt / hit) * 1, lerp(30, 36, lt / hit)] : [27.4, Math.max(20, 28 - snap(lt - hit, 8) * 1.8), 36];
+      const c = cam([8, 25, 30], [27.4, 25, 36], 46);
+      return world('morning', c, [{ p, o: fly ? flyO({ face: 'shock' }) : { kind: 'zack', face: 'dizzy', la: 160, ra: 160, re: 0, timer: true, flip: false }, bias: -3 }], { near: [27, 0, 36] }) + flash(lt, hit, '#fff', .15) + (lt > hit && lt < hit + .6 ? bigText('SPLAT!', 300, 160, '#FDE047', { extra: `transform="rotate(-8 960 300)"` }) : ''); } },
+  { vo: 49.7, hour: 6, f: (lt, d) => { const part = Math.min(2, Math.floor(lt / (d / 3))), l2 = lt - part * d / 3;
+      const c = [cam([1.6, 1.5, 2.6], [-.4, 1, -1], 46), cam([-1.2, 1.4, 1.8], [.2, 1.3, -1.6], 40), cam([1.2, 1.3, 3], [0, 1.1, -.8], 44)][part];
+      const o = [{ kind: 'civil', face: 'determined', la: 100 + 20 * Math.sin(T * 16), ra: 70, re: -40 }, { kind: 'zack', mask: true, face: 'smug', la: 150, ra: 12, timer: true }, { kind: 'zack', face: 'grin', la: 170, ra: 12, timer: true, re: -10 }][part];
+      const ex = (S) => { if (part === 0) S.sprite([.2, .8, -2.4], (sx, sy, k) => `<path d="M${sx - .5 * k} ${sy} q${.5 * k} ${-.4 * k} ${k} 0" fill="#DC2626" stroke="#121018" stroke-width="${.04 * k}"/>`); S.sprite([2.2, 1.9, -2.95], (sx, sy, k) => cityWindow(sx, sy, k), { bias: -1 }); };
+      return world('noon', c, [{ p: [part === 1 ? .2 : 0, 0, -1.2], o }], { scene: ROOM, noSky: true, bg: '<rect width="1920" height="1080" fill="#3B2F2A"/>', extra: ex, noLife: true }) + (l2 < .12 ? `<rect width="1920" height="1080" fill="#fff" opacity="${1 - l2 / .12}"/>` : ''); } },
+  { vo: 55, hour: 11, f: (lt, d) => { const up = easeOut(clamp(lt / .6)); const c = cam([-5, 1.6, 21.5], [6, 2.2, 15.6], 46);
+      const ex = (S) => { S.box(6, .3 + up * 2.2, 15.6, 4.2, 1.1, 2, '#3B82F6', .1); S.box(6, 1.4 + up * 2.2, 15.6, 2.2, .8, 1.8, '#BFDBFE', .1); };
+      const A = [{ p: [6, .3, 15.9], o: zackO({ face: 'smug', la: 170, ra: 170, re: 0, le: 0 }), bias: -1 }, ...crowd(0, 19.5, 6, 3, 1, (i) => ({ face: 'shock', la: 40, ra: 40, look: 1 }))];
+      return world('noon', c, A, { extra: ex, near: [6, 0, 16], life: { noCars: true } }) + (lt > .4 ? bigText('EASY.', 220, 110, '#fff') : ''); } },
+  { vo: 57.5, hour: 11, f: (lt, d) => { const fall = clamp(lt / 1.1), y = lerp(20, 3.1, easeIn(fall)); const c = cam([-16.5, 1.5, 9.5], [-21, 4, 5], 60);
+      const ex = (S) => { S.box(-21, y, 5, 3, 1.4, 1.5, '#111827', fall < 1 ? lt * 2 : 0, { top: '#1F2937' }); S.sprite([-21, y + 1.45, 5], (sx, sy, k) => catSprite(sx, sy, k * .8, lt), { bias: -.5 }); };
+      return world('noon', c, [{ p: [-21, .3, 5.3], o: zackO({ face: fall < 1 ? 'shock' : 'grin', la: 172, ra: 172, re: 0, le: 0 }) }, ...crowd(-16.5, 3, 5, 1.2, 2.5, () => ({ face: 'shock', la: 90, ra: 90 }))], { extra: ex, near: [-20, 0, 6], life: { noCars: true } }) + (fall >= 1 && lt < 1.6 ? bigText('DONE!', 240, 110, '#FDE047') : ''); } },
+  { vo: 62.8, hour: 24, f: (lt, d) => { const wp = clamp(lt / .25);
+      const inner = `<rect x="-720" y="-350" width="1440" height="560" fill="#1E3A8A"/>${emblem(-420, -60, 1.8)}${Array.from({length: 6}, (_, i) => `<path d="M${-700 + i * 60} ${-200 + i * 50} h${600}" stroke="#93C5FD" stroke-width="10" opacity=".4"/>`).join('')}
+        <g transform="translate(260 120) scale(1.5)">${char({ x: 0, y: 0, s: 1, kind: 'zack', face: 'grin', la: 175, ra: 60, re: 20, timer: true })}</g><text x="-120" y="-200" font-family="Inter" font-weight="900" font-size="96" fill="#FDE047" stroke="#121018" stroke-width="10" paint-order="stroke">THE CRIMSON BLUR!</text>`;
+      return `<g transform="translate(${(1 - wp) * -1900} 0)">${tvCard('BREAKING NEWS', 'MASKED HERO SAVES 40 PEOPLE IN ONE DAY', inner, lt)}</g>` + (wp < 1 ? speed(60) : ''); } },
+  { vo: 66.8, hour: 26, f: (lt, d) => { const c = cam([-12.5, 1.1, 27], [-18, 1.5, 23.4], 50);
+      const ex = (S) => S.sprite([-17, .3, 23.6], (sx, sy, k) => `<path d="M${sx} ${sy} v${-3 * k}" stroke="#121018" stroke-width="${.12 * k}"/><rect x="${sx - .35 * k}" y="${sy - 4.4 * k}" width="${.7 * k}" height="${1.4 * k}" rx="${.1 * k}" fill="#111827" stroke="#121018" stroke-width="${.05 * k}"/><circle cx="${sx}" cy="${sy - 4.05 * k}" r="${.2 * k}" fill="#EF4444"/><circle cx="${sx}" cy="${sy - 3.5 * k}" r="${.2 * k}" fill="#1F2937"/>`, { bias: -.2 });
+      return world('noon', c, [{ p: [-18.3, .3, 23.8], o: { kind: 'goon', hat: 'beanie', face: 'scared', sweat: 1, la: 8, ra: 8, blink: blinkAt(T, 1) } }], { extra: ex, near: [-18, 0, 20], dof: 22, life: { pedFace: 'neutral' } }); } },
+  { vo: 70.8, hour: 27, f: (lt, d) => { const c = cam([1.4, 1.2, 2.4], [-1.6, 1, -.2], 48);
+      const ex = (S) => { S.sprite([-3.84, 1.65, 1], (sx, sy, k) => `<g transform="translate(${sx} ${sy}) scale(${k / 300})"><rect x="-220" y="-130" width="440" height="260" fill="#1D4ED8"/>${char({ x: 0, y: 120, s: .7, kind: 'mayor', face: 'grin', ra: 120 + 10 * Math.sin(T * 6), la: 12 })}<rect x="-220" y="90" width="440" height="40" fill="#DC2626"/><text x="-200" y="120" font-family="Inter" font-weight="900" font-size="28" fill="#fff">MAYOR: "OUR HERO!"</text></g>`, { bias: -.4 });
+        S.sprite([-1.05, .62, -.15], (sx, sy, k) => `<path d="M${sx - .2 * k} ${sy} h${.4 * k} l${-.05 * k} ${.3 * k} h${-.3 * k}z" fill="#FDE68A" stroke="#121018" stroke-width="${.03 * k}"/>` + [0, 1, 2].map(i => `<path d="M${sx - .1 * k + i * .1 * k} ${sy - .1 * k} q${.06 * k} ${-.2 * k} 0 ${-.4 * k - ((T * .3 + i * .2) % .3) * k}" fill="none" stroke="#fff" stroke-width="${.025 * k}" opacity=".6"/>`).join(''), { bias: -.3 });
+        S.sprite([2.2, 1.9, -2.95], (sx, sy, k) => cityWindow(sx, sy, k, true), { bias: -1 }); };
+      return world('golden', c, [{ p: [-1, 0, 0], o: { kind: 'civil', face: 'grin', look: -1, la: 120 + 20 * Math.abs(Math.sin(T * 5)), ra: 30, re: -60 } }], { scene: ROOM, noSky: true, bg: '<rect width="1920" height="1080" fill="#3B2F2A"/>', extra: ex, noLife: true }); } },
+  { vo: 77.4, hour: 30, f: (lt, d) => { const c = cam([-30, 1.7, -17.5], [-36, 1.4, -24], 50);
+      const ex = (S) => S.sprite([-37.4, .3, -23.8], (sx, sy, k) => `<g>${[0, 1, 2, 3].map(i => `<ellipse cx="${sx}" cy="${sy - (.7 + i * .25) * k}" rx="${.42 * k}" ry="${.1 * k}" fill="none" stroke="#C08A4B" stroke-width="${.08 * k}"/>`).join('')}</g>`, { bias: -.5 });
+      return world('noon', c, [{ p: [-37.4, .3, -23.8], o: { kind: 'goon', face: 'angry', la: 4, ra: 4, hat: 'beanie' } }, { p: [-35, .3, -23.2], o: zackO({ face: 'smug', la: 30, ra: 100, re: 40, look: -1 }) }], { extra: ex, near: [-36, 0, -22], dof: 28 }); } },
+  { vo: 82.4, hour: 30, f: (lt) => { const pulse = .6 + .4 * Math.sin(lt * 6);
+      return `<g filter="url(#blurBig)">${world('noon', cam([-30, 1.7, -17.5], [-36, 1.4, -24], 50), [], { noLife: true })}</g><rect width="1920" height="1080" fill="#000" opacity=".45"/>
+       <g transform="translate(960 600) scale(${1 + lt * .03})"><path d="M-500 -700 Q-420 -100 -360 600 L360 600 Q420 -100 500 -700Z" fill="#FBFBFA" stroke="#121018" stroke-width="14"/><path d="M-560 400 Q0 300 560 400 L600 600 L-600 600Z" fill="#E5E7EB" stroke="#121018" stroke-width="14"/>${[0, 1, 2, 3].map(i => `<rect x="-600" y="${420 + i * 46}" width="1200" height="20" fill="#374151"/>`).join('')}
+       <g transform="translate(120 60)" filter="url(#blueBloomBig)" opacity="${pulse}"><path d="M-90 -150 h180 l-90 150 l90 150 h-180 l90 -150z" fill="none" stroke="#38BDF8" stroke-width="22" stroke-linejoin="round"/><path d="M-40 -110 h80 l-40 60z M-50 120 h100 l-50 -40z" fill="#7DD3FC"/></g></g>`; } },
+  { vo: 85.6, hour: 30, f: (lt) => { let s = `<rect width="1920" height="1080" fill="#1E293B"/>`;
+      for (let i = 0; i < 6; i++) { const x = 160 + (i % 3) * 560, y = 70 + Math.floor(i / 3) * 500, on = lt > .3 + i * .45;
+        s += `<g transform="translate(${x} ${y})"><rect width="480" height="440" fill="#E2E8F0" stroke="#121018" stroke-width="10"/>${[1, 2, 3, 4].map(k => `<path d="M0 ${k * 80} h480" stroke="#94A3B8" stroke-width="4"/>`).join('')}
+          ${char({ x: 240, y: 560, s: 1.25, kind: 'goon', face: ['angry', 'smug', 'scared'][i % 3], hat: i % 2 ? 'beanie' : null, la: 5, ra: 5 })}<rect x="140" y="360" width="200" height="60" fill="#121018"/><text x="240" y="402" text-anchor="middle" font-family="JetBrains Mono" font-weight="800" font-size="34" fill="#fff">#00${i + 1}</text>
+          ${on ? `<circle cx="262" cy="282" r="44" fill="#38BDF8" opacity=".35" filter="url(#blueBloomBig)"/>` : ''}</g>`; }
+      return s; } },
+  { vo: 90, hour: 30, f: (lt, d) => { const k = lt / d; const c = cam([-36 + k * 20, 33 + k * 30, 48 + k * 50], [-30, 28, 20], 46 + k * 6);
+      const ex = (S) => S.sprite([0, 53.9, 4.8], (sx, sy, kk) => `<g opacity=".9">${char({ x: sx, y: sy, s: kk * K, kind: 'villain', glow: .4 })}</g>`);
+      return world('golden', c, [{ p: [HERO[0], HERO[1], HERO[2] - 2], o: zackO({ face: 'determined', la: 12, ra: 12 }) }], { extra: ex, near: [-30, 0, 30] }); } },
+
+  // ---------------- ACT II (hours 31–65, golden → dusk) ----------------
+  { vo: 97.5, hour: 42, f: (lt, d) => { const c = cam([2.5, 4.6, 23], [0, 2.4, 9.5], 30);
+      const ex = (S) => { S.box(0, .3, 10.3, 2.2, 1.6, 1.2, '#7C2D12', 0, { top: '#9A3412' }); for (let i = 0; i < 4; i++) S.line([-.6 + i * .4, 1.9, 10.2], [-1.5 + i, 2.4, 13], '#111', 3); };
+      const A = [{ p: [0, .3, 9.5], o: { kind: 'mayor', face: 'angry', ra: 100 + 30 * Math.sin(T * 7), la: 14, re: 20 }, bias: -4 }, ...crowd(0, 14.3, 9, 5, .4, (i) => ({ look: 0, face: 'neutral', la: i % 2 ? 110 : 12, ra: 12 }))];
+      const flashes = Array.from({length: 4}, (_, i) => ((T * 3 + i * .37) % 1) < .08 ? `<circle cx="${300 + i * 420}" cy="${760 + (i % 2) * 60}" r="120" fill="#fff" opacity=".7"/>` : '').join('');
+      return world('golden', c, A, { extra: ex, near: [0, 0, 12], dof: 30 }) + flashes; } },
+  { vo: 102.7, hour: 42, f: (lt, d) => { const [p, t, f] = camKey([[0, [-10, 2.5, 8], [-36, 16, 26.6], 50], [1, [-13, 2.2, 10], [-36, 17, 26.6], 44]], lt / d);
+      const bounty = (Wd, Hh) => `<rect width="${Wd}" height="${Hh}" fill="#7F1D1D"/><rect x="8" y="8" width="${Wd - 16}" height="${Hh - 16}" fill="none" stroke="#FDE047" stroke-width="6"/><text x="${Wd / 2}" y="${Hh * .36}" text-anchor="middle" font-family="Inter" font-weight="900" font-size="${Hh * .2}" fill="#FDE047">$5,000,000</text><text x="${Wd / 2}" y="${Hh * .58}" text-anchor="middle" font-family="Inter" font-weight="900" font-size="${Hh * .11}" fill="#fff">UNMASK THE BLUR</text><g transform="translate(${Wd / 2} ${Hh * .98}) scale(.55)">${char({ x: 0, y: 0, s: 1, kind: 'zack', face: 'neutral', timer: false })}</g>`;
+      const A = crowd(-20, 16.5, 22, 6, 3, () => ({ look: 0, face: 'shock', la: 12, ra: 12 }));
+      return world('golden', cam(p, t, f), A, { arts: { screen: bounty }, near: [-22, 0, 16], life: { noCars: true } }) + (lt > .2 && lt < .5 ? `<rect width="1920" height="1080" fill="#FDE047" opacity="${.4 * (1 - (lt - .2) / .3)}"/>` : ''); } },
+  { vo: 106.1, hour: 47, f: (lt, d) => { const a = lt * .35; const zp = [44.5 + Math.sin(lt * 1.3) * 1.5, 26 + Math.sin(lt * 2) * 1, 36 + lt * 1.5];
+      const c = cam([zp[0] + Math.cos(a) * 12, zp[1] + 3, zp[2] + Math.sin(a) * 12], zp, 50);
+      const ex = (S) => { S.sprite([44.2, 28, 36], (sx, sy, k) => fire(sx, sy, k), { bias: 1 }); for (let i = 0; i < 4; i++) S.sprite([30 + i * 1.5, 40.3, 31], (sx, sy, k) => char({ x: sx, y: sy, s: k * K, kind: 'goon', face: 'angry', la: 150, ra: 150, hat: 'beanie' }), {});
+        S.sprite([zp[0] + .4, zp[1] + 1.1, zp[2]], (sx, sy, k) => `<ellipse cx="${sx}" cy="${sy}" rx="${.35 * k}" ry="${.25 * k}" fill="#FDE68A" stroke="#121018" stroke-width="${.04 * k}"/><circle cx="${sx + .15 * k}" cy="${sy - .15 * k}" r="${.15 * k}" fill="#FBFBFA" stroke="#121018" stroke-width="${.03 * k}"/>`, { bias: -.4 }); };
+      return world('golden', c, [{ p: zp, o: zackO({ face: 'panic', sweat: 1, la: 120, ra: 60, re: 70, le: 60, walk: T * 6 }) }], { extra: ex, near: zp, life: { drones: 8, droneAt: v3.add(zp, [0, 4, -6]) } }) + smoke(1500, 400, 6, .9, '#3F3F46'); } },
+  { vo: 112.3, hour: 60, f: (lt, d) => { const c = cam([-31.5, 32.2, 46.5], [-36, 31.3, 40], 44);
+      return world('dusk', c, [{ p: HERO, o: zackO({ face: 'neutral', look: Math.sin(lt * 1.5), la: 12, ra: 12, blink: blinkAt(T, 2) }) }], { near: [-36, 0, 30], life: { noBirds: true } }) + wind(10); } },
+  { vo: 114.2, hour: 60, f: (lt, d) => { const c = cam([-29, 32, 47], [-38, 31.5, 36], 50); const step = Math.min(1, lt / 3.5);
+      return world('dusk', c, [{ p: [HERO[0] + 1.5, HERO[1], HERO[2] + 1], o: zackO({ face: 'scared', sweat: 1, look: -1, la: 30, ra: 30, re: 40, le: 40 }) }, { p: [-41 + step * 2, 30.3, 33], o: { kind: 'villain', glow: clamp(lt / 4) * .8, walk: lt < 3.5 ? snap(lt) * 5 : 0, la: 12, ra: 12 } }], { near: [-36, 0, 30], dof: 40 }) + smoke(500, 700, 8, 1, '#120E1E'); } },
+  { vo: 120.25, hour: 60, f: (lt, d) => { const two = lt > 1.95; const bg = world('dusk', cam([-31.5, 32.2, 46.5], [-38, 31.3, 33], 40), [], { noLife: true });
+      const ch = two ? char({ x: 1000, y: 1650, s: 4.2, kind: 'villain', glow: .8, la: 12, ra: 20 + 60 * clamp((lt - 2) / .3), re: 120 }) : char({ x: 960 + lt * 10, y: 2350, s: 7, kind: 'villain', glow: .8 });
+      return `<g filter="url(#blurBig)">${bg}</g><rect width="1920" height="1080" fill="#120A20" opacity=".35"/><g transform="rotate(${two ? 0 : -6 + lt * 2} 960 540)">${ch}</g>` + flash(lt, 1.95, '#000', .08); } },
+  { vo: 124.3, hour: 61, f: (lt, d) => { const hit = .7, r = lt > hit ? (lt - hit) * 60 : 0; const c = cam([-8, 2.4, 25], [-14, 1.2, 18], 54);
+      const ex = (S) => { if (lt > hit) { S.sprite([-14, .06, 18], (sx, sy, k) => `<g opacity="${clamp(1 - (lt - hit) / 2.5)}"><ellipse cx="${sx}" cy="${sy}" rx="${r * k * .5}" ry="${r * k * .12}" fill="none" stroke="#FFF7CC" stroke-width="${.5 * k}"/></g>` + cracks(sx, sy, k), { bias: 5 });
+        S.box(-6, .3 + Math.max(0, Math.sin(clamp((lt - hit - .1) * 3) * Math.PI)) * 2, 15.8, 4.2, 1.1, 2, '#22C55E', .3); } };
+      return world('dusk', c, [{ p: [-14.4, .3, 18], o: { kind: 'villain', glow: .8, la: 12, ra: lt < hit ? 150 : 20, re: lt < hit ? 0 : 140 } }, { p: [-11.2, .3 + (lt > hit ? Math.sin(clamp((lt - hit) * 2) * Math.PI) * 1.2 : 0), 18.4], o: zackO({ face: lt > hit ? 'shock' : 'determined', la: 60, ra: 60 }) }], { extra: ex, near: [-14, 0, 18] }) + flash(lt, hit, '#fff', .2); } },
+  { vo: 128.7, hour: 63, f: (lt, d) => { const a = lt * .6, ctr = [10, 52, 40]; const zp = v3.add(ctr, [Math.cos(lt * 2.2) * 3, Math.sin(lt * 3) * 1.5, Math.sin(lt * 2.2) * 3]), vp = v3.add(ctr, [-Math.cos(lt * 2.2) * 3, -Math.sin(lt * 3) * 1.5, -Math.sin(lt * 2.2) * 3]);
+      const c = cam([ctr[0] + Math.cos(a) * 18, ctr[1] + 4, ctr[2] + Math.sin(a) * 18], ctr, 52); const hitT = [.8, 2.1, 3.4, 4.9];
+      return world('dusk', c, [{ p: zp, o: flyO({ face: 'angry', la: 160, ra: 90, re: 0 }) }, { p: vp, o: { kind: 'villain', glow: .7, la: 150, ra: 90, re: 0 } }], { near: ctr, life: { drones: 8, droneAt: ctr } }) + hitT.map(h => flash(lt, h, '#fff', .12)).join('') + speed(12, '#FBCFE8'); } },
+  { vo: 135.3, hour: 64, f: (lt, d) => { const sw = Math.sin(lt * 3) * 60; const c = cam([-33.6, 31.6, 43], [-36, 31.2, 38], 30);
+      const L = world('dusk', c, [{ p: [-36, 30.3, 38], o: zackO({ face: 'shock', la: 90 + sw, ra: 90 - sw, walk: T * 4 }) }], { near: [-36, 0, 38], noLife: true });
+      const R = world('dusk', c, [{ p: [-36, 30.3, 38], o: { kind: 'villain', glow: .7, la: 90 + sw, ra: 90 - sw, walk: T * 4, flip: true } }], { near: [-36, 0, 38], noLife: true });
+      return `<defs><clipPath id="cl"><rect width="960" height="1080"/></clipPath><clipPath id="cr"><rect x="960" width="960" height="1080"/></clipPath></defs><g clip-path="url(#cl)"><g transform="translate(-480 0)">${L}</g></g><g clip-path="url(#cr)"><g transform="translate(480 0)">${R}</g></g><rect x="950" width="20" height="1080" fill="#121018"/><rect x="956" width="8" height="1080" fill="#FDE68A"/>`; } },
+  { v: vt(140.5), hour: 65, f: (lt, d) => { const ctr = [10, 52, 40], slow = lt > 1.6 && lt < 4.6, tt = lt < 1.6 ? lt : lt < 4.6 ? 1.6 + (lt - 1.6) * .08 : 1.84 + (lt - 4.6);
+      const gap = Math.max(0, 3 - tt * 1.9), zp = v3.add(ctr, [-gap, 0, 0]), vp = v3.add(ctr, [gap + .2, 0, 0]);
+      const zoom = lt > 4.6 ? easeOut(clamp((lt - 4.6) / 2)) : 0;
+      const c = zoom > 0 ? cam([ctr[0] + 4 + zoom * 70, ctr[1] + 2 + zoom * 60, ctr[2] + 10 + zoom * 110], ctr, 46 + zoom * 8) : cam([ctr[0] + 1, ctr[1] + .8, ctr[2] + 7 - (slow ? (lt - 1.6) * .6 : 0)], ctr, slow ? 30 : 42);
+      const ex = (S) => { if (lt > 4.6) { const r = (lt - 4.6) * 40; S.sprite(ctr, (sx, sy, k) => `<ellipse cx="${sx}" cy="${sy}" rx="${r * k}" ry="${r * k * .35}" fill="none" stroke="#FFF7CC" stroke-width="${Math.max(4, .8 * k)}" opacity="${clamp(1 - (lt - 4.6) / 3)}"/>`, { bias: -50 }); } };
+      const imp = slow ? `<rect width="1920" height="1080" fill="${Math.floor(lt * 8) % 2 ? '#000' : '#fff'}" opacity="${lt < 1.9 ? .9 : .0}"/>${radial(960, 540, 50, .5)}` : '';
+      return world('dusk', c, [{ p: zp, o: flyO({ face: 'angry', la: 170, ra: 95, re: 0 }) }, { p: vp, o: { kind: 'villain', glow: .9, la: 170, ra: 95, re: 0, flip: true } }], { extra: ex, near: ctr }) + (slow ? `<circle cx="960" cy="520" r="${200 + (lt - 1.6) * 30}" fill="url(#sunGlow)" opacity=".8"/>` : '') + imp + flash(lt, 4.6, '#fff', .35); } },
+
+  // ---------------- ACT III (hours 66–95, storm night) ----------------
+  { vo: 141.6, hour: 78, f: (lt, d) => { const c = cam([60 - lt * 2, 70, 150], [0, 30, 0], 50); const bolt = (Math.floor(lt * 1.3) % 3 === 0) && (lt % .77) < .1;
+      return world('storm', c, [], { near: [0, 0, 60], life: { heli: true } }) + rain(1) + (bolt ? `<rect width="1920" height="1080" fill="#E0E7FF" opacity=".5"/><path d="M${700 + lt * 40} 0 l-60 200 l80 30 l-90 260" fill="none" stroke="#fff" stroke-width="8"/>` : ''); } },
+  { vo: 146.9, hour: 79, f: (lt, d) => { const c = cam([62, 7, -92], [88, 11, -85.5], 34);
+      const ex = (S) => { S.box(90, 13.5, -88, 8, 2.6, 2.6, '#F8FAFC', 1.0, { top: '#E2E8F0' }); S.box(87, 9.5, -84, 8, 2.6, 2.6, '#F8FAFC', 1.35, { top: '#E2E8F0' }); for (let i = 0; i < 6; i++) S.sprite([87 + (i % 3) * .9, 10.6, -84], (sx, sy, k) => `<circle cx="${sx}" cy="${sy}" r="${.35 * k}" fill="#FBFBFA" stroke="#121018" stroke-width="${.05 * k}"/>`, { bias: -2 }); };
+      return world('storm', c, [{ p: [87.5, 8.2, -83.4], o: zackO({ face: 'panic', sweat: 1, la: 175, ra: 175, re: 0, le: 0, timerCol: '#FACC15' }), bias: -3 }], { extra: ex, near: [88, 0, -84], life: { trainStop: true } }) + rain(1.1); } },
+  { vo: 151.2, hour: 79, f: (lt, d) => { const cut = clamp((lt - 1.5) / 1.2), broken = lt > 2.7; const pu = clamp((lt - 3) / 7); const c = broken ? cam([212 + pu * 4, 20 - pu * 6, 34 - pu * 14], [224, 12, 0], 46) : cam([212, 24, 34], [230, 28, 0], 46);
+      const ex = (S) => { if (!broken) S.sprite([230, 32, 0], (sx, sy, k) => `<circle cx="${sx}" cy="${sy - 1.2 * k}" r="${7 * k}" fill="url(#ambGlow)" opacity=".8"/>${char({ x: sx, y: sy, s: k * K * 2.6, kind: 'villain', glow: .9, ra: 160, re: 0 })}`, { bias: -60 }); if (cut > 0 && !broken) S.line([230, 31, 0], [230, 31 - cut * 22, 0], '#FFB020', 22); if (broken) S.sprite([222, 10.4, 2], (sx, sy, k) => `<g transform="translate(${sx} ${sy}) scale(1 .55)">${emblem(0, 0, k * .045 * clamp((lt - 3.2) / .8 + .001))}</g>`, { bias: -30 }); };
+      return world('storm', c, [], { scene: broken ? BROKEN : undefined, extra: ex, near: [230, 0, 0] }) + `<rect width="1920" height="1080" fill="#C7D2FE" opacity="${.10 + (((T * 1.7) % 1) < .06 ? .25 : 0)}" style="mix-blend-mode:screen"/>` + rain(1) + flash(lt, 2.7, '#FFE7A3', .3); } },
+  { v: vt(157.8), hour: 79, f: (lt, d) => { if (lt < 2) { const c = cam([196, 12, 30], [228, 6, 0], 44); return world('storm', c, [], { scene: BROKEN, near: [230, 0, 0] }) + rain(1) + smoke(1100, 820, 8, 1.1, '#273047'); }
+      const l2 = lt - 2, sp = clamp(l2 / 1.4);
+      return `<rect width="1920" height="1080" fill="#4B5563"/>${Array.from({length: 8}, (_, i) => `<path d="M${i * 260 - 100} ${200 + (i % 3) * 120} l320 ${60 - (i % 2) * 120}" stroke="#374151" stroke-width="40"/>`).join('')}<g opacity="${sp}">${emblem(960, 520, 4.2)}</g>${Array.from({length: 7}, (_, i) => `<path d="M${780 + i * 60} ${700} v${sp * (60 + (i * 37) % 90)}" stroke="#DC2626" stroke-width="10" stroke-linecap="round"/>`).join('')}${Array.from({length: 30}, (_, i) => `<circle cx="${960 + Math.cos(i) * (100 + i * 9) * sp}" cy="${520 + Math.sin(i * 1.7) * (80 + i * 7) * sp}" r="5" fill="#DC2626" opacity=".7"/>`).join('')}` + rain(.8); } },
+  { vo: 158.6, hour: 80, f: (lt) => { let s = `<rect width="1920" height="1080" fill="#0B1022"/>`;
+      for (let i = 0; i < 9; i++) { const x = 70 + (i % 3) * 610, y = 50 + Math.floor(i / 3) * 340, on = lt > i * .25;
+        s += `<g transform="translate(${x} ${y})"><rect width="560" height="300" rx="10" fill="#111827" stroke="#121018" stroke-width="8"/>${on ? `<rect x="14" y="14" width="532" height="272" fill="#7F1D1D"/>${emblem(140, 150, .9, '#FCA5A5')}<text x="360" y="170" text-anchor="middle" font-family="Inter" font-weight="900" font-size="68" fill="#fff">TRAITOR</text><rect x="14" y="246" width="532" height="40" fill="#000"/><text x="${30 - (lt * 80) % 300}" y="276" font-family="Inter" font-weight="800" font-size="24" fill="#FDE68A">CRIMSON BLUR DESTROYS BRIDGE • CRIMSON BLUR DESTROYS BRIDGE</text>` : ''}</g>`; }
+      return s + `<g opacity=".9">${Array.from({length: 7}, (_, i) => `<g transform="translate(${180 + i * 260} 1120) scale(1.3)">${char({ x: 0, y: 0, s: 1, kind: 'person', shirt: '#334155', face: 'angry', ra: 140, re: -50, la: 12 })}</g>`).join('')}</g>`; } },
+  { vo: 163.5, hour: null, f: (lt, d) => { const k = lt / d, hr = 80 + Math.floor(k * 15); const c = cam([-30 - k * 3, 31.6, 47 - k * 4.5], [-33.6, 31.2, 39.2], 46 - k * 10);
+      return world('storm', c, [{ p: [-33.4, 30.3, 39.4], o: zackO({ face: 'tired', tired: 1, la: 30, ra: 25, re: 80, le: 80, kneel: 1, timerCol: '#EF4444' }), bias: -1 }], { near: [-36, 0, 38], dof: 20 }) + rain(1.3) + `<g>${hud(hr)}</g>`; } },
+  { vo: 168.5, hour: 95, f: (lt, d) => { const fl = (Math.floor(T * 9) % 5) ? 1 : .35; const c = cam([-35.6, 31.6, 41.8], [-33.5, 31.3, 39.4], 28);
+      const ex = (S) => S.sprite([-38.5, 33, 34], (sx, sy, k) => `<g opacity="${.55 * fl}" transform="translate(${sx} ${sy})"><rect x="${-2.4 * k}" y="${-3 * k}" width="${4.8 * k}" height="${6 * k}" fill="#0EA5E9" opacity=".35" stroke="#7DD3FC" stroke-width="${.08 * k}"/><text y="${-2 * k}" text-anchor="middle" font-family="Inter" font-weight="900" font-size="${.9 * k}" fill="#E0F2FE">WANTED</text><text y="${2.2 * k}" text-anchor="middle" font-family="Inter" font-weight="900" font-size="${.6 * k}" fill="#FDE047">$5,000,000</text></g>`, { bias: 3 });
+      return world('storm', c, [{ p: [-33.4, 30.3, 39.4], o: zackO({ face: 'tired', tired: 1, la: 30, ra: 25, re: 80, le: 80, kneel: 1, timerCol: '#EF4444', look: .5 }) }], { extra: ex, near: [-36, 0, 38], dof: 8 }) + `<rect width="1920" height="1080" fill="#0EA5E9" opacity="${.08 * fl}"/>` + rain(1.1); } },
+  { vo: 171.4, hour: 95, f: (lt) => watchCard(world('storm', cam([-30, 31.6, 46], [-33.4, 31.2, 39.2], 40), [], { noLife: true }) + rain(1), '95:00', '#EF4444', lt, { blink: true, label: 'HOURS DOWN' }) + (lt > 3 ? bigText('5 HOURS LEFT', 960, 90, '#FCA5A5') : '') + rain(.6) },
+  { vo: 178.4, hour: 95, f: (lt) => { let s = `<rect width="1920" height="1080" fill="#05060B"/>`;
+      for (let i = 0; i < 6; i++) { const x = 90 + (i % 3) * 600, y = 90 + Math.floor(i / 3) * 470, on = lt > .2 + i * .18;
+        s += `<g transform="translate(${x} ${y})"><rect width="540" height="420" rx="12" fill="#111" stroke="#121018" stroke-width="8"/>${on ? `<rect x="14" y="14" width="512" height="392" fill="#1C1917"/><g transform="translate(270 560) scale(1.6)">${char({ x: 0, y: 0, s: 1, kind: 'villain', glow: .6 })}</g>` : Array.from({length: 30}, (_, k) => `<rect x="14" y="${14 + k * 13}" width="512" height="6" fill="#9CA3AF" opacity="${Math.random() * .6}"/>`).join('')}</g>`; }
+      return s + `<rect width="1920" height="1080" fill="#000" opacity="${.15 + .1 * Math.sin(lt * 30)}"/>`; } },
+  { vo: 183.7, hour: 95, f: (lt, d) => { if (lt < 3.4) { const c = cam([2.6, 55.6, 6.6], [2.6, 55.6, 4.6], 30 - lt * 3);
+        return world('night', c, [{ p: SPIRE_V, o: { kind: 'villain', glow: .9 } }], { noLife: true, dof: 6 }) + bigText('"MEET ME AT THE CLOCK TOWER SPIRE…"', 990, 54, '#FDE68A', { sw: 8 }); }
+      const c = cam([40, 10, 90], [0, 50, 0], 44); return world('storm', c, [], {}) + rain(1) + ((lt * 10 | 0) % 4 === 0 ? `<rect width="1920" height="1080" fill="#fff" opacity=".6"/>` : '') + bigText('HOUR 99', 980, 80, '#EF4444'); } },
+
+  // ---------------- ACT IV (hour 99, eclipse) ----------------
+  { vo: 189.65, hour: 99, f: (lt, d) => { const c = cam([-9, 57, 14], [0, 55.5, 4.7], 46);
+      return world('night', c, [{ p: [-2.4, 53.9, 4.8], o: zackO({ face: 'determined', timerCol: '#EF4444', la: 30, ra: 40, re: 60, le: 60 }) }, { p: SPIRE_V, o: { kind: 'villain', glow: .8 } }], { near: [0, 0, 0] }) + wind(16); } },
+  { vo: 192.5, hour: 99, f: (lt, d) => { const up = lt < 3; let c, p;
+      if (up) { p = [-2, 55 + lt * 40, 6]; c = cam(v3.add(p, [6, -8, 10]), p, 50); }
+      else { const k = easeIn(clamp((lt - 3) / (d - 3))); p = [-2 + k * 4.2, 175 - k * 120, 6 - k * 1.2]; c = cam(v3.add(p, [5, 6, 12]), v3.add(p, [0, -2, 0]), 52); }
+      const trail = !up ? Array.from({length: 18}, (_, i) => `<circle cx="${960 + i * 6}" cy="${560 - i * 34}" r="${70 - i * 3}" fill="${i % 2 ? '#F59E0B' : '#EF4444'}" opacity="${.5 - i * .025}"/>`).join('') : '';
+      return world('night', c, [{ p, o: flyO({ face: 'angry', la: up ? 175 : 175, ra: up ? 175 : 175, re: 0, le: 0, timerCol: '#EF4444', glow: 0 }) }], { near: [0, 0, 0] }) + (up ? speed(40, '#C7D2FE') : `<g filter="url(#bloom)">${trail}</g>` + radial(960, 560, 40, .4)); } },
+  { vo: 199.2, hour: 99, f: (lt, d) => { const hit = 1.2; const c = cam([1, 55.5, 9.2], [2.2, 55.2, 4.6], lt < hit ? 34 : 30);
+      const zp = lt < hit ? [lerp(-6, 1.2, easeIn(lt / hit)), lerp(62, 54.2, easeIn(lt / hit)), 5.2] : [1.2, 54.2, 5.2];
+      return world('night', c, [{ p: SPIRE_V, o: { kind: 'villain', glow: .9, cracked: lt > hit ? clamp((lt - hit) / 1.5) : 0, la: 40, ra: 40 } }, { p: zp, o: flyO({ face: 'angry', la: 175, ra: 95, re: 0, timerCol: '#EF4444' }), bias: -1 }], { noLife: true, dof: 15 }) + flash(lt, hit, '#fff', .3) + (lt > hit ? radial(1050, 380, 40, .3) : ''); } },
+  { v: vt(205) - 4, hour: 99, f: (lt, d) => { const k = lt / d; let s = `<rect width="1920" height="1080" fill="#0A0820"/>`;
+      s += `<circle cx="960" cy="540" r="${300 + k * 200}" fill="url(#ambGlow)" opacity=".5"/>`;
+      for (let i = 0; i < 26; i++) { const a = i * 2.4, r = (40 + i * 10) * (1 + k * 6), x = 960 + Math.cos(a) * r, y = 520 + Math.sin(a * 1.3) * r * .7, sz = (20 + (i % 5) * 14) * (1 + k * 3);
+        s += `<path d="M${x} ${y - sz} L${x + sz * .8} ${y + sz * .3} L${x - sz * .5} ${y + sz * .7}Z" fill="${i % 3 ? '#17161C' : '#2A2833'}" stroke="#121018" stroke-width="4" transform="rotate(${k * 200 * (i % 2 ? 1 : -1)} ${x} ${y})"/>${i % 4 === 0 ? `<path d="M${x} ${y} l${sz * .4} ${-sz * .2}" stroke="#F59E0B" stroke-width="5"/>` : ''}`; }
+      return s; } },
+  { v: vt(205), hour: 99, f: (lt, d) => { const c = cam([-6, 56.5, 13], [0, 55.2, 4.7], 46);
+      return world('night', c, [{ p: [-1.6, 53.9, 4.9], o: zackO({ face: 'shock', la: 95, ra: 95, re: 0, timerCol: '#EF4444' }) }, { p: SPIRE_V, o: { kind: 'villain', cracked: 1, face: 'sad', glow: .4 } }], { noLife: true }) + `<rect width="1920" height="1080" fill="#000" opacity=".25"/>`; } },
+  { vo: 208.96, hour: 99, f: (lt, d) => { const k = ease(clamp(lt / (d * .9))), dist = lerp(2.6, 7.5, k), fov = 2 * Math.atan(.9 / dist) * 180 / Math.PI;
+      const half = lt < d * .55; const tgt = half ? [2.6, 55.2, 4.6] : [-1.6, 55.1, 4.9];
+      const c = cam(v3.add(tgt, [half ? -1 * dist * .3 : dist * .3, .1, dist]), tgt, fov * 1.6);
+      return world('night', c, [{ p: [-1.6, 53.9, 4.9], o: zackO({ face: 'shock', sweat: 1, la: 30, ra: 30, timerCol: '#EF4444' }) }, { p: SPIRE_V, o: { kind: 'villain', cracked: 1, face: 'sad', glow: .3 } }], { noLife: true, dof: 6 }); } },
+  { vo: 212.5, hour: 99, f: (lt, d) => { const two = lt > 2.2; const c = two ? cam([2.4, 55.25, 6], [2.6, 55.2, 4.6], 16) : cam([3.1, 55.4, 6.2], [2.6, 55.3, 4.6], 16);
+      return world('night', c, [{ p: SPIRE_V, o: { kind: 'villain', cracked: 1, face: two ? 'scared' : 'sad', glow: .25, blink: blinkAt(T, 4) } }], { noLife: true, dof: 4 }); } },
+  { vo: 216.3, hour: 99, f: (lt) => watchCard(world('night', cam([2.4, 55, 7], [2.6, 54.8, 4.6], 30), [], { noLife: true }), '00:00', '#9CA3AF', lt, { crack: true, sleeve: '#17161C', label: 'HIS TIMER' }) },
+  { vo: 223.1, hour: 99, f: (lt, d) => { const bg = world('morning', cam([-48, 1.3, -20], [-53, 1, -26.6], 44 - lt * 3), [], { noLife: true, extra: (S) => S.sprite([-52.8, .4, -26.6], (sx, sy, k) => capsule(sx, sy, k, lt), { bias: -.3 }) });
+      return `<g filter="url(#sepia)">${bg}</g>` + Array.from({length: 12}, (_, i) => `<rect y="${(i * 97 + lt * 900) % 1080}" width="1920" height="4" fill="#fff" opacity=".25"/>`).join('') + `<text x="80" y="1020" font-family="JetBrains Mono" font-weight="800" font-size="46" fill="#fff">◀◀ REWIND</text>`; } },
+  { vo: 226.3, hour: 99, f: (lt, d) => { const rot = lt * 40; let s = `<rect width="1920" height="1080" fill="#0A0820"/><circle cx="960" cy="540" r="380" fill="none" stroke="#F59E0B" stroke-width="10" stroke-dasharray="30 22" transform="rotate(${rot} 960 540)"/>`;
+      s += Array.from({length: 60}, (_, i) => { const a = i / 60 * Math.PI * 2; return `<path d="M${960 + Math.cos(a) * 420} ${540 + Math.sin(a) * 420} L${960 + Math.cos(a) * (i % 5 ? 440 : 460)} ${540 + Math.sin(a) * (i % 5 ? 440 : 460)}" stroke="#FDE68A" stroke-width="${i % 5 ? 3 : 6}"/>`; }).join('');
+      const items = [['zack', 'ZACK'], ['villain', 'VILLAIN'], ['zack', 'NEXT ZACK']];
+      items.forEach(([kind, lab], i) => { const a = (i / 3) * Math.PI * 2 - Math.PI / 2 + lt * .7, x = 960 + Math.cos(a) * 380, y = 540 + Math.sin(a) * 380;
+        s += `<g transform="translate(${x} ${y + 110})">${char({ x: 0, y: 0, s: .75, kind, face: 'scared', glow: kind === 'villain' ? .6 : 0, timer: kind !== 'villain', timerCol: '#EF4444' })}<text y="40" text-anchor="middle" font-family="Inter" font-weight="900" font-size="34" fill="#fff">${lab}</text></g>`; });
+      return s + bigText('TIME LOOP', 560, 110, '#F59E0B'); } },
+  { vo: 232.4, hour: 99, f: (lt, d) => { const k = clamp(lt / (d * .9)); const c = cam([-1.4, 55.2, 8.4], [-1.6, 54.9, 4.9], 26);
+      const A = [{ p: [-1.6, 53.9, 4.9], o: zackO({ face: 'scared', sweat: 1, la: 40, ra: 40, timerCol: '#EF4444' }) }];
+      const base = world('night', c, A, { noLife: true, dof: 6 });
+      const vil = world('night', c, [{ p: [-1.6, 53.9, 4.9], o: { kind: 'villain', glow: .8 * k } }], { noLife: true, dof: 6 });
+      return base + `<defs><clipPath id="arm"><rect x="0" y="${1080 - k * 900}" width="1920" height="1080"/></clipPath></defs><g clip-path="url(#arm)">${vil}</g><rect x="0" y="${1080 - k * 900 - 6}" width="1920" height="12" fill="#F59E0B" opacity=".8" filter="url(#bloom)"/><rect width="1920" height="1080" fill="#3B0764" opacity=".25"/>`; } },
+  { vo: 243.8, hour: 99, f: (lt, d) => { if (lt < 3.6) return watchCard(world('night', cam([-1, 56, 12], [-1.2, 55.2, 4.8], 40), [], { noLife: true }), lt < 2.6 ? '99:59:58' : '99:59:59', '#EF4444', lt, { size: 96, blink: false, label: 'HOUR 99' });
+      const c = cam([-4.5, 55, 10], [-1.6, 55.5, 4.9], 40); return world('night', c, [{ p: [-1.6, 53.9, 4.9], o: zackO({ face: 'determined', ra: 170, re: -20, la: 20, timerCol: '#EF4444' }) }, { p: SPIRE_V, o: { kind: 'villain', cracked: 1, face: 'scared', glow: .3 } }], { noLife: true, dof: 10 }); } },
+  { vo: 249.0, hour: 99, f: (lt, d) => { const c = cam([0, 55.9, 10.5], [0, 55.1, 4.7], 32);
+      const w = world('night', c, [{ p: [-1.6, 53.9, 4.9], o: zackO({ face: 'determined', ra: 170, re: -20, la: 20, timerCol: '#EF4444' }) }, { p: SPIRE_V, o: { kind: 'villain', cracked: 1, face: 'scared' } }], { noLife: true });
+      const card = (x, col, l1, l2) => `<g transform="translate(${x} 860)"><rect x="-380" y="-80" width="760" height="150" rx="24" fill="${col}" stroke="#121018" stroke-width="8"/><text y="-8" text-anchor="middle" font-family="Inter" font-weight="900" font-size="56" fill="#fff">${l1}</text><text y="50" text-anchor="middle" font-family="Inter" font-weight="800" font-size="34" fill="#fff">${l2}</text></g>`;
+      return `<g filter="url(#desat)">${w}</g>` + (lt > 3.5 ? `<g opacity="${clamp((lt - 3.5) / .4)}">${card(520, '#1D4ED8', 'A', 'Let the clock run out')}${card(1400, '#B91C1C', 'B', 'Break the loop')}</g>` : '') + `<rect x="0" y="0" width="1920" height="1080" fill="none" stroke="#fff" stroke-width="${lt < .2 ? 30 : 0}"/>`; } },
+  { v: vt(VO_END) + .3, hour: null, f: (lt, d) => { let s = `<rect width="1920" height="1080" fill="#0A0820"/><circle cx="960" cy="300" r="420" fill="url(#ambGlow)" opacity=".35"/>`;
+      s += bigText('WHAT WOULD YOU DO?', 200, 90, '#fff') + bigText('Comment A or B 👇', 290, 50, '#FDE68A', { sw: 6 });
+      s += `<g transform="translate(560 860)">${char({ x: 0, y: 0, s: 1.4, kind: 'zack', face: 'determined', timer: true, timerCol: '#EF4444', ra: 160, re: -20 })}</g><g transform="translate(1360 860)">${char({ x: 0, y: 0, s: 1.4, kind: 'villain', glow: .6, flip: true })}</g>`;
+      return s + `<text x="960" y="1040" text-anchor="middle" font-family="Inter" font-weight="800" font-size="30" fill="#94A3B8">MY 100 HOURS — PART 1</text>`; } },
+];
+
+// ---------- small props ----------
+function scooter(sx, sy, k) { const s = k / 100; return `<g transform="translate(${sx} ${sy}) scale(${s})"><circle cx="-55" cy="-22" r="22" fill="#1F2937" stroke="#121018" stroke-width="6"/><circle cx="55" cy="-22" r="22" fill="#1F2937" stroke="#121018" stroke-width="6"/><path d="M-60 -40 h110 l20 -60 h-20" fill="none" stroke="#F97316" stroke-width="14" stroke-linejoin="round"/><rect x="-95" y="-110" width="55" height="50" rx="6" fill="#FDE68A" stroke="#121018" stroke-width="6"/><text x="-68" y="-78" text-anchor="middle" font-family="Inter" font-weight="900" font-size="16" fill="#B91C1C">MI</text></g>`; }
+function capsule(sx, sy, k, lt) { const g = .5 + .5 * Math.sin(lt * 5); return `<circle cx="${sx}" cy="${sy - .3 * k}" r="${1.2 * k}" fill="#A7F3D0" opacity="${.25 * g}"/><g transform="translate(${sx} ${sy}) rotate(-20)"><rect x="${-.45 * k}" y="${-.6 * k}" width="${.9 * k}" height="${.5 * k}" rx="${.25 * k}" fill="#17161C" stroke="#121018" stroke-width="${.04 * k}"/><rect x="${-.05 * k}" y="${-.6 * k}" width="${.1 * k}" height="${.5 * k}" fill="#4ADE80" opacity="${g}"/></g>`; }
+function catSprite(sx, sy, k, lt) { const s = k / 260; return `<g transform="translate(${sx} ${sy}) scale(${s})"><ellipse cx="0" cy="-40" rx="60" ry="30" fill="#F59E0B" stroke="#121018" stroke-width="7"/><circle cx="50" cy="-70" r="28" fill="#F59E0B" stroke="#121018" stroke-width="7"/><path d="M34 -92 l6 -22 l12 16 M58 -94 l10 -20 l8 22" fill="#F59E0B" stroke="#121018" stroke-width="6"/><circle cx="60" cy="-72" r="5" fill="#121018"/><path d="M-60 -40 q-40 -10 -40 -50" fill="none" stroke="#121018" stroke-width="7"/><path d="M-30 -14 v14 M30 -14 v14" stroke="#121018" stroke-width="7"/></g>`; }
+function fire(sx, sy, k) { return Array.from({length: 6}, (_, i) => { const f = Math.sin(T * 9 + i * 2) * .3 * k; return `<path d="M${sx + (i - 3) * .5 * k} ${sy + k} q${-.6 * k} ${-1.4 * k + f} ${.2 * k} ${-2.6 * k - i % 3 * .4 * k} q${.6 * k} ${1.2 * k} ${.3 * k} ${2.6 * k}z" fill="${i % 2 ? '#F97316' : '#FACC15'}" opacity=".9"/>`; }).join('') + `<circle cx="${sx}" cy="${sy}" r="${3 * k}" fill="url(#ambGlow)" opacity=".5"/>`; }
+function cracks(sx, sy, k) { return Array.from({length: 8}, (_, i) => { const a = i / 8 * Math.PI * 2; return `<path d="M${sx} ${sy} l${Math.cos(a) * 3 * k} ${Math.sin(a) * .8 * k} l${Math.cos(a + .4) * 2 * k} ${Math.sin(a + .4) * .5 * k}" fill="none" stroke="#121018" stroke-width="${Math.max(2, .08 * k)}"/>`; }).join(''); }
+function cityWindow(sx, sy, k, eve) { const s = k / 300; return `<g transform="translate(${sx} ${sy}) scale(${s})">${[0, 1, 2, 3, 4].map(i => `<rect x="${-300 + i * 120}" y="${-80 - (i * 53) % 140}" width="90" height="${200 + (i * 53) % 140}" fill="${eve ? '#5B4B8A' : '#A9C3E4'}"/>`).join('')}</g>`; }
+
+// ---------- timing ----------
+SHOTS.forEach(s => s.t0 = s.v != null ? s.v : vt(s.vo));
+SHOTS.sort((a, b) => a.t0 - b.t0);
+SHOTS.forEach((s, i) => s.t1 = i + 1 < SHOTS.length ? SHOTS[i + 1].t0 : END);
+window.setup = () => {};
+window.DURATION = END;
+
+(() => { const g = $('grain').getContext('2d'), im = g.createImageData(960, 540);
+  for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 13; } g.putImageData(im, 0, 0); })();
+
+const DEFS = (seed) => `<defs><radialGradient id="lampGlow" r=".5"><stop offset="0" stop-color="#FFE7A3" stop-opacity=".9"/><stop offset="1" stop-color="#F59E0B" stop-opacity="0"/></radialGradient>
+  <radialGradient id="sunGlow" r=".5"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".1" stop-color="#FFF7E0" stop-opacity=".9"/><stop offset="1" stop-color="#FFF7E0" stop-opacity="0"/></radialGradient>
+  <radialGradient id="ambGlow" r=".5"><stop offset="0" stop-color="#FFE7A3"/><stop offset=".4" stop-color="#F59E0B" stop-opacity=".6"/><stop offset="1" stop-color="#F59E0B" stop-opacity="0"/></radialGradient>
+  <radialGradient id="auraGlow" r=".5"><stop offset="0" stop-color="#F59E0B" stop-opacity=".55"/><stop offset=".6" stop-color="#7C2D12" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+  <filter id="bloom" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="bloomBig" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="16" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="ambBloom" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="blueBloom" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="blueBloomBig" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="dof" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="4"/></filter>
+  <filter id="blurBig"><feGaussianBlur stdDeviation="12"/></filter>
+  <filter id="sepia"><feColorMatrix type="matrix" values=".39 .77 .19 0 0  .35 .69 .17 0 0  .27 .53 .13 0 0  0 0 0 1 0"/></filter>
+  <filter id="desat"><feColorMatrix type="saturate" values=".25"/></filter>
+  <filter id="wob" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="1" seed="${seed}"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter></defs>`;
+
+window.renderFrame = (t) => {
+  T = t; RID = 0;
+  let i = SHOTS.length - 1; while (i > 0 && t < SHOTS[i].t0) i--;
+  const sh = SHOTS[i], lt = t - sh.t0, d = sh.t1 - sh.t0;
+  let svg = DEFS(Math.floor(t * 12) % 50 + 1) + sh.f(lt, d, t);
+  svg += hud(sh.hour);
+  $('st').innerHTML = svg;
+  const g = $('grade').getContext('2d'); g.clearRect(0, 0, 1920, 1080);
+  const v = g.createRadialGradient(960, 540, 420, 960, 540, 1150); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(8,6,24,.5)');
+  g.fillStyle = v; g.fillRect(0, 0, 1920, 1080);
+  if (lt < .12 && i > 0) { g.fillStyle = `rgba(0,0,0,${.5 * (1 - lt / .12)})`; g.fillRect(0, 0, 1920, 1080); }
+};
+</script></body></html>

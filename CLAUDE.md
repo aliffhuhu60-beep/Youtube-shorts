@@ -69,6 +69,7 @@ Siri sedia ada:
 | The Endless Train (3D blok, Part 1, 2…) | `shorts/series-endless-train/` | `shorts/series-endless-train/SERIES_PROMPT.md` |
 | One Wish (3D blok, 30–40 s, Part 1, 2…) | `shorts/series-one-wish/` | `shorts/series-one-wish/SERIES_PROMPT.md` |
 | Gravity City (Bandar Menara Jam Terbalik) | `shorts/series-gravity-city/` | `shorts/series-gravity-city/SERIES_PROMPT.md` |
+| My 100 Hours (video panjang 16:9, 2.5D) | `shorts/series-hero100/` | `shorts/series-hero100/SERIES_PROMPT.md` |
 | Shorts fakta (tiada siri tetap) | `shorts/epNN-*/` | Ikut arahan Aliff setiap video |
 
 ---
