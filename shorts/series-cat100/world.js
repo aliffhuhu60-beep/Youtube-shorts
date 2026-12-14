@@ -737,17 +737,17 @@ function lighthouseOutside(t, z, o = {}) {
 const cableX = (y, t, sway = 0) => { const k = clamp((y + 480) / 2380); return lerp(800, 800 + sway * Math.sin(t * 2.1), k) + 80 * k * (1 - k); };
 
 // A small battered walkie-talkie radio (Day 16). talk 0..1 = crackle (dial glow, red LED, sound arcs).
-function radioProp(x, y, s, z, talk = 0, t = 0) {
+function radioProp(x, y, s, z, talk = 0, t = 0, col = '#C8FFB8') {
   const o = OUTLINE / (s * z), k = `stroke="${INK}" stroke-width="${o}" stroke-linejoin="round" stroke-linecap="round"`;
   const led = talk > 0 && Math.sin(t * 14) > 0 ? '#FF5E5B' : '#5A2230';
   return `<g transform="translate(${x} ${y}) scale(${s}) rotate(${talk * 3 * Math.sin(t * 40)})">
     <rect x="30" y="-210" width="18" height="130" rx="9" fill="#3A3348" ${k}/>
     <rect x="-80" y="-100" width="160" height="220" rx="26" fill="#F2B544" ${k}/>
-    <rect x="-56" y="-76" width="112" height="60" rx="10" fill="${talk > 0 ? '#C8FFB8' : '#5E7F55'}" ${k}/>
+    <rect x="-56" y="-76" width="112" height="60" rx="10" fill="${talk > 0 ? col : '#5E7F55'}" ${k}/>
     <path d="M-44 -46 ${Array.from({length: 9}, (_, i) => `L${-44 + i * 11} ${-46 + (talk > 0 ? 14 * Math.sin(t * 30 + i * 2) : 0)}`).join(' ')}" fill="none" stroke="#17131C" stroke-width="4"/>
     ${[0, 1, 2, 3].map(r => `<path d="M-50 ${16 + r * 22} H50" stroke="#17131C" stroke-width="7" stroke-linecap="round"/>`).join('')}
     <circle cx="-56" cy="-122" r="12" fill="${led}" ${k}/>
-    ${talk > 0 ? [0, 1, 2].map(r => `<path d="M${100 + r * 34} -60 q${20 + r * 8} 50 0 100" fill="none" stroke="#C8FFB8" stroke-width="10" stroke-linecap="round" opacity="${talk * (.4 + .6 * (Math.sin(t * 9 - r) > 0))}"/>`).join('') : ''}
+    ${talk > 0 ? [0, 1, 2].map(r => `<path d="M${100 + r * 34} -60 q${20 + r * 8} 50 0 100" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" opacity="${talk * (.4 + .6 * (Math.sin(t * 9 - r) > 0))}"/>`).join('') : ''}
   </g>`;
 }
 
@@ -779,4 +779,44 @@ function rockLanding(t, z, o = {}) {
   return s + front;
 }
 
-if (typeof module !== 'undefined') module.exports = { STAGE_DEFS, eyeShine, biscuitRear, extNight, bedroom, doorScene, pov, blinkAt, colanderProp, roofNight, atticNight, atticHatch, shadowCat, atticWindowSea, bellProp, hatchOpen, shamblerInHatch, torchProp, torchBeam, alleyNight, beachNight, rowboat, lighthouseDoor, humanHand, lighthouseHall, lighthouseMapRoom, keyRing, lighthouseLens, lanternGallery, goldKey, lampTimer, lighthouseOutside, cableX, radioProp, rockLanding };
+// ---- Day 17: off the lighthouse rocks ----
+// A little iron balcony bolted to the tower in rockLanding (a Shambler can lean over it). x,y = balcony floor centre.
+function towerBalcony(x, y, z) {
+  return `<rect x="${x - 170}" y="${y}" width="340" height="26" fill="#3A3348" ${st(z)}/>
+    ${[-150, -90, -30, 30, 90, 150].map(dx => `<path d="M${x + dx} ${y} V${y - 120}" ${st(z, .8)}/>`).join('')}
+    <path d="M${x - 170} ${y - 120} H${x + 170}" stroke="${INK}" stroke-width="${16 + 2 * ow(z)}" stroke-linecap="round"/>
+    <path d="M${x - 170} ${y - 120} H${x + 170}" stroke="#5A5068" stroke-width="16" stroke-linecap="round"/>
+    <path d="M${x - 150} ${y + 26} L${x - 60} ${y + 110} M${x + 150} ${y + 26} L${x + 60} ${y + 110}" ${st(z, .8)}/>`;
+}
+// A Shambler tumbling through the air (zombie rig rotated around its middle). (x, y) = its middle; rot in degrees.
+function shamblerFall(x, y, s, z, rot = 0, t = 0) {
+  return `<g transform="translate(${x} ${y}) rotate(${rot}) translate(0 ${200 * s})">${zombie({ x: 0, y: 0, s, sway: t * 9, cam: z, light: 'cool' })}</g>`;
+}
+// Water splash column at (x, y) on the sea surface. k 0..1 = life of the splash (rise, fall back, rings).
+function waterSplash(x, y, z, k = 0) {
+  if (k <= 0 || k >= 1) return '';
+  const h = 520 * Math.sin(Math.PI * Math.min(1, k * 1.4)), r = 80 + 260 * k;
+  let s = `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * .22}" fill="none" stroke="#DCE8FF" stroke-width="${8 / z * 1.2}" opacity="${1 - k}"/>`;
+  if (h > 4) s += `<path d="M${x - 110} ${y} Q${x - 80} ${y - h * .7} ${x - 30} ${y - h} Q${x} ${y - h * .6} ${x + 30} ${y - h * .95} Q${x + 80} ${y - h * .7} ${x + 110} ${y} Z" fill="#BFD7FF" ${st(z, .8)} opacity=".95"/>`;
+  s += Array.from({length: 12}, (_, i) => { const a = -Math.PI * (.1 + .8 * i / 11), d = 120 + 420 * k;
+    return `<circle cx="${x + Math.cos(a) * d}" cy="${y + Math.sin(a) * d * 1.1 + 600 * k * k}" r="${16 - 10 * k}" fill="#DCE8FF" ${st(z, .5)} opacity="${1 - k}"/>`; }).join('');
+  return s;
+}
+// A warm thought bubble: a human hand setting down a full food bowl (the voice that called them for dinner). k 0..1 = fade in.
+function dinnerMemory(x, y, s, z, k = 1, t = 0) {
+  if (k <= 0) return '';
+  const zz = z * s;
+  return `<g transform="translate(${x} ${y}) scale(${s * (.85 + .15 * k)})" opacity="${k}">
+    <circle cx="-170" cy="330" r="22" fill="#FFF4E0" ${st(zz, .7)}/><circle cx="-120" cy="270" r="34" fill="#FFF4E0" ${st(zz, .7)}/>
+    <ellipse cx="0" cy="0" rx="330" ry="230" fill="#FFE2A8" ${st(zz)}/>
+    <ellipse cx="0" cy="0" rx="300" ry="200" fill="#FFC26B" opacity=".35"/>
+    <rect x="-300" y="60" width="600" height="20" fill="#C98B5A" opacity=".6"/>
+    <path d="M-120 60 Q-120 130 0 130 Q120 130 120 60 Z" fill="#E63946" ${st(zz)}/>
+    <ellipse cx="0" cy="60" rx="120" ry="24" fill="#8C5A3A" ${st(zz, .7)}/>
+    ${[-60, -20, 25, 65].map((dx, i) => `<circle cx="${dx}" cy="${52 - (i % 2) * 8}" r="16" fill="#B3714A" ${st(zz, .5)}/>`).join('')}
+    ${humanHand(330, -260, 130 + 10 * Math.sin(t * 2), -40, zz, .9)}
+    ${[0, 1, 2].map(i => `<path d="M${-200 + i * 40} ${-60 - i * 30} q-14 -30 0 -60 q14 -30 0 -60" fill="none" stroke="#FFF4E0" stroke-width="8" stroke-linecap="round" opacity="${.4 + .3 * Math.sin(t * 3 + i)}"/>`).join('')}
+  </g>`;
+}
+
+if (typeof module !== 'undefined') module.exports = { STAGE_DEFS, eyeShine, biscuitRear, extNight, bedroom, doorScene, pov, blinkAt, colanderProp, roofNight, atticNight, atticHatch, shadowCat, atticWindowSea, bellProp, hatchOpen, shamblerInHatch, torchProp, torchBeam, alleyNight, beachNight, rowboat, lighthouseDoor, humanHand, lighthouseHall, lighthouseMapRoom, keyRing, lighthouseLens, lanternGallery, goldKey, lampTimer, lighthouseOutside, cableX, radioProp, rockLanding, towerBalcony, shamblerFall, waterSplash, dinnerMemory };

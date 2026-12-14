@@ -1,0 +1,137 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- 100 Days: Cat Apocalypse — Day 17 (no votes — Biscuit decided B: answer the radio). Rendered by tools/render_frames.js. -->
+<style>
+  html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+  #stage{position:absolute;inset:0}
+  .ov{position:absolute;left:0;right:0;font-family:Inter,sans-serif;text-align:center;pointer-events:none}
+  #title{top:470px;font-weight:900;color:#FFF4E0;font-size:190px;letter-spacing:-6px;line-height:.9;
+         text-shadow:0 10px 0 #17131C,0 0 40px #7FA8FF99;-webkit-text-stroke:10px #17131C;paint-order:stroke fill}
+  #title small{display:block;font-size:64px;letter-spacing:12px;-webkit-text-stroke:6px #17131C;margin-top:18px;color:#BFD7FF}
+  #chose{top:860px;left:120px;right:120px;line-height:1.05;font-weight:900;font-size:54px;color:#17131C;background:#FFC26B;border:7px solid #17131C;
+         border-radius:30px;padding:14px 10px;box-shadow:0 10px 0 #17131C}
+  #hud{top:96px;left:48px;right:auto;text-align:left;font-weight:900;font-size:40px;color:#FFF4E0;
+       background:#17131Ccc;border:5px solid #FFC26B;border-radius:22px;padding:10px 22px;letter-spacing:2px}
+  #hud i{display:block;height:10px;margin-top:8px;border-radius:5px}
+  #fact{top:250px;left:70px;right:70px;background:#FFF4E0;border:7px solid #17131C;border-radius:36px;padding:24px 30px;
+        box-shadow:0 14px 0 #17131C;transform-origin:50% 0}
+  #fact b{display:inline-block;background:#FF5E5B;color:#fff;border:5px solid #17131C;border-radius:18px;padding:6px 18px;
+          font-size:38px;letter-spacing:4px;font-weight:900}
+  #fact div{font-size:50px;font-weight:900;color:#17131C;margin-top:14px;line-height:1.05}
+  #fact svg{display:block;margin:10px auto 0}
+  #growl{top:520px;font-family:'DejaVu Serif',serif;font-style:italic;font-weight:700;font-size:96px;line-height:1.1;-webkit-text-stroke:6px #17131C;paint-order:stroke fill}
+  #grade{position:absolute;inset:0;pointer-events:none}
+</style></head>
+<body>
+<svg id="stage" xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<canvas id="grade" width="1080" height="1920"></canvas>
+<div id="title" class="ov">DAY 17<small>OF 100</small></div>
+<div id="chose" class="ov">NOBODY VOTED... BISCUIT DECIDED:<br>B · ANSWER THE RADIO</div>
+<div id="hud" class="ov">DAY 17/100<i style="background:linear-gradient(90deg,#FF5E5B 17%,#ffffff33 17%)"></i></div>
+<div id="fact" class="ov"><b>CAT FACT</b><div>Cats can tell their own human's<br>voice from a stranger's.</div>
+  <svg width="620" height="220" viewBox="0 0 620 220">
+    <g transform="translate(150 105)"><path d="M-60 -30 q30 -40 60 0 q30 -40 60 0" fill="none" stroke="#3A86FF" stroke-width="8" stroke-linecap="round"/>
+      <path d="M-20 10 l20 -26 l20 26 l-20 26 z" fill="#FF5E5B" stroke="#17131C" stroke-width="5" transform="translate(0 20) scale(.8)"/>
+      <circle cy="62" r="0"/></g>
+    <g transform="translate(310 110)"><circle r="54" fill="#FF9F43" stroke="#17131C" stroke-width="7"/>
+      <path d="M-40 -36 l-4 -50 l36 26 M40 -36 l4 -50 l-36 26" fill="#FF9F43" stroke="#17131C" stroke-width="7" stroke-linejoin="round"/>
+      <circle cx="-18" cy="-4" r="7" fill="#17131C"/><circle cx="18" cy="-4" r="7" fill="#17131C"/><path d="M-12 22 q6 8 12 0 q6 8 12 0" fill="none" stroke="#17131C" stroke-width="5"/></g>
+    <g transform="translate(470 105)"><path d="M-60 -30 q30 -20 60 0 q30 -20 60 0" fill="none" stroke="#8E8E99" stroke-width="8" stroke-linecap="round"/>
+      <text x="0" y="40" text-anchor="middle" font-family="Inter" font-weight="900" font-size="64" fill="#8E8E99">?</text></g>
+    <text x="150" y="208" text-anchor="middle" font-family="Inter" font-weight="900" font-size="30" fill="#17131C">THEIR HUMAN</text>
+    <text x="470" y="208" text-anchor="middle" font-family="Inter" font-weight="900" font-size="30" fill="#17131C">STRANGER</text>
+  </svg></div>
+<div id="growl" class="ov"></div>
+<script src="../cats.js"></script>
+<script src="../world.js"></script>
+<script src="../ep-common.js"></script>
+<script>
+const FAM = ['sage', 'biscuit', 'pickles', 'bean'];
+const SEAT = { sage: -160, biscuit: -70, pickles: 20, bean: 95 };
+const RADIO = [172, -95];        // the radio sits at the bow, by Bean
+// everyone in the boat (boat-local coordinates). faces / look per shot.
+const crew = (t, z, face = 'scared', look = 0, light = 'cool', biscuitEars = 0) => FAM.map((n, j) => cat(n, {
+  x: SEAT[n], y: n === 'bean' ? -36 : -44, s: n === 'bean' ? .4 : .36, cam: z, face: typeof face === 'function' ? face(n) : face,
+  look, blink: blinkAt(t, j), tail: t * 2.6, breathe: t * 3, light, noBell: n === 'bean', ear: n === 'biscuit' ? biscuitEars : 0 })).join('');
+const BAL = [230, -520];         // balcony on the tower
+// the fall (shot 2, 4.47 s long): lean 0.6-2.0 s, drop 2.2 s -> end. Camera keys follow the falling Shambler.
+const FD = 4.472, F0 = 2.2;
+const fallPos = (p) => [lerp(BAL[0] + 120, 470, p), lerp(BAL[1] - 260, 1330, p * p)];
+const FALLCAM = [[0, 330, -560, .8, 0], [.3, 320, -600, 1.0, -3], [F0 / FD, 330, -620, 1.05, -5]].concat(
+  Array.from({length: 8}, (_, j) => { const p = (j + 1) / 8, [x, y] = fallPos(p); return [(F0 + p * (FD - F0)) / FD, lerp(330, 560, p), y + 120, lerp(1.0, .62, p), -5 - 4 * p]; }));
+
+const EPI = {
+  day: 17, beanNoBell: true,
+  shots: [
+    { scene: 'dock', cam: [[0, 640, 900, .55, 0], [1, 700, 1000, .78, 0]] },                                                     // 0 HOOK stamp (dolly-in)
+    { scene: 'dock', cam: [[0, 820, 1330, 1.25, 0], [.1, 840, 1340, 1.7, 0], [.2, 840, 1340, 1.55, 0], [1, 820, 1320, 1.45, 2]], grade: .5,
+      growl: { text: 'MEW!', at: 1.05, until: 2.2, color: '#FFF4E0', top: 380, size: 170 } },                                    // 1 bounce zoom on Bean + radio
+    { scene: 'fall', cam: FALLCAM, pulse: true, shake: .5, shakeAt: 2.2 },                                                     // 2 PEAK: camera rides the fall
+    { scene: 'splash', cam: [[0, 600, 1220, .62, 7], [1, 600, 1210, .68, 7]], shake: 1.2, shakeAt: 0, pulse: true },              // 3 pause: SPLASH
+    { scene: 'drift', cam: [[0, 380, 1300, .62, 0], [.12, 760, 1280, .64, 0], [1, 1100, 1260, .6, 0]], grade: .45 },              // 4 whip-pan, shove off
+    { scene: 'sea', cam: [[0, 1500, 1260, .7, 0], [1, 1600, 1330, 1.25, 0]], grade: .65 },                                        // 5 creep-in: the whisper
+    { scene: 'sea', cam: [[0, 1440, 1300, 1.5, -3], [1, 1450, 1310, 1.6, 3]], fact: true, grade: .35 },                            // 6 RELEASE: fact (orbit)
+    { scene: 'mem', cam: [[0, 1480, 1150, .95, 0], [.08, 1480, 1140, 1.08, 0], [.16, 1480, 1140, 1.02, 0], [1, 1480, 1130, 1.0, 0]], grade: .25 }, // 7 warm memory
+    { scene: 'cliff', cam: [[0, 1420, 1150, .62, 0], [1, 1630, 1325, 2.5, 0]], grade: .6,
+      growl: { text: '"Don\'t trust her."', at: .3, until: 2.6, color: '#FF5E5B', top: 330, size: 110 } },                      // 8 CLIFFHANGER: push-in to the radio
+    { scene: 'end', cam: [[0, 540, 960, 1, 0], [1, 540, 960, 1, 0]] },
+    { scene: 'sub', cam: [[0, 540, 1000, 1.06, 0], [1, 540, 960, 1, 0]] },
+  ],
+  card: {
+    title: 'WHAT SHOULD THEY DO?',
+    a: ['HEAD', 'HOME'], b: ['ROW TO', 'THE LIGHT'],
+    artA: (t) => `<g transform="translate(282 840)">
+        <path d="M-150 0 V-170 L0 -290 L150 -170 V0 Z" fill="#6B4F7A" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/>
+        <rect x="-60" y="-160" width="120" height="90" fill="#FFC26B" opacity="${.75 + .25 * Math.sin(t * 3)}" stroke="${INK}" stroke-width="7"/>
+        <rect x="-40" y="-60" width="80" height="60" fill="#3A2A22" stroke="${INK}" stroke-width="7"/>
+        <path d="M-190 0 H190" stroke="${INK}" stroke-width="8"/></g>
+      ${cat('pickles', { x: 282, y: 1120, s: .55, face: 'happy', blink: blinkAt(t, 1), tail: t * 3 })}`,
+    artB: (t) => `<circle cx="797" cy="640" r="${30 + 20 * (Math.sin(t * 5) > 0)}" fill="#FFF6C8" opacity=".9"/>
+      <path d="M605 700 Q797 660 995 700" fill="none" stroke="#9FC3FF" stroke-width="6" opacity=".6"/>
+      ${rowboat(797, 1000, .78, 1, 1, cat('sage', { x: 0, y: -40, s: .38, face: 'determined', blink: blinkAt(t, 2), tail: t * 3 }), t)}`,
+  },
+  world(i, sh, t, lt, k, z, d) {
+    const LAND = { x: 700, y: 1420 }, SEA = { x: 1500, y: 1420 };
+    if (sh.scene === 'dock') {
+      const talk = i === 1 ? clamp((lt - .5) / .15) * clamp((2.2 - lt) / .3) : 0;
+      const inside = crew(t, z, i === 1 ? (n => n === 'bean' ? 'determined' : 'scared') : (n => n === 'sage' ? 'determined' : 'neutral'), i === 1 ? .6 : .2) +
+        radioProp(RADIO[0], RADIO[1], .4, z, talk, t);
+      const top = i === 1 && lt > 1.6 ? `<g opacity="${clamp((lt - 1.6) / .5)}">${towerBalcony(...BAL, z)}${zombie({ x: BAL[0], y: BAL[1] - 10, s: .9, sway: t, cam: z, light: 'cool' })}</g>` : '';
+      return rockLanding(t, z, { boat: { ...LAND, rock: 1 }, inBoat: inside }) + towerBalcony(...BAL, z) + top;
+    }
+    if (sh.scene === 'fall') {
+      const p = clamp((lt - 2.2) / (d - 2.2));
+      const lean = clamp((lt - .6) / 1.4);
+      const zb = p <= 0
+        ? `<g transform="rotate(${28 * ease(lean)} ${BAL[0] + 40} ${BAL[1] - 120})">${zombie({ x: BAL[0] + 20, y: BAL[1] - 4, s: .9, sway: t * 2, cam: z, light: 'cool', turn: .8 })}</g>`
+        : shamblerFall(...fallPos(p), .9, z, 40 + 260 * p, t);
+      const inside = crew(t, z, 'scared', -.3);
+      return rockLanding(t, z, { boat: { ...LAND, rock: 1 + 2 * p }, inBoat: inside + radioProp(RADIO[0], RADIO[1], .4, z, 0, t) }) + towerBalcony(...BAL, z) + zb;
+    }
+    if (sh.scene === 'splash' || sh.scene === 'drift') {
+      const sk = sh.scene === 'splash' ? lt / 1.7 : (DURS[3] + lt) / 1.7;
+      const go = sh.scene === 'drift' ? ease(clamp((lt - 2.2) / 1.6)) : 0;
+      const face = sh.scene === 'splash' ? 'scared' : (n => n === 'sage' ? 'determined' : 'scared');
+      const inside = crew(t, z, face, sh.scene === 'splash' ? -.7 : .4) + radioProp(RADIO[0], RADIO[1], .4, z, 0, t);
+      const bubbles = sh.scene === 'drift' ? [0, 1, 2, 3].map(j => { const bk = ((lt * .9 + j * .27) % 1);
+        return `<circle cx="${470 + 30 * Math.sin(j * 2.3 + t)}" cy="${1450 - 90 * bk}" r="${8 + 6 * j % 3}" fill="none" stroke="#DCE8FF" stroke-width="${4 / z}" opacity="${1 - bk}"/>`; }).join('') : '';
+      return rockLanding(t, z, { boat: { x: lerp(LAND.x, 1250, go), y: LAND.y, rock: 2.2 - go }, inBoat: inside, rope: 1 }) + towerBalcony(...BAL, z) + waterSplash(470, 1450, z, sk) + bubbles;
+    }
+    // open water: sea / mem / cliff
+    const talk = i === 5 ? clamp((lt - .3) / .2) : i === 8 ? clamp(lt / .15) : i === 6 ? .5 * clamp((4.3 - lt) / .4) * (lt > 4.3 ? 0 : 0) : 0;
+    const col = i === 8 ? '#FF5E5B' : '#C8FFB8';
+    let face = 'neutral', look = .5;
+    if (i === 5) face = n => n === 'bean' ? 'determined' : 'scared';
+    if (i === 6) { face = n => n === 'biscuit' ? 'determined' : 'neutral'; look = .9; }
+    if (i === 7) { face = 'happy'; look = 0; }
+    if (i === 8) { face = 'scared'; look = .8; }
+    const ears = i === 6 ? 1 : i === 7 ? Math.max(0, 1 - lt) : 0;
+    const inside = crew(t, z, face, look, i === 7 ? 'warm' : 'cool', ears) + radioProp(RADIO[0], RADIO[1], .4, z, talk, t, col);
+    const far = i === 8 ? bumpAt(lt, [2.4, 2.8, 3.2], 8) : 0;
+    let s = rockLanding(t, z, { boat: { ...SEA, rock: .6 }, inBoat: inside, farFlash: far });
+    if (i === 7) s += dinnerMemory(1490, 830, .8, z, clamp(lt / .5), t);
+    return s;
+  },
+};
+runEpisode(EPI);
+</script></body></html>
