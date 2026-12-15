@@ -1,0 +1,26 @@
+{s=0.80 gap=0.35} My reflection blinked *late.*
+{s=0.86} In my town, Dullwater, mirrors are *illegal.*
+{s=0.95} Windows are frosted. Spoons are *wooden.*
+{s=0.92 gap=0.3} Even the lake wears a *blanket.*
+{s=0.96 gap=0.25} The ducks don't mind.
+{s=0.86} Nobody ever explains why. They just say...
+{s=0.76 gap=0.45} Never look at yourself... *after dark.*
+{s=0.92} I'm Arlo. I'm twelve. And I have *never* seen my own face. || I'm Arlo. I'm 12. And I have *never* seen my own face.
+{s=0.96 gap=0.3} Mom says I have Dad's nose. I'll take her *word* for it.
+{s=0.84} Then, last night... the attic started *humming.*
+{s=0.84 gap=0.3} Nobody's been up there since Grandpa *vanished.*
+{s=0.84} Under an old sheet, there it was.
+{s=0.74 gap=0.4} A *mirror.*
+{s=0.94 gap=0.3} So that's my face. Honestly? Not *bad.*
+{s=0.92} I waved. It waved.
+{s=0.92} I tilted my head. So did it.
+{s=0.80} I *blinked.*
+[pause 0.9] || -
+{s=0.72 gap=0.35} It *didn't.*
+{s=0.84} Then it blinked. One whole second *late.*
+{s=0.80 gap=0.3} And it smiled... before *I* did.
+{echo s=0.78 gap=0.5} Hi, *Arlo.*
+{s=0.82 gap=0.3} Across town, every clock *stopped.*
+{s=0.84 gap=0.35} And behind every frosted window... something *knocked.*
+{s=0.80 gap=0.4} My reflection blinked *late.*
+{s=0.86 gap=0.2} Oh, and... your phone screen? It's a *mirror* too.
