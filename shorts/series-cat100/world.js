@@ -819,4 +819,61 @@ function dinnerMemory(x, y, s, z, k = 1, t = 0) {
   </g>`;
 }
 
-if (typeof module !== 'undefined') module.exports = { STAGE_DEFS, eyeShine, biscuitRear, extNight, bedroom, doorScene, pov, blinkAt, colanderProp, roofNight, atticNight, atticHatch, shadowCat, atticWindowSea, bellProp, hatchOpen, shamblerInHatch, torchProp, torchBeam, alleyNight, beachNight, rowboat, lighthouseDoor, humanHand, lighthouseHall, lighthouseMapRoom, keyRing, lighthouseLens, lanternGallery, goldKey, lampTimer, lighthouseOutside, cableX, radioProp, rockLanding, towerBalcony, shamblerFall, waterSplash, dinnerMemory };
+// ---- Day 18: home again ----
+// The family house at dawn under a red apocalypse sky. House 300..1300 x 700..1440; porch deck y 1440..1470;
+// crawlspace under the deck y 1470..1580 (lattice on the left, broken open on the right x 960..1320); lawn y>1580.
+// Door 680..820 x 1140..1440; big front window 860..1200 x 820..1100. o.door 0..1 open (warm light), o.wobble door rattle,
+// o.lit 0..1 window glow, o.under = SVG inside the crawlspace (drawn behind the fascia), o.shape 0..1 silhouette in the window,
+// o.bowls 0..1 the four name bowls set on the sill, o.behind = SVG drawn in the doorway, o.front on top.
+function homeDawn(t, z, o = {}) {
+  const { door = 0, wobble = 0, lit = 1, under = '', shape = 0, bowls = 0, behind = '', front = '' } = o;
+  const glow = lit * (.85 + .15 * Math.sin(t * 7) * Math.sin(t * 3.1));
+  let s = skyGrad('skyH', '#2B1B3F', '#B83B5E', '#F08A4B') + `
+    <rect x="-1500" y="-1200" width="4200" height="2900" fill="url(#skyH)"/>
+    <circle cx="1450" cy="1180" r="260" fill="#FFD08A" opacity=".35"/><circle cx="1450" cy="1180" r="120" fill="#FFE2A8" opacity=".9"/>
+    ${Array.from({length: 7}, (_, i) => `<path d="M${-1400 + ((i * 520 + t * 18) % 4000)} ${200 + i * 110} q120 -40 260 0 q120 -30 220 0" fill="none" stroke="#FFC26B" stroke-width="${10 / z}" opacity=".25"/>`).join('')}
+    <path d="M-1500 1300 ${Array.from({length: 40}, (_, i) => `L${-1500 + i * 110} ${1240 - ((i * 37) % 7) * 34} L${-1500 + i * 110 + 80} ${1240 - ((i * 37) % 7) * 34}`).join(' ')} L2700 1300 Z" fill="#3A2140"/>
+    <rect x="-1500" y="1290" width="4200" height="1600" fill="#2E2A3B"/>
+    <path d="M240 720 L800 380 L1360 720 Z" fill="#4A2B48" ${st(z)}/>
+    <rect x="900" y="430" width="90" height="170" fill="#3A2C4E" ${st(z)}/>
+    <rect x="300" y="700" width="1000" height="740" fill="#5B4370" ${st(z)}/>
+    <rect x="1000" y="700" width="300" height="740" fill="#4A3560"/>
+    <rect x="300" y="700" width="1000" height="740" fill="none" stroke="#FF8A5B" stroke-width="12" opacity=".3" transform="translate(-6 0)"/>
+    <rect x="300" y="700" width="1000" height="740" fill="none" ${st(z)}/>`;
+  // windows (warm glow from inside)
+  const win = (x, y, w, h) => `<rect x="${x - 30}" y="${y - 30}" width="${w + 60}" height="${h + 60}" fill="#FFC26B" opacity="${.25 * glow}"/>
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${lit > 0 ? '#FFC26B' : '#0E0B16'}" opacity="${lit > 0 ? .55 + .45 * glow : 1}" ${st(z)}/>`;
+  s += win(380, 820, 240, 240) + `<path d="M500 820 v240 M380 940 h240" ${st(z, 1.2)}/>`;
+  s += win(860, 820, 340, 280);
+  // the silhouette (a hunched shape, no face) and the four bowls on the sill
+  if (shape > 0) s += `<g opacity="${shape}"><path d="M960 1100 Q960 990 1030 975 Q1000 960 1000 925 Q1000 880 1040 880 Q1080 880 1080 925 Q1080 960 1050 975 Q1120 990 1120 1100 Z" fill="#2A1B2E"/>
+      <path d="M1110 1010 Q1150 1050 ${1150 - 20 * bowls} ${1080 + 10 * Math.sin(t * 3)}" stroke="#2A1B2E" stroke-width="26" stroke-linecap="round" fill="none"/></g>`;
+  s += `<path d="M1030 820 v280" ${st(z, 1.2)} opacity="${shape > 0 ? .3 : 1}"/><rect x="850" y="1096" width="360" height="22" fill="#6B4F7A" ${st(z, .8)}/>`;
+  if (bowls > 0) s += ['BISCUIT', 'SAGE', 'PICKLES', 'BEAN'].map((nm, i) => {
+    const k = clamp(bowls * 4 - i), bx = 905 + i * 84;
+    return `<g opacity="${k}" transform="translate(${bx} ${1096 - 6 * (1 - k)})"><path d="M-36 -26 Q-36 6 0 6 Q36 6 36 -26 Z" fill="#E63946" ${st(z, .7)}/>
+      <ellipse cx="0" cy="-26" rx="36" ry="8" fill="#8C5A3A" ${st(z, .5)}/>
+      <text x="0" y="-4" text-anchor="middle" font-family="Inter" font-weight="900" font-size="${nm.length > 5 ? 11 : 14}" fill="#FFF4E0">${nm}</text></g>`; }).join('');
+  // door: warm doorway, panel swings open on its left hinge
+  const dw = 140 * (1 - .85 * door), dr = wobble * 2.5 * Math.sin(t * 38);
+  s += `<rect x="680" y="1140" width="140" height="300" fill="#FFC26B" ${st(z)}/>
+    <rect x="680" y="1140" width="140" height="300" fill="#FFF4E0" opacity="${.5 * door}"/>${behind}
+    <g transform="rotate(${dr} 680 1440)"><rect x="680" y="1140" width="${dw}" height="300" fill="#3A2A22" ${st(z)}/>
+    <circle cx="${680 + dw - 24}" cy="1300" r="${10 * (1 - door * .7)}" fill="#FFC300" ${st(z, .5)}/></g>
+    <rect x="660" y="1120" width="180" height="24" fill="#4A2B48" ${st(z, .8)}/>`;
+  // porch deck, crawlspace (with whatever hides inside), fascia, lattice, steps
+  s += `<rect x="260" y="1470" width="1080" height="110" fill="#0B0812"/>${under}
+    <rect x="260" y="1430" width="1080" height="40" fill="#8C5A3A" ${st(z)}/>
+    ${Array.from({length: 13}, (_, i) => `<path d="M${300 + i * 82} 1432 v36" ${st(z, .4)}/>`).join('')}
+    ${[270, 560, 950, 1330].map(x => `<rect x="${x - 14}" y="1470" width="28" height="110" fill="#6B4630" ${st(z, .8)}/>`).join('')}
+    <g opacity=".95">${Array.from({length: 7}, (_, i) => `<path d="M${284 + i * 40} 1470 l60 110 M${344 + i * 40} 1470 l-60 110" stroke="#C98B5A" stroke-width="${10}" />`).join('')}
+      ${Array.from({length: 9}, (_, i) => `<path d="M${574 + i * 40} 1470 l40 110 M${614 + i * 40} 1470 l-40 110" stroke="#C98B5A" stroke-width="10"/>`).join('')}
+      <path d="M964 1470 l40 60 M1300 1470 l20 40" stroke="#C98B5A" stroke-width="10"/></g>
+    <path d="M640 1470 H860 V1500 H640 Z M620 1500 H880 V1535 H620 Z M600 1535 H900 V1580 H600 Z" fill="#7A4E36" ${st(z, .8)}/>
+    <path d="M-1500 1580 H2700" ${st(z)}/>
+    <path d="M760 1580 L700 2400 H900 L840 1580 Z" fill="#4A3E52" opacity=".8"/>
+    <rect x="1440" y="1480" width="20" height="160" fill="#3A2A22" ${st(z, .7)}/><rect x="1400" y="1440" width="100" height="56" rx="10" fill="#3A86FF" ${st(z, .8)}/>`;
+  return s + front;
+}
+
+if (typeof module !== 'undefined') module.exports = { STAGE_DEFS, eyeShine, biscuitRear, extNight, bedroom, doorScene, pov, blinkAt, colanderProp, roofNight, atticNight, atticHatch, shadowCat, atticWindowSea, bellProp, hatchOpen, shamblerInHatch, torchProp, torchBeam, alleyNight, beachNight, rowboat, lighthouseDoor, humanHand, lighthouseHall, lighthouseMapRoom, keyRing, lighthouseLens, lanternGallery, goldKey, lampTimer, lighthouseOutside, cableX, radioProp, rockLanding, towerBalcony, shamblerFall, waterSplash, dinnerMemory, homeDawn };

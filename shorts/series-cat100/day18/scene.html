@@ -1,0 +1,151 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- 100 Days: Cat Apocalypse — Day 18 (no votes — Biscuit decided A: head home). Rendered by tools/render_frames.js. -->
+<style>
+  html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+  #stage{position:absolute;inset:0}
+  .ov{position:absolute;left:0;right:0;font-family:Inter,sans-serif;text-align:center;pointer-events:none}
+  #title{top:470px;font-weight:900;color:#FFF4E0;font-size:190px;letter-spacing:-6px;line-height:.9;
+         text-shadow:0 10px 0 #17131C,0 0 40px #7FA8FF99;-webkit-text-stroke:10px #17131C;paint-order:stroke fill}
+  #title small{display:block;font-size:64px;letter-spacing:12px;-webkit-text-stroke:6px #17131C;margin-top:18px;color:#BFD7FF}
+  #chose{top:860px;left:120px;right:120px;line-height:1.05;font-weight:900;font-size:54px;color:#17131C;background:#FFC26B;border:7px solid #17131C;
+         border-radius:30px;padding:14px 10px;box-shadow:0 10px 0 #17131C}
+  #hud{top:96px;left:48px;right:auto;text-align:left;font-weight:900;font-size:40px;color:#FFF4E0;
+       background:#17131Ccc;border:5px solid #FFC26B;border-radius:22px;padding:10px 22px;letter-spacing:2px}
+  #hud i{display:block;height:10px;margin-top:8px;border-radius:5px}
+  #fact{top:250px;left:70px;right:70px;background:#FFF4E0;border:7px solid #17131C;border-radius:36px;padding:24px 30px;
+        box-shadow:0 14px 0 #17131C;transform-origin:50% 0}
+  #fact b{display:inline-block;background:#FF5E5B;color:#fff;border:5px solid #17131C;border-radius:18px;padding:6px 18px;
+          font-size:38px;letter-spacing:4px;font-weight:900}
+  #fact div{font-size:50px;font-weight:900;color:#17131C;margin-top:14px;line-height:1.05}
+  #fact svg{display:block;margin:10px auto 0}
+  #growl{top:520px;font-family:'DejaVu Serif',serif;font-style:italic;font-weight:700;font-size:96px;line-height:1.1;-webkit-text-stroke:6px #17131C;paint-order:stroke fill}
+  #grade{position:absolute;inset:0;pointer-events:none}
+</style></head>
+<body>
+<svg id="stage" xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<canvas id="grade" width="1080" height="1920"></canvas>
+<div id="title" class="ov">DAY 18<small>OF 100</small></div>
+<div id="chose" class="ov">NOBODY VOTED... BISCUIT DECIDED:<br>A · HEAD HOME</div>
+<div id="hud" class="ov">DAY 18/100<i style="background:linear-gradient(90deg,#FF5E5B 18%,#ffffff33 18%)"></i></div>
+<div id="fact" class="ov"><b>CAT FACT</b><div>A cat's whiskers are about<br>as wide as its body.</div>
+  <svg width="640" height="230" viewBox="0 0 640 230">
+    <g transform="translate(170 120)"><circle r="56" fill="#A3AFBD" stroke="#17131C" stroke-width="7"/>
+      <path d="M-44 -34 l-6 -52 l38 28 M44 -34 l6 -52 l-38 28" fill="#A3AFBD" stroke="#17131C" stroke-width="7" stroke-linejoin="round"/>
+      <circle cx="-18" cy="-6" r="7" fill="#17131C"/><circle cx="18" cy="-6" r="7" fill="#17131C"/>
+      <path d="M-20 18 L-150 4 M-20 24 L-150 30 M20 18 L150 4 M20 24 L150 30" stroke="#17131C" stroke-width="4" stroke-linecap="round"/>
+      <path d="M-150 -78 H150 M-150 -88 v20 M150 -88 v20" stroke="#3A86FF" stroke-width="6"/></g>
+    <g transform="translate(470 120)">
+      <rect x="-120" y="-80" width="40" height="160" fill="#8C5A3A" stroke="#17131C" stroke-width="6"/><rect x="80" y="-80" width="40" height="160" fill="#8C5A3A" stroke="#17131C" stroke-width="6"/>
+      <path d="M-70 -10 H70" stroke="#3A86FF" stroke-width="6"/><path d="M-60 -22 l-14 12 l14 12 M60 -22 l14 12 l-14 12" fill="none" stroke="#3A86FF" stroke-width="6"/>
+      <text y="60" text-anchor="middle" font-family="Inter" font-weight="900" font-size="40" fill="#2E9E4F">FITS?</text></g>
+    <text x="170" y="222" text-anchor="middle" font-family="Inter" font-weight="900" font-size="28" fill="#17131C">WHISKERS = BODY WIDTH</text>
+  </svg></div>
+<div id="growl" class="ov"></div>
+<script src="../cats.js"></script>
+<script src="../world.js"></script>
+<script src="../ep-common.js"></script>
+<script>
+const LAWN = { sage: [600, 1790], biscuit: [740, 1800], pickles: [880, 1790], bean: [990, 1795] };
+const HIDE = { sage: [1010, 1578], pickles: [1225, 1578], bean: [1288, 1578] };
+const SZ = { sage: .42, biscuit: .42, pickles: .42, bean: .5 };
+const lawnCats = (t, z, face = 'scared', look = 0, skip = []) => ['sage', 'biscuit', 'pickles', 'bean'].filter(n => !skip.includes(n)).map((n, j) =>
+  cat(n, { x: LAWN[n][0], y: LAWN[n][1], s: SZ[n], cam: z, face: typeof face === 'function' ? face(n) : face, look, blink: blinkAt(t, j),
+    tail: t * 2.6, breathe: t * 3, light: 'red', noBell: n === 'bean' })).join('');
+const hidden = (t, z, k = { sage: 1, pickles: 1, bean: 1 }, face = 'scared') => ['sage', 'pickles', 'bean'].map((n, j) => {
+  const p = ease(clamp(k[n] ?? 1)), [x0, y0] = LAWN[n], [x1, y1] = HIDE[n];
+  if (p <= 0) return '';
+  return cat(n, { x: lerp(x0, x1, p), y: lerp(y0, y1, p) - 120 * Math.sin(Math.PI * p) * (p < 1 ? 1 : 0), s: lerp(SZ[n], n === 'bean' ? .34 : .27, p),
+    cam: z, face: p < 1 ? 'determined' : face, blink: blinkAt(t, j), tail: t * 3, breathe: t * 3, light: 'red', noBell: n === 'bean' }) +
+    (p >= 1 ? eyeShine(n, x1, y1, n === 'bean' ? .34 : .27, .6) : '');
+}).join('');
+const BX = 1092, BY = 1592;                                    // Biscuit's stuck rear, at the crawlspace gap
+const DOOR = [750, 1440];
+// three Shamblers out of the door: zt = seconds since the door burst open
+const zPath = (i, zt) => { const p = clamp((zt - .25 * i) / 2.6); return [lerp(DOOR[0], 560 + i * 170, p), lerp(DOOR[1], 1700 + 30 * (i % 2), easeOut(p)), p]; };
+const shamblers = (t, z, zt, extra = [0, 0, 0]) => [2, 0, 1].map(i => { const [x, y, p] = zPath(i, zt); if (zt - .25 * i < 0) return '';
+  return zombie({ x: x + extra[i], y, s: lerp(.48, .62, p), sway: t * 2.4 + i, cam: z, light: 'red', turn: i === 0 ? .6 : i === 2 ? -.4 : 0 }); }).join('');
+
+const EPI = {
+  day: 18, beanNoBell: true,
+  shots: [
+    { scene: 'home', cam: [[0, 800, 1180, .62, 0], [1, 800, 1260, .74, 0]] },                                                     // 0 HOOK stamp (dolly-in to the house)
+    { scene: 'home', cam: [[0, 800, 1300, .8, 0], [1, 760, 1340, 1.05, 0]], grade: .55 },                                          // 1 creep-in: lit windows, door rattling
+    { scene: 'bang', cam: [[0, 750, 1330, 1.05, 0], [.04, 750, 1340, 1.55, -8], [.25, 740, 1440, 1.25, -7], [1, 740, 1520, .92, -5]], pulse: true, shake: .9, shakeAt: .12,
+      growl: { text: 'BANG!', at: .1, until: 1.1, color: '#FFC300', top: 330, size: 190 } },                                       // 2 PEAK: door bursts, Shamblers out
+    { scene: 'loom', cam: [[0, 700, 1480, 1.25, 6], [1, 700, 1470, 1.4, 6]], pulse: true, shake: .4, shakeAt: 0 },                 // 3 pause: they loom
+    { scene: 'hide', cam: [[0, 520, 1600, 1.05, 0], [.1, 980, 1600, 1.25, 0], [1, 1040, 1590, 1.4, 0]], grade: .5 },              // 4 whip-pan: under the porch
+    { scene: 'fact', cam: [[0, 1150, 1440, 1.95, -2], [1, 1160, 1440, 2.05, 2]], fact: true, grade: .35 },                         // 5 RELEASE: whisker fact (orbit)
+    { scene: 'sniff', cam: [[0, 980, 1470, 1.2, -5], [1, 1060, 1500, 1.7, -7]], grade: .6,
+      growl: { text: 'sniff... sniff...', at: 2.6, until: 4.9, color: '#C8FFB8', top: 330, size: 100 } },                         // 6 RE-HOOK: a Shambler sniffs the tail
+    { scene: 'dinner', cam: [[0, 820, 1300, .78, 0], [1, 800, 1260, .84, 0]], grade: .4,
+      growl: { text: '"DINNER TIME!"', at: .9, until: 2.6, color: '#FFC26B', top: 300, size: 120 } },                              // 7 the voice inside; they shuffle back in
+    { scene: 'window', cam: [[0, 1000, 1080, .9, 0], [1, 1030, 1010, 2.6, 0]], grade: .6 },                                       // 8 CLIFFHANGER: push-in to the window
+    { scene: 'end', cam: [[0, 540, 960, 1, 0], [1, 540, 960, 1, 0]] },
+    { scene: 'sub', cam: [[0, 540, 1000, 1.06, 0], [1, 540, 960, 1, 0]] },
+  ],
+  card: {
+    title: 'WHAT SHOULD THEY DO?',
+    a: ['GO', 'INSIDE'], b: ['RUN WHILE', 'YOU CAN'],
+    artA: (t) => `<g transform="translate(282 860)">
+        <path d="M-160 40 V-160 L0 -290 L160 -160 V40 Z" fill="#5B4370" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/>
+        <rect x="-50" y="-110" width="100" height="150" fill="#FFC26B" opacity="${.75 + .25 * Math.sin(t * 3)}" stroke="${INK}" stroke-width="7"/>
+        <rect x="-50" y="-110" width="24" height="150" fill="#3A2A22" stroke="${INK}" stroke-width="6"/>
+        <path d="M-200 40 H200" stroke="${INK}" stroke-width="8"/></g>
+      ${cat('pickles', { x: 282, y: 1120, s: .5, face: 'determined', blink: blinkAt(t, 1), tail: t * 3 })}`,
+    artB: (t) => `${zombie({ x: 900, y: 960, s: .5, sway: t * 3, light: 'red' })}
+      ${[0, 1, 2].map(j => `<path d="M${640 + j * 20} ${1020 + j * 30} h-60" stroke="#FFF4E0" stroke-width="8" stroke-linecap="round" opacity=".6"/>`).join('')}
+      ${cat('sage', { x: 760, y: 1120 - 20 * Math.abs(Math.sin(t * 8)), s: .5, face: 'determined', blink: blinkAt(t, 2), tail: t * 6, look: -1 })}`,
+  },
+  world(i, sh, t, lt, k, z, d) {
+    if (sh.scene === 'home') {
+      const wob = i === 1 ? clamp((lt - 2.6) / .3) : 0;
+      return homeDawn(t, z, { lit: 1, wobble: wob, front: lawnCats(t, z, i === 0 ? (n => n === 'sage' ? 'determined' : 'neutral') : 'scared', i === 0 ? 0 : -.3) });
+    }
+    if (sh.scene === 'bang' || sh.scene === 'loom') {
+      const zt = sh.scene === 'bang' ? lt - .1 : DURS[2] - .1 + lt;
+      const door = sh.scene === 'bang' ? easeOut(clamp((lt - .08) / .15)) : 1;
+      const cats = lawnCats(t, z, n => n === 'sage' && sh.scene === 'loom' ? 'determined' : 'scared', -.6);
+      return homeDawn(t, z, { door, front: shamblers(t, z, zt) + cats });
+    }
+    if (sh.scene === 'hide') {
+      const kk = { pickles: (lt - .6) / .6, bean: (lt - 1.4) / .6, sage: (lt - 2.2) / .6 };
+      const bp = clamp((lt - 3.0) / .7);
+      const stuck = bp >= 1;
+      const biscuit = stuck ? biscuitRear(BX, BY, .38, z, t * 6) : cat('biscuit', { x: lerp(LAWN.biscuit[0], BX + 40, ease(bp)), y: lerp(LAWN.biscuit[1], BY, ease(bp)) - 90 * Math.sin(Math.PI * bp),
+        s: lerp(.42, .34, bp), cam: z, face: 'scared', blink: blinkAt(t, 1), tail: t * 3, light: 'red' });
+      const zt = DURS[2] + DURS[3] + lt;
+      const zs = [0, 1, 2].map(j => zombie({ x: 230 + j * 150 + 60 * lt, y: 1700 + 20 * (j % 2), s: .62, sway: t * 2.4 + j, cam: z, light: 'red', turn: .8 })).join('');
+      const out = ['sage', 'pickles', 'bean'].filter(n => kk[n] <= 0).map((n, j) => cat(n, { x: LAWN[n][0], y: LAWN[n][1], s: SZ[n], cam: z, face: 'scared', look: -.8,
+        blink: blinkAt(t, j), tail: t * 3, light: 'red', noBell: n === 'bean' })).join('');
+      return homeDawn(t, z, { door: 1, under: hidden(t, z, kk), front: zs + out + biscuit });
+    }
+    if (sh.scene === 'fact') {
+      return homeDawn(t, z, { door: 1, under: hidden(t, z, {}, 'scared'), front: biscuitRear(BX, BY, .38, z, t * 4) +
+        `<path d="M${BX + 10} ${BY - 40} l-30 -12 M${BX + 10} ${BY - 30} l-32 4" stroke="#FFF4E0" stroke-width="${3 / z * 1.6}" opacity=".9"/>` });
+    }
+    if (sh.scene === 'sniff') {
+      const lean = ease(clamp((lt - 1.6) / 1.2));
+      const zx = lerp(820, 950, ease(clamp(lt / 1.8)));
+      const sniffer = `<g transform="rotate(${40 * lean} ${zx} 1700)">${zombie({ x: zx, y: 1700, s: .62, sway: t * 1.5, cam: z, light: 'red', turn: .9 })}</g>`;
+      const back = [0, 1].map(j => zombie({ x: 520 + j * 150, y: 1680, s: .56, sway: t * 2 + j, cam: z, light: 'red', turn: .5 })).join('');
+      return homeDawn(t, z, { door: 1, under: hidden(t, z, {}, 'scared'), front: back + biscuitRear(BX, BY, .38, z, t * (lt > 2.6 ? 14 : 5)) + sniffer });
+    }
+    if (sh.scene === 'dinner') {
+      const turn = clamp((lt - 1.2) / .3);
+      const zs = [0, 1, 2].map(j => {
+        const p = clamp((lt - 1.4 - .3 * j) / 2.4), sx = [1000, 670, 820][j], sy = [1700, 1680, 1690][j];
+        if (p >= 1) return '';
+        return `<g opacity="${clamp((1 - p) / .25)}">${zombie({ x: lerp(sx, DOOR[0], ease(p)), y: lerp(sy, DOOR[1], ease(p)), s: lerp(.6, .5, p), sway: t * 2 + j, cam: z, light: 'red', turn: lerp(.6, -.6, turn) })}</g>`;
+      }).join('');
+      const door = 1 - ease(clamp((lt - 4.1) / .4));
+      const voice = lt > .8 && lt < 2.8 ? [0, 1, 2].map(r => `<path d="M${840 + r * 30} ${1230 - r * 10} q${30 + r * 10} 60 0 120" fill="none" stroke="#FFC26B" stroke-width="10" stroke-linecap="round" opacity="${.4 + .6 * (Math.sin(t * 9 - r) > 0)}"/>`).join('') : '';
+      return homeDawn(t, z, { door, under: hidden(t, z, {}, 'scared'), front: zs + biscuitRear(BX, BY, .38, z, t * 4) + voice });
+    }
+    // window: the silhouette sets down four bowls with their names
+    const shape = clamp(lt / .6), bowls = clamp((lt - .7) / 1.8);
+    return homeDawn(t, z, { door: 0, shape, bowls, under: hidden(t, z, {}, 'scared'), front: biscuitRear(BX, BY, .38, z, t * 4) });
+  },
+};
+runEpisode(EPI);
+</script></body></html>
