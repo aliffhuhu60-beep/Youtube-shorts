@@ -1,0 +1,144 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- 100 Days: Cat Apocalypse — Day 19 (1 vote: A — go inside). Rendered by tools/render_frames.js. -->
+<style>
+  html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+  #stage{position:absolute;inset:0}
+  .ov{position:absolute;left:0;right:0;font-family:Inter,sans-serif;text-align:center;pointer-events:none}
+  #title{top:470px;font-weight:900;color:#FFF4E0;font-size:190px;letter-spacing:-6px;line-height:.9;
+         text-shadow:0 10px 0 #17131C,0 0 40px #7FA8FF99;-webkit-text-stroke:10px #17131C;paint-order:stroke fill}
+  #title small{display:block;font-size:64px;letter-spacing:12px;-webkit-text-stroke:6px #17131C;margin-top:18px;color:#BFD7FF}
+  #chose{top:860px;left:120px;right:120px;line-height:1.05;font-weight:900;font-size:54px;color:#17131C;background:#FFC26B;border:7px solid #17131C;
+         border-radius:30px;padding:14px 10px;box-shadow:0 10px 0 #17131C}
+  #hud{top:96px;left:48px;right:auto;text-align:left;font-weight:900;font-size:40px;color:#FFF4E0;
+       background:#17131Ccc;border:5px solid #FFC26B;border-radius:22px;padding:10px 22px;letter-spacing:2px}
+  #hud i{display:block;height:10px;margin-top:8px;border-radius:5px}
+  #fact{top:250px;left:70px;right:70px;background:#FFF4E0;border:7px solid #17131C;border-radius:36px;padding:24px 30px;
+        box-shadow:0 14px 0 #17131C;transform-origin:50% 0}
+  #fact b{display:inline-block;background:#FF5E5B;color:#fff;border:5px solid #17131C;border-radius:18px;padding:6px 18px;
+          font-size:38px;letter-spacing:4px;font-weight:900}
+  #fact div{font-size:50px;font-weight:900;color:#17131C;margin-top:14px;line-height:1.05}
+  #fact svg{display:block;margin:10px auto 0}
+  #growl{top:520px;font-family:'DejaVu Serif',serif;font-style:italic;font-weight:700;font-size:96px;line-height:1.1;-webkit-text-stroke:6px #17131C;paint-order:stroke fill}
+  #grade{position:absolute;inset:0;pointer-events:none}
+</style></head>
+<body>
+<svg id="stage" xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<canvas id="grade" width="1080" height="1920"></canvas>
+<div id="title" class="ov">DAY 19<small>OF 100</small></div>
+<div id="chose" class="ov">YOU CHOSE:<br>A · GO INSIDE</div>
+<div id="hud" class="ov">DAY 19/100<i style="background:linear-gradient(90deg,#FF5E5B 19%,#ffffff33 19%)"></i></div>
+<div id="fact" class="ov"><b>CAT FACT</b><div>Soft toe pads muffle<br>every step a cat takes.</div>
+  <svg width="640" height="230" viewBox="0 0 640 230">
+    <g transform="translate(170 115)">
+      <ellipse cx="0" cy="30" rx="62" ry="50" fill="#FF8FA3" stroke="#17131C" stroke-width="7"/>
+      <ellipse cx="-62" cy="-40" rx="24" ry="30" fill="#FF8FA3" stroke="#17131C" stroke-width="7"/><ellipse cx="-22" cy="-66" rx="24" ry="30" fill="#FF8FA3" stroke="#17131C" stroke-width="7"/>
+      <ellipse cx="22" cy="-66" rx="24" ry="30" fill="#FF8FA3" stroke="#17131C" stroke-width="7"/><ellipse cx="62" cy="-40" rx="24" ry="30" fill="#FF8FA3" stroke="#17131C" stroke-width="7"/></g>
+    <g transform="translate(470 110)">
+      <path d="M-120 40 H120" stroke="#17131C" stroke-width="7"/>
+      <text y="-10" text-anchor="middle" font-family="Inter" font-weight="900" font-size="56" fill="#2E9E4F">shh...</text>
+      <path d="M-60 -70 q20 -20 40 0 M20 -70 q20 -20 40 0" fill="none" stroke="#3A86FF" stroke-width="6" stroke-linecap="round" opacity=".5"/>
+      <path d="M-90 -95 L90 -40" stroke="#FF5E5B" stroke-width="8" stroke-linecap="round"/></g>
+    <text x="320" y="222" text-anchor="middle" font-family="Inter" font-weight="900" font-size="28" fill="#17131C">SOFT PADS = SILENT STEPS</text>
+  </svg></div>
+<div id="growl" class="ov"></div>
+<script src="../cats.js"></script>
+<script src="../world.js"></script>
+<script src="../ep-common.js"></script>
+<script>
+const NAMES = ['sage', 'biscuit', 'pickles', 'bean'];
+const SZ = { sage: .6, biscuit: .6, pickles: .6, bean: .68 };
+const IN = { sage: [-110, 1500], pickles: [0, 1500], bean: [80, 1500], biscuit: [-230, 1500] };      // just inside the front door
+const HUD = { sage: [-20, 1500], biscuit: [100, 1500], pickles: [210, 1500], bean: [300, 1500] };     // huddled by the bowls
+const C = (n, x, y, t, z, j, o = {}) => cat(n, { x, y, s: o.s ?? SZ[n], cam: z, face: o.face ?? 'scared', look: o.look ?? 0, blink: blinkAt(t, j),
+  tail: t * (o.tw ?? 2.6), breathe: t * 3, light: o.light ?? 'red', noBell: n === 'bean', flip: o.flip ?? false });
+const STEP = (i) => [1000 - 44.4 * i - 22, 1500 - 80 * i];                                           // tread i (0 = floor)
+const ZK = [1220, 1500];                                                                            // kitchen doorway
+
+const EPI = {
+  day: 19, beanNoBell: true,
+  shots: [
+    { scene: 'porch', cam: [[0, 800, 1280, .7, 0], [1, 760, 1360, .95, 0]] },                                                    // 0 HOOK stamp: dolly-in to the open door
+    { scene: 'hall', cam: [[0, 120, 1200, 1.2, 0], [1, 240, 1230, 1.32, 0]], grade: .7 },                                          // 1 creep-in: dark hallway, stink from the kitchen
+    { scene: 'clang', cam: [[0, 60, 1230, 1.3, 0], [.3, 150, 1250, 1.42, 0], [.5, 520, 1200, 1.15, -8], [1, 470, 1190, 1.05, -6]], pulse: true, shake: .9, shakeAt: 1.4,
+      growl: { text: 'CLANG!', at: 1.4, until: 2.4, color: '#FFC300', top: 330, size: 180 } },                                    // 2 PEAK: bowl clangs, Shambler lurches out
+    { scene: 'loom', cam: [[0, 430, 1210, 1.15, 7], [1, 440, 1230, 1.3, 7]], pulse: true, shake: .35, shakeAt: 0 },               // 3 pause: it looms
+    { scene: 'pass', cam: [[0, 450, 1200, 1.1, 0], [.45, 150, 1210, 1.15, 0], [1, 700, 1200, 1.1, 0]], grade: .65 },               // 4 freeze, it passes, they tiptoe (tracking pan)
+    { scene: 'fact', cam: [[0, 850, 960, 1.18, -2], [1, 820, 950, 1.24, 2]], fact: true, grade: .4 },                             // 5 RELEASE: paw-pad fact (slow orbit)
+    { scene: 'hum', cam: [[0, 760, 1100, .9, 0], [1, 440, 680, 1.4, 0]], grade: .45 },                                           // 6 RE-HOOK: tilt up to the humming door
+    { scene: 'bed', cam: [[0, 700, 1250, .85, 0], [1, 800, 1220, .95, 0]], grade: .5 },                                           // 7 a human, back turned
+    { scene: 'arm', cam: [[0, 940, 1140, .94, 0], [.45, 1120, 1160, 1.5, -2], [1, 1240, 1200, 2.6, -5]], grade: .7, pulse: false }, // 8 CLIFFHANGER: push-in to the green arm
+    { scene: 'end', cam: [[0, 540, 960, 1, 0], [1, 540, 960, 1, 0]] },
+    { scene: 'sub', cam: [[0, 540, 1000, 1.06, 0], [1, 540, 960, 1, 0]] },
+  ],
+  card: {
+    title: 'WHAT SHOULD THEY DO?',
+    a: ['GO TO', 'HER'], b: ['SNEAK', 'BACK OUT'],
+    artA: (t) => `<g transform="translate(150 700) rotate(${4 * Math.sin(t * 2)})">
+        <path d="M0 0 L120 140" stroke="${INK}" stroke-width="82" stroke-linecap="round"/><path d="M0 0 L120 140" stroke="#2F6F7A" stroke-width="74" stroke-linecap="round"/>
+        <path d="M120 140 L200 230" stroke="${INK}" stroke-width="64" stroke-linecap="round"/><path d="M120 140 L200 230" stroke="#7FBF5A" stroke-width="56" stroke-linecap="round"/>
+        <g transform="translate(200 230) rotate(48)"><rect x="-6" y="-30" width="56" height="60" rx="24" fill="#7FBF5A" stroke="${INK}" stroke-width="7"/>
+          ${[-20, -6, 8, 22].map(yy => `<rect x="38" y="${yy - 6}" width="44" height="12" rx="6" fill="#7FBF5A" stroke="${INK}" stroke-width="5"/>`).join('')}</g></g>
+      ${cat('bean', { x: 300, y: 1120, s: .5, face: 'scared', blink: blinkAt(t, 1), tail: t * 3, look: -1, noBell: true })}`,
+    artB: (t) => `<g transform="translate(900 1040)"><rect x="-70" y="-300" width="140" height="300" fill="#F08A4B" stroke="${INK}" stroke-width="8"/>
+        <path d="M-70 -300 L-40 -290 V-10 L-70 0 Z" fill="#3A2A22" stroke="${INK}" stroke-width="6"/></g>
+      ${cat('sage', { x: 720 + 20 * Math.sin(t * 2), y: 1120 - 8 * Math.abs(Math.sin(t * 4)), s: .5, face: 'determined', blink: blinkAt(t, 2), tail: t * 2, look: 1 })}`,
+  },
+  world(i, sh, t, lt, k, z, d) {
+    if (sh.scene === 'porch') {
+      const cats = [['sage', 700, 1600], ['biscuit', 560, 1620], ['pickles', 820, 1610], ['bean', 900, 1625]].map(([n, x, y], j) =>
+        C(n, x, y, t, z, j, { s: .4, face: n === 'biscuit' ? 'scared' : 'determined', look: -.4 })).join('');
+      return homeDawn(t, z, { door: .45, lit: .5, front: cats });
+    }
+    if (sh.scene === 'hall') {
+      const cats = NAMES.map((n, j) => C(n, IN[n][0] + 30 * ease(clamp(lt / 3)), IN[n][1], t, z, j, { face: n === 'biscuit' ? 'happy' : 'scared', look: 1, light: 'warm' })).join('');
+      return homeHall(t, z, { stink: clamp(lt / 1.5), front: cats, bedDoor: .2 });
+    }
+    if (sh.scene === 'clang' || sh.scene === 'loom') {
+      const L = sh.scene === 'clang' ? lt : DURS[2] + lt;
+      const bp = clamp(L / 1.3), knock = ease(clamp((L - 1.3) / .3));
+      const bx = lerp(IN.biscuit[0] + 30, 150, ease(bp)), by = 1500 - 110 * Math.sin(Math.PI * bp);
+      const zp = easeOut(clamp((L - 2.1) / 1.2));
+      const zx = lerp(ZK[0], 760, zp);
+      const zomb = L > 2.0 ? zombie({ x: zx, y: 1500, s: .78, sway: t * 3, cam: z, light: 'red', turn: -.8, flip: true }) : '';
+      const others = ['sage', 'pickles', 'bean'].map((n, j) => { const p = ease(clamp((L - 1.5) / .5));
+        return C(n, lerp(IN[n][0] + 30, HUD[n][0] - (n === 'sage' ? 0 : 60), p), 1500, t, z, j, { face: 'scared', look: 1 }); }).join('');
+      const bisc = C('biscuit', bx, by, t, z, 1, { face: bp < 1 ? 'happy' : 'scared', look: L > 1.5 ? 1 : 0 });
+      return homeHall(t, z, { stink: 1, tuna: 1, bowlKnock: knock, front: others + bisc + zomb });
+    }
+    if (sh.scene === 'pass') {
+      // frozen cats by the bowls; the Shambler shuffles right past them toward the dawn door, then they tiptoe to the stairs
+      const zx = lerp(760, -320, clamp(lt / 2.6));
+      const zomb = lt < 2.9 ? zombie({ x: zx, y: 1470, s: .74, sway: t * 2.2, cam: z, light: 'red', turn: -.6, flip: true }) : '';
+      const go = ease(clamp((lt - 3.0) / 2.2));
+      const cats = ['sage', 'biscuit', 'pickles', 'bean'].map((n, j) => {
+        const x0 = n === 'biscuit' ? 150 : HUD[n][0] - (n === 'sage' ? 0 : 60), x1 = 760 + j * 60;
+        return C(n, lerp(x0, x1, go), 1500 - 10 * Math.abs(Math.sin(lt * 7)) * (go > 0 && go < 1), t, z, j,
+          { face: lt < 2.9 ? 'scared' : 'determined', look: lt < 2.9 ? -1 : 1, tw: lt < 2.9 ? .3 : 2.6 }); }).join('');
+      return homeHall(t, z, { stink: .6, bowlKnock: 1, front: zomb + cats });
+    }
+    if (sh.scene === 'fact') {
+      const cats = ['sage', 'pickles', 'bean', 'biscuit'].map((n, j) => { const st = clamp(1 + (3 - j) * 1.3 + lt * .3, 0, 6.6);
+        const [x, y] = STEP(Math.floor(st)); return C(n, x, y, t, z, j, { face: 'determined', look: -1, flip: true, light: 'warm' }); }).join('');
+      return homeHall(t, z, { bowlKnock: 1, front: cats, dark: .15 });
+    }
+    if (sh.scene === 'hum') {
+      const cats = ['sage', 'pickles', 'bean', 'biscuit'].map((n, j) => C(n, 640 - j * 0 + j * 70 - 40, 780, t, z, j, { face: n === 'pickles' ? 'determined' : 'scared', look: -1, flip: true, light: 'warm' })).join('');
+      return homeHall(t, z, { bowlKnock: 1, hum: clamp((lt - .3) / .6), bedDoor: .3, front: cats });
+    }
+    // bedroom: the human on the bed, back turned; Pickles peeks round the door edge (foreground)
+    const arm = sh.scene === 'arm';
+    const reach = arm ? ease(clamp((lt - .2) / 1.4)) : 0, sleeve = arm ? ease(clamp((lt - 1.9) / 1.0)) : 0;
+    const shade = (a, b, kk) => '#' + [0, 2, 4].map(o => Math.round(lerp(parseInt(a.substr(o + 1, 2), 16), parseInt(b.substr(o + 1, 2), 16), kk)).toString(16).padStart(2, '0')).join('');
+    const skin = shade('#6E625C', '#7FBF5A', arm ? ease(clamp((lt - 2.4) / 1.0)) : 0);
+    const human = humanSeated(1000, 1040, .9, z, { fold: arm ? 0 : lt, reach, sleeve, skin, hum: arm ? 0 : 1, t });
+    const peek = ease(clamp(lt / .8));
+    const pk = arm ? '' : C('pickles', lerp(140, 340, peek), 1800, t, z, 2, { s: 1.0, face: 'scared', look: 1, light: 'cool' });
+    const edge = `<rect x="-600" y="-400" width="${arm ? 640 : 800}" height="2600" fill="#2A1E36" ${st(z)}/><rect x="${arm ? 0 : 160}" y="-400" width="40" height="2600" fill="#FFC26B" opacity=".5"/>`;
+    const notes = arm ? '' : Array.from({length: 3}, (_, i) => { const ph = (t * .4 + i / 3) % 1;
+      return `<text x="${1080 + ph * 200}" y="${480 - ph * 260}" font-family="DejaVu Sans" font-weight="900" font-size="70" fill="#FFC26B" opacity="${Math.sin(ph * Math.PI)}" stroke="${INK}" stroke-width="${4 / z}" paint-order="stroke">♪</text>`; }).join('');
+    return bedroom(t, z, { under: [], rear: false, front: human + notes + pk + edge });
+  },
+};
+runEpisode(EPI);
+</script></body></html>

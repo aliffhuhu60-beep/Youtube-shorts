@@ -876,4 +876,96 @@ function homeDawn(t, z, o = {}) {
   return s + front;
 }
 
-if (typeof module !== 'undefined') module.exports = { STAGE_DEFS, eyeShine, biscuitRear, extNight, bedroom, doorScene, pov, blinkAt, colanderProp, roofNight, atticNight, atticHatch, shadowCat, atticWindowSea, bellProp, hatchOpen, shamblerInHatch, torchProp, torchBeam, alleyNight, beachNight, rowboat, lighthouseDoor, humanHand, lighthouseHall, lighthouseMapRoom, keyRing, lighthouseLens, lanternGallery, goldKey, lampTimer, lighthouseOutside, cableX, radioProp, rockLanding, towerBalcony, shamblerFall, waterSplash, dinnerMemory, homeDawn };
+// ---- Day 19: inside the family house ----
+// Two-storey cutaway. Ground floor y 800..1500: front door on the left (x -260..-60, dawn light spilling in),
+// window x 120..440 (y 900..1160) with the four name bowls on the floor below it (x 170..410, y 1500),
+// stairs rising from (1000,1500) up-left to the landing at (600,780), kitchen doorway x 1100..1340 (y 1060..1500).
+// Upper floor y 100..780: bedroom door x 140..340 (y 470..780), ajar with warm light (o.bedDoor 0..1).
+// o.stink 0..1 green smell wisps from the kitchen, o.tuna 0..1 Biscuit's bowl full, o.bowlKnock 0..1 his bowl flipped,
+// o.hum 0..1 music notes from the bedroom door, o.dark 0..1 shadow over the ground floor, o.front on top.
+function homeHall(t, z, o = {}) {
+  const { stink = 0, tuna = 1, bowlKnock = 0, hum = 0, bedDoor = .25, dark = 0, front = '' } = o;
+  let s = `<rect x="-1500" y="-1200" width="4200" height="4200" fill="#1B1426"/>
+    <rect x="-600" y="100" width="2200" height="680" fill="#2B2340" ${st(z)}/>
+    <rect x="-600" y="800" width="2200" height="700" fill="#33284A" ${st(z)}/>
+    ${Array.from({length: 18}, (_, i) => `<path d="M${-560 + i * 120} 820 v680 M${-560 + i * 120} 120 v660" stroke="#3E3258" stroke-width="${10 / z}" opacity=".6"/>`).join('')}
+    <rect x="-600" y="760" width="2200" height="44" fill="#5A3E2E" ${st(z)}/>
+    <rect x="-1500" y="1500" width="4200" height="1400" fill="#3A2A22"/>
+    ${Array.from({length: 8}, (_, i) => `<path d="M-1500 ${1530 + i * 48 + i * i * 5} H2700" stroke="#24170F" stroke-width="${ow(z) * .5}" opacity=".7"/>`).join('')}
+    <path d="M-1500 1500 H2700" ${st(z)}/>
+    <!-- front door (open), dawn light on the floor -->
+    <rect x="-260" y="1100" width="200" height="400" fill="#F08A4B" ${st(z)}/>
+    <path d="M-260 1100 L-210 1120 V1480 L-260 1500 Z" fill="#3A2A22" ${st(z)}/>
+    <path d="M-260 1500 H-60 L360 2100 H-420 Z" fill="#F08A4B" opacity=".25"/>
+    <!-- window + the four name bowls -->
+    <rect x="120" y="900" width="320" height="260" fill="#B83B5E" ${st(z)}/><rect x="120" y="1060" width="320" height="100" fill="#F08A4B" opacity=".7"/>
+    <path d="M280 900 v260 M120 1030 h320" ${st(z, 1.1)}/><rect x="100" y="1150" width="360" height="24" fill="#6B4F7A" ${st(z, .8)}/>
+    ${['BISCUIT', 'SAGE', 'PICKLES', 'BEAN'].map((nm, i) => { const bx = 170 + i * 80, flip = i === 0 ? bowlKnock : 0;
+      return `<g transform="translate(${bx + 120 * flip} ${1500 - 20 * Math.sin(Math.PI * flip)}) rotate(${200 * flip})">
+        ${i === 0 && tuna > 0 && flip < .3 ? `<ellipse cx="0" cy="-30" rx="30" ry="10" fill="#FF9FB0" ${st(z, .5)}/>` : ''}
+        <path d="M-36 -26 Q-36 6 0 6 Q36 6 36 -26 Z" fill="#E63946" ${st(z, .7)}/><ellipse cx="0" cy="-26" rx="36" ry="8" fill="#8C5A3A" ${st(z, .5)}/>
+        <text x="0" y="-4" text-anchor="middle" font-family="Inter" font-weight="900" font-size="${nm.length > 5 ? 11 : 14}" fill="#FFF4E0">${nm}</text></g>`; }).join('')}
+    <!-- kitchen doorway (dark, sickly green glow) -->
+    <rect x="1100" y="1060" width="240" height="440" fill="#0B1410" ${st(z)}/>
+    <rect x="1100" y="1060" width="240" height="440" fill="#7CFF4D" opacity="${.08 + .05 * Math.sin(t * 2)}"/>
+    <rect x="1080" y="1040" width="280" height="26" fill="#4A3560" ${st(z, .8)}/>
+    <text x="1220" y="1020" text-anchor="middle" font-family="Inter" font-weight="900" font-size="34" fill="#BFD7FF" opacity=".6">KITCHEN</text>
+    <!-- stairs up-left to the landing -->
+    <path d="M1000 1500 L600 780 L560 780 L560 1500 Z" fill="#241A30"/>
+    ${Array.from({length: 9}, (_, i) => { const x = 1000 - i * 44.4, y = 1500 - i * 80;
+      return `<path d="M${x} ${y} H${x - 44.4} V${y - 80}" fill="none" ${st(z, .8)}/><rect x="${x - 44.4}" y="${y - 80}" width="44.4" height="14" fill="#8C5A3A"/>`; }).join('')}
+    <path d="M1040 1380 L640 660" ${st(z, .9)}/>${Array.from({length: 6}, (_, i) => `<path d="M${1000 - i * 74} ${1450 - i * 133} v-70" ${st(z, .5)}/>`).join('')}
+    <!-- upper floor: bedroom door, warm light leaking -->
+    <rect x="140" y="470" width="200" height="310" fill="#FFC26B" ${st(z)}/>
+    <path d="M340 780 L${340 + 260 * bedDoor} 1100 L${340 - 40} 780 Z" fill="#FFC26B" opacity="${.18 * bedDoor}"/>
+    <rect x="140" y="470" width="${200 * (1 - bedDoor)}" height="310" fill="#5A3A22" ${st(z)}/>
+    <circle cx="${140 + 200 * (1 - bedDoor) - 22}" cy="630" r="9" fill="#FFC300" ${st(z, .5)}/>
+    <rect x="-200" y="300" width="220" height="180" fill="#1E1630" ${st(z)}/><path d="M-90 300 v180" ${st(z, .8)}/>
+    <rect x="1100" y="250" width="260" height="200" rx="8" fill="#5B4370" ${st(z)}/><rect x="1125" y="275" width="210" height="150" fill="#8FA3C8" opacity=".5"/>`;
+  if (stink > 0) s += Array.from({length: 6}, (_, i) => { const ph = (t * .3 + i / 6) % 1, x = lerp(1180, 600, ph) + 30 * Math.sin(t * 2 + i), y = 1300 - 100 * Math.sin(ph * 3 + i);
+    return `<path d="M${x} ${y} q40 -40 80 0 t80 0" fill="none" stroke="#9BE85A" stroke-width="${8 / z * 1.2}" stroke-linecap="round" opacity="${stink * .7 * Math.sin(ph * Math.PI)}"/>`; }).join('');
+  if (hum > 0) s += Array.from({length: 4}, (_, i) => { const ph = (t * .4 + i / 4) % 1, x = 360 + ph * 240 + 20 * Math.sin(t * 3 + i), y = 640 - ph * 260;
+    return `<g opacity="${hum * Math.sin(ph * Math.PI)}" transform="translate(${x} ${y}) rotate(${10 * Math.sin(t * 4 + i)})"><ellipse cx="0" cy="0" rx="18" ry="13" fill="#FFC26B" ${st(z, .5)}/>
+      <path d="M16 -2 V-60 ${i % 2 ? 'q20 10 26 30' : ''}" fill="none" stroke="#FFC26B" stroke-width="${7 / z}" stroke-linecap="round"/></g>`; }).join('');
+  if (dark > 0) s += `<rect x="-1500" y="800" width="4200" height="2200" fill="#05040A" opacity="${dark}"/>`;
+  return s + front;
+}
+
+// A human seen only from behind (never the face), sitting on the edge of the bed. (x, y) = the seat point on the mattress.
+// o.fold 0..1 folding motion of the blanket, o.reach 0..1 her near arm reaching back toward the viewer,
+// o.sleeve 0..1 the sleeve sliding up to reveal the forearm, o.skin colour of the bare forearm, o.hum 0..1 head sway.
+function humanSeated(x, y, s, z, o = {}) {
+  const { fold = 0, reach = 0, sleeve = 0, skin = '#7FBF5A', hum = 0, t = 0 } = o, k = s, w = ow(z) / k;
+  const sway = hum * 4 * Math.sin(t * 2.2);
+  const ax = lerp(120, 230, reach), ay = lerp(-40, 140, reach), hx = lerp(150, 330, reach), hy = lerp(40, 260, reach);
+  const cuff = lerp(1, .25, sleeve);   // fraction of the forearm still covered
+  return `<g transform="translate(${x} ${y}) scale(${k})">
+    <ellipse cx="0" cy="10" rx="230" ry="30" fill="#000" opacity=".3"/>
+    <g transform="rotate(${sway} 0 -200)">
+      <path d="M-170 0 Q-190 -260 -110 -330 Q0 -380 110 -330 Q190 -260 170 0 Z" fill="#2F6F7A" stroke="${INK}" stroke-width="${w}" stroke-linejoin="round"/>
+      <path d="M40 -340 Q170 -280 170 0 L90 0 Q130 -200 40 -340Z" fill="#245760" opacity=".8"/>
+      <path d="M-60 -340 Q0 -310 60 -340" fill="none" stroke="#1E4A52" stroke-width="${w * .8}"/>
+      <rect x="-42" y="-400" width="84" height="70" fill="#C99A78" stroke="${INK}" stroke-width="${w}"/>
+      <ellipse cx="0" cy="-470" rx="104" ry="112" fill="#4A2F22" stroke="${INK}" stroke-width="${w}"/>
+      <circle cx="0" cy="-580" r="52" fill="#4A2F22" stroke="${INK}" stroke-width="${w}"/>
+      <path d="M-70 -520 q30 40 0 90 M20 -540 q30 50 -6 110 M70 -500 q10 40 -20 80" fill="none" stroke="#2E1C14" stroke-width="${w * .7}" stroke-linecap="round"/>
+      <path d="M-56 -560 h112" stroke="#E63946" stroke-width="${18}" stroke-linecap="round"/>
+      <!-- far arm folding the blanket in her lap -->
+      <path d="M-150 -280 Q-230 -120 -150 ${-40 - 20 * Math.sin(fold * 6)}" fill="none" stroke="${INK}" stroke-width="${70 + 2 * w}" stroke-linecap="round"/>
+      <path d="M-150 -280 Q-230 -120 -150 ${-40 - 20 * Math.sin(fold * 6)}" fill="none" stroke="#2F6F7A" stroke-width="70" stroke-linecap="round"/>
+      <path d="M-200 ${-30 - 14 * Math.sin(fold * 6)} q40 -30 90 -6 l20 30 q-60 20 -110 -4z" fill="#FFF8EE" stroke="${INK}" stroke-width="${w * .8}"/>
+      <!-- near arm: shoulder -> elbow -> hand, reaching back toward us -->
+      <path d="M150 -280 L${ax} ${ay}" stroke="${INK}" stroke-width="${76 + 2 * w}" stroke-linecap="round"/>
+      <path d="M150 -280 L${ax} ${ay}" stroke="#2F6F7A" stroke-width="76" stroke-linecap="round"/>
+      <path d="M${ax} ${ay} L${hx} ${hy}" stroke="${INK}" stroke-width="${60 + 2 * w}" stroke-linecap="round"/>
+      <path d="M${ax} ${ay} L${hx} ${hy}" stroke="${skin}" stroke-width="60" stroke-linecap="round"/>
+      ${sleeve > 0 ? `<path d="M${ax + (hx - ax) * .3} ${ay + (hy - ay) * .3} l14 -10 M${ax + (hx - ax) * .55} ${ay + (hy - ay) * .55} l-12 12" stroke="#3E7A2E" stroke-width="10" stroke-linecap="round" opacity="${sleeve}"/>` : ''}
+      <path d="M${ax} ${ay} L${lerp(ax, hx, cuff)} ${lerp(ay, hy, cuff)}" stroke="${INK}" stroke-width="${70 + 2 * w}" stroke-linecap="round"/>
+      <path d="M${ax} ${ay} L${lerp(ax, hx, cuff)} ${lerp(ay, hy, cuff)}" stroke="#2F6F7A" stroke-width="70" stroke-linecap="round"/>
+      <g transform="translate(${hx} ${hy}) rotate(${Math.atan2(hy - ay, hx - ax) * 180 / Math.PI})">
+        <rect x="-6" y="-34" width="62" height="68" rx="26" fill="${skin}" stroke="${INK}" stroke-width="${w * .9}"/>
+        ${[-22, -6, 10, 26].map(yy => `<rect x="40" y="${yy - 7}" width="${30 + 20 * reach}" height="14" rx="7" fill="${skin}" stroke="${INK}" stroke-width="${w * .6}"/>`).join('')}</g>
+    </g></g>`;
+}
+
+if (typeof module !== 'undefined') module.exports = { STAGE_DEFS, eyeShine, biscuitRear, extNight, bedroom, doorScene, pov, blinkAt, colanderProp, roofNight, atticNight, atticHatch, shadowCat, atticWindowSea, bellProp, hatchOpen, shamblerInHatch, torchProp, torchBeam, alleyNight, beachNight, rowboat, lighthouseDoor, humanHand, lighthouseHall, lighthouseMapRoom, keyRing, lighthouseLens, lanternGallery, goldKey, lampTimer, lighthouseOutside, cableX, radioProp, rockLanding, towerBalcony, shamblerFall, waterSplash, dinnerMemory, homeDawn, homeHall, humanSeated };
