@@ -105,6 +105,7 @@ function cam(pos, look, fov = 40, o = {}) {
   camera.position.y += (Math.cos(t * 1.3) * 0.6 + Math.sin(t * 3.7) * 0.25) * sh * 4;
   camera.fov = fov; camera.updateProjectionMatrix(); camera.lookAt(look); if (o.roll) camera.rotateZ(o.roll);
   G.focus = o.focus !== undefined ? o.focus : camera.position.distanceTo(look);
+  if (window.MIRROR_FOCUS && o.focus === undefined && look.z < 0 && pos.z > 0) { const dz = look.z - pos.z; G.focus = pos.z / -dz * camera.position.distanceTo(look); }
   if (o.aper !== undefined) G.aper = o.aper;
 }
 
@@ -157,6 +158,7 @@ function drawCaption(t) {
   const a = clamp((t - g.t0) / 0.12); capEl.style.opacity = 1; capEl.style.transform = `translateX(-50%) scale(${0.86 + 0.14 * eout(a)})`;
 }
 window.renderFrame = (t) => {
+  window.MIRROR_FOCUS = false;
   G = Object.assign({}, GRADE0, { lift: GRADE0.lift.slice(), gain: GRADE0.gain.slice() });
   flashEl.style.opacity = 0; tagEl.style.opacity = 0;
   if (t < VO_END) {

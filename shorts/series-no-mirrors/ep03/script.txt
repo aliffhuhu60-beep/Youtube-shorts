@@ -1,0 +1,21 @@
+{s=0.80 gap=0.3} Every frosted window in my town... has *someone* behind it.
+{s=0.94 gap=0.2} Last time, Grandpa told me: don't *trade.*
+{s=0.88 gap=0.3} Tonight, he told me why mirrors are *banned.*
+{gp s=1.0 gap=0.25} Long ago, Dullwater had a *thousand* mirrors.
+{gp s=0.98 gap=0.25} Every night, the reflections got a little more *awake.*
+{gp s=1.0 gap=0.25} First, they copied us. Then they wanted to *be* us.
+{s=0.88 gap=0.3} So the town frosted every window... and *trapped* them.
+{gp s=0.92 gap=0.35} They're still there. *Waiting.*
+{s=0.96 gap=0.2} That's why Mom keeps a sock on the *toaster.*
+{gp s=1.0 gap=0.3} There's one way to free me. Take my place for *one minute.*
+{s=0.86 gap=0.35} Wait. That's *exactly* what my reflection wanted.
+{s=0.86 gap=0.25} Then I heard footsteps. Behind *me.*
+{s=0.84 gap=0.3} Not in the mirror. In the *attic.*
+{s=0.80 gap=0.2} I turned around...
+[pause 0.8] || -
+{s=0.80 gap=0.35} My reflection was standing *right there.* Outside the glass.
+{echo s=0.80 gap=0.35} You took too long, *Arlo.*
+{s=0.80 gap=0.4} And the mirror behind me... was *empty.*
+{s=0.86 gap=0.35} Across town, every clock started ticking *backwards.*
+{s=0.80 gap=0.4} Every frosted window in my town... has *someone* behind it.
+{s=0.88 gap=0.2} Don't look behind you. ...Okay, *now* look.

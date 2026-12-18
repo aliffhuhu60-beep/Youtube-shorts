@@ -87,6 +87,9 @@
     [[-48, -40, 0.35], [-18, -78, 0.12], [14, -84, -0.05], [44, -66, -0.2]].forEach(([x, y, r]) => { g.save(); g.translate(128 + x, 120 + y * 0.6); g.rotate(r); g.beginPath(); g.roundRect(-13, -62, 26, 84, 13); g.fill(); g.restore(); });
     g.save(); g.translate(64, 180); g.rotate(-0.9); g.beginPath(); g.roundRect(-14, -50, 28, 70, 14); g.fill(); g.restore();
   }, [1, 1]);
+  const EYETEX = canvasTex(256, 128, (g) => {
+    [70, 186].forEach(x => { const gr = g.createRadialGradient(x, 64, 2, x, 64, 44); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(160,235,255,0.9)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.ellipse(x, 64, 44, 30, 0, 0, 7); g.fill(); });
+  }, [1, 1]);
   const HOUSE = ['#8f6f63', '#6f7c8f', '#8a8a6a', '#7a6585', '#9b7c58', '#5f7f78', '#8c6060'];
   function house(scene, x, z, ry, i, o = {}) {
     const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g);
@@ -96,7 +99,7 @@
     const roof = mesh(new T.CylinderGeometry(0.01, w * 0.78, 2.0, 4, 1), mat(['#3d3343', '#4a3a32', '#2f3c46'][i % 3], { roughness: 0.9 }), 0, h + 0.95, 0); roof.rotation.y = Math.PI / 4; roof.scale.z = d / w; g.add(roof);
     g.add(mesh(sbox(0.5, 1.4, 0.5, 0.05), mat('#3a3234'), w * 0.25, h + 1.0, -0.6));
     const fm = new T.MeshStandardMaterial({ map: frost(true), emissive: '#ffffff', emissiveMap: frost(true), emissiveIntensity: o.dark ? 0.15 : 1.4, roughness: 0.9 });
-    const wins = [], hands = [];
+    const wins = [], hands = [], eyes = [];
     [[-w * 0.25, h * 0.62], [w * 0.25, h * 0.62], [-w * 0.25, h * 0.25]].forEach(([wx, wy], k) => {
       if (k === 2 && i % 2) return;
       const fr = mesh(sbox(1.02, 1.12, 0.12, 0.03), mat('#2b2524'), wx, wy, d / 2 + 0.02); g.add(fr);
@@ -104,9 +107,11 @@
       g.add(mesh(sbox(0.06, 0.94, 0.04, 0.01), mat('#2b2524'), wx, wy, d / 2 + 0.1));
       const hp = new T.Mesh(new T.PlaneGeometry(0.62, 0.62), new T.MeshBasicMaterial({ map: HANDTEX, transparent: true, opacity: 0, depthWrite: false, color: '#ffffff' }));
       hp.position.set(wx + (k % 2 ? 0.12 : -0.1), wy - 0.05, d / 2 + 0.095); hp.rotation.z = (k - 1) * 0.3; g.add(hp); hands.push(hp);
+      const ey = new T.Mesh(new T.PlaneGeometry(0.6, 0.3), new T.MeshBasicMaterial({ map: EYETEX, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending, color: new T.Color('#9feaff').multiplyScalar(2.5) }));
+      ey.position.set(wx + ((i + k) % 3 - 1) * 0.12, wy + 0.12, d / 2 + 0.097); g.add(ey); eyes.push(ey);
     });
     if (!(i % 2)) g.add(mesh(sbox(1.0, 1.7, 0.14, 0.04), mat('#3b2a22'), w * 0.25, 0.85, d / 2 + 0.04));
-    g.userData.wins = wins; g.userData.hands = hands; return g;
+    g.userData.wins = wins; g.userData.hands = hands; g.userData.eyes = eyes; g.userData.fm = fm; return g;
   }
   function tree(scene, x, z, s = 1) {
     const g = new T.Group(); g.position.set(x, 0, z); g.scale.setScalar(s); scene.add(g);
@@ -206,12 +211,16 @@
     const stew = new T.Mesh(new T.CircleGeometry(0.38, 24), mat('#8a4a2a', { roughness: 0.6 })); stew.rotation.x = -Math.PI / 2; stew.position.set(-0.4, 1.94, 0.3); kit.add(stew);
     const spoon = new T.Group(); spoon.position.set(-0.4, 2.05, 0.3); spoon.rotation.set(0.3, 0, -0.7); kit.add(spoon);
     spoon.add(mesh(sbox(0.08, 0.9, 0.06, 0.03), mat('#a5774a', { roughness: 1 }), 0, 0.45, 0)); spoon.add(mesh(sbox(0.26, 0.32, 0.1, 0.1, 3), mat('#a5774a', { roughness: 1 }), 0, 0.0, 0));
+    const toaster = new T.Group(); toaster.position.set(0.9, 1.68, -0.3); kit.add(toaster);
+    toaster.add(mesh(sbox(0.8, 0.5, 0.45, 0.1), mat('#b8bcc4', { roughness: 0.6 }), 0, 0.25, 0));
+    const sock = mesh(sbox(0.86, 0.62, 0.5, 0.18, 3), mat('#c8463c', { roughness: 1 }), 0, 0.3, 0); toaster.add(sock);
+    [0.12, 0.3, 0.48].forEach(y => toaster.add(mesh(sbox(0.88, 0.06, 0.52, 0.02), mat('#f2ead8', { roughness: 1 }), 0, y, 0)));
     const pend = new T.PointLight('#ffc07a', 2.4, 10, 2); pend.position.set(3.4, 4.2, -0.5); pend.castShadow = true; pend.shadow.mapSize.set(512, 512); s.add(pend);
     const shade = new T.Mesh(new T.ConeGeometry(0.6, 0.5, 16, 1, true), mat('#2b2a33')); shade.position.set(3.4, 4.6, -0.5); s.add(shade);
     const bulb = new T.Mesh(new T.SphereGeometry(0.16, 12, 8), new T.MeshBasicMaterial({ color: new T.Color('#ffd49a').multiplyScalar(5) })); bulb.position.set(3.4, 4.36, -0.5); s.add(bulb);
     // cupboard with a sack over something (the old mirror's empty hook)
     s.add(mesh(sbox(1.6, 3.2, 0.9, 0.06), mat('#5a4434'), 6.0, 1.6, -4.3));
-    Object.assign(s.userData, { hatch, hatchGlow, bed, kit, spoon, pend, win, moonIn });
+    Object.assign(s.userData, { toaster, hatch, hatchGlow, bed, kit, spoon, pend, win, moonIn });
     return s;
   }
 
@@ -278,6 +287,9 @@
     const depthW = new T.Mesh(glassGeo, new T.MeshBasicMaterial({ colorWrite: false, depthWrite: true })); depthW.position.set(0, MY, 0.001); depthW.renderOrder = 2; s.add(depthW);
     const sheenTex = canvasTex(256, 512, (gg, w, h) => { const gr = gg.createLinearGradient(0, 0, w, h); gr.addColorStop(0, 'rgba(190,220,255,0.10)'); gr.addColorStop(0.45, 'rgba(255,255,255,0.0)'); gr.addColorStop(0.55, 'rgba(220,235,255,0.14)'); gr.addColorStop(0.6, 'rgba(255,255,255,0.0)'); gr.addColorStop(1, 'rgba(160,190,230,0.12)'); gg.fillStyle = gr; gg.fillRect(0, 0, w, h); for (let i = 0; i < 60; i++) { gg.fillStyle = `rgba(255,255,255,${rnd() * 0.12})`; gg.fillRect(rnd() * w, rnd() * h, 2 + rnd() * 6, 2); } }, [1, 1], false);
     const sheen = new T.Mesh(glassGeo, new T.MeshBasicMaterial({ map: sheenTex, transparent: true, depthWrite: false, color: '#ffffff' })); sheen.position.set(0, MY, 0.004); sheen.renderOrder = 4; s.add(sheen);
+    const RIPTEX = canvasTex(256, 256, (gg) => { for (let r = 20; r < 128; r += 22) { gg.strokeStyle = `rgba(170,235,255,${0.9 - r / 160})`; gg.lineWidth = 7; gg.beginPath(); gg.arc(128, 128, r, 0, 7); gg.stroke(); } }, [1, 1], false);
+    const ripple = new T.Mesh(new T.PlaneGeometry(1.2, 1.2), new T.MeshBasicMaterial({ map: RIPTEX, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending, color: new T.Color('#bfefff').multiplyScalar(1.6) }));
+    ripple.position.set(0, MY, 0.006); ripple.renderOrder = 5; s.add(ripple);
     // the sheet over the mirror
     const shg = new T.PlaneGeometry(2.4, 3.4, 24, 32); const sheetBase = shg.attributes.position.array.slice();
     const sheet = new T.Mesh(shg, new T.MeshStandardMaterial({ color: '#d8d2c4', roughness: 1, side: T.DoubleSide })); sheet.castShadow = true; sheet.renderOrder = 3; s.add(sheet);
@@ -296,7 +308,7 @@
     drapeSheet(0, 0);
     const arlo = R_.makeAvatar(R_.CAST.arlo); s.add(arlo);
     s.traverse(o => { if (o.isMesh && o.renderOrder === 0 && o !== mask && !mirrorWorld.getObjectById(o.id)) o.renderOrder = 3; });
-    Object.assign(s.userData, { arlo, refl, gp, mirrorWorld, mask, sheet, drapeSheet, flash, mFlash, cone, moonBeam, amb, MY, MH, MW, frame, crest, room, mroom });
+    Object.assign(s.userData, { ripple, sheen, arlo, refl, gp, mirrorWorld, mask, sheet, drapeSheet, flash, mFlash, cone, moonBeam, amb, MY, MH, MW, frame, crest, room, mroom });
     return s;
   }
 

@@ -1,0 +1,24 @@
+{s=0.80 gap=0.35} My reflection wants my *life.*
+{s=0.94 gap=0.2} Last time, it blinked late. Then it said my *name.*
+{s=0.90} I should've run. Instead, I asked it a *question.*
+{s=0.86 gap=0.3} "Who are you?"
+{echo s=0.80 gap=0.3} I'm *you.* Just... better.
+{echo s=0.82 gap=0.35} You stay in here. I get to go *outside.*
+{s=0.86} Then it pressed its hand on the glass... and the glass went *soft.*
+{s=0.96 gap=0.3} Like *jelly.*
+{s=0.92} I ran downstairs and woke up *Mom.*
+{s=0.84 gap=0.25} She went pale. And whispered one word...
+{s=0.74 gap=0.45} *Grandpa.*
+{s=0.88} Thirty years ago, Grandpa found the *same* mirror.
+{s=0.88} One night, he went up to *talk* to it.
+{s=0.84 gap=0.3} In the morning... only his *reflection* came down.
+{s=0.90 gap=0.25} It smiled too much. It never *blinked.*
+{s=0.86 gap=0.3} And one day, it walked out of town... and never came *back.*
+{s=0.88 gap=0.3} So where's the *real* Grandpa?
+{s=0.78 gap=0.4} Mom pointed at the ceiling.
+[pause 0.7] || -
+{s=0.86 gap=0.3} Back in the attic, my reflection *waved* at me.
+{s=0.84 gap=0.4} But this time... it wasn't *alone.*
+{gp s=0.92 gap=0.45} Arlo. Don't *trade.*
+{s=0.80 gap=0.4} My reflection wants my *life.*
+{s=0.92 gap=0.2} So who's lying? Grandpa... or *me?* || So who's lying? Grandpa... or *me?*
