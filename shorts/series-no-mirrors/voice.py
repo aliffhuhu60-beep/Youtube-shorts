@@ -5,6 +5,7 @@ Script line:  {s=0.85 gap=0.3 echo} spoken words || caption with *highlight*
   gap   silence after the line (seconds)
   echo  the reflection's voice: slightly deeper, doubled, with a cold room echo
   gp    Grandpa's voice (Kokoro bm_george), muffled behind glass
+  mom   a "Mom" voice (Kokoro af_heart), muffled — Grandpa imitating Mom in Part 5
   [pause 0.9] || -   silent beat for a sound effect
 Writes voice.mp3, durations.txt (per line, after pitch) and lines.json (spoken + caption per line).
 """
@@ -48,12 +49,12 @@ def main(ep):
             x = np.zeros(int(float(sp.strip("[]").split()[1]) * SR), np.float32)
         else:
             words = sp.replace("*", "")
-            gp = tg.get("gp")
-            a, sr = tts.create(words, voice="bm_george" if gp else "am_puck", speed=tg.get("s", 0.88), lang="en-gb" if gp else "en-us")
+            gp = tg.get("gp"); mom = tg.get("mom")
+            a, sr = tts.create(words, voice="bm_george" if gp else ("af_heart" if mom else "am_puck"), speed=tg.get("s", 0.88), lang="en-gb" if gp else "en-us")
             sf.write(tmp / f"r{i}.wav", a, sr)
-            k = 0.97 if gp else (K_ECHO if tg.get("echo") else K)
+            k = 0.97 if (gp or mom) else (K_ECHO if tg.get("echo") else K)
             chain = f"asetrate={sr}*{k},aresample={SR},silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse"
-            if gp:
+            if gp or mom:
                 chain += ",lowpass=f=5200,aecho=0.8:0.6:120|260:0.3|0.18"
             elif tg.get("echo"):
                 chain += ",chorus=0.6:0.9:40|55:0.4|0.32:0.25|0.4:2|1.3,aecho=0.8:0.7:90|210:0.35|0.22"

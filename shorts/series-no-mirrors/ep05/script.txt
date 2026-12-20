@@ -1,0 +1,22 @@
+{s=0.80 gap=0.3} At midnight, the mirror goes *thin.*
+{s=0.94 gap=0.2} Last time, I got trapped in my reflection. Grandpa had a *plan.*
+{s=0.90 gap=0.25} Out there, the fake me was fast asleep. In *my* bed.
+{s=0.86 gap=0.2} Then he heard a voice from the attic...
+{mom s=0.86 gap=0.4} Arlo, sweetie... come up here.
+{s=0.86 gap=0.25} He climbed the ladder. Slowly.
+{s=0.86 gap=0.3} He walked up to the mirror... and saw *no one.*
+{s=0.90 gap=0.15} So he leaned closer.
+{s=0.84 gap=0.3} And *closer.*
+{s=0.76 gap=0.4} *Midnight.*
+{s=0.90 gap=0.2} I slammed my hand on the *glass.*
+{s=0.92 gap=0.3} He screamed. I screamed. The glass went *white.*
+[pause 0.8] || -
+{s=0.86 gap=0.3} I woke up... on the attic *floor.*
+{s=0.84 gap=0.4} And my reflection blinked... *on time.*
+{s=0.84 gap=0.3} Grandpa was standing right *beside* me.
+{gp s=0.98 gap=0.4} Thirty years. I forgot how *cold* attic floors are.
+{s=0.88 gap=0.25} The next morning, Dullwater did something new.
+{s=0.84 gap=0.3} It took the frost off *one* window.
+{s=0.84 gap=0.3} And I saw my face... in *daylight.*
+{s=0.92 gap=0.4} Not bad, right?
+{echo s=0.78 gap=0.4} ...*Right?*

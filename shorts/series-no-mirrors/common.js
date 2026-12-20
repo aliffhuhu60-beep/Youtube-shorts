@@ -29,7 +29,7 @@ const tw = () => S.tw, hm = () => S.hm;
 
 // attic: Arlo before the mirror, reflection synced unless overridden; ro.pos moves the reflection on its own
 function mirrorPose(t, o = {}, ro = {}) {
-  const u = S.at.userData; window.MIRROR_FOCUS = true;
+  const u = S.at.userData; window.MIRROR_FOCUS = true; if (u._night) dawn(S.at, 0);
   u.drapeSheet(o.sheet === undefined ? 1 : o.sheet, t);
   place(u.arlo, o.x || 0, 0, o.z === undefined ? 1.7 : o.z, Math.PI + (o.ry || 0));
   if (o.hideArlo) u.arlo.position.x = -50;
@@ -43,6 +43,7 @@ function mirrorPose(t, o = {}, ro = {}) {
   u.gpReal.position.x = -50; u.outside.position.x = -50; u.outL.intensity = 0;
   u.flash.intensity = 0; u.ripple.material.opacity = 0;
   u.cold.intensity = o.cold || 0; u.hum.intensity = o.hum || 0;
+  u.moonBeam.color.set('#a9c8ff'); u.moonBeam.intensity = 3.0;
   u.key.intensity = o.key === undefined ? 1.0 : o.key;
   u.frame.scale.set(1, 1, 1); u.sheen.scale.set(1, 1, 1);
   return S.at;
@@ -53,9 +54,10 @@ function ripple(k, x = 0, y = 2.1) { const r = S.at.userData.ripple; r.position.
 function wobble(t, amt) { const u = S.at.userData; const w = Math.sin(t * 38) * amt; u.frame.scale.set(1 + w, 1 - w, 1); u.sheen.scale.set(1 + w, 1 - w, 1); }
 function townReset(s) {
   const u = s.userData;
-  u.houses.forEach(h => { h.userData.hands.forEach(p => p.material.opacity = 0); h.userData.eyes.forEach(e => { e.material.opacity = 0; e.scale.set(1, 1, 1); });
+  u.houses.forEach(h => { h.userData.wins.forEach(w => w.material = h.userData.fm); h.userData.hands.forEach(p => p.material.opacity = 0); h.userData.eyes.forEach(e => { e.material.opacity = 0; e.scale.set(1, 1, 1); });
     h.userData.fm.emissive.set('#ffffff'); h.userData.fm.emissiveIntensity = 1.4; h.userData.fm.color.set('#ffffff'); });
   u.folk.forEach(f => place(f, -50, 0, 0)); u.gp.position.x = -50;
+  if (u._night) dawn(s, 0);
 }
 // window eyes: on 0..1, blink 0..1
 function eyes(s, on, blinkK = 0, t = 0) {
@@ -65,3 +67,21 @@ function eyes(s, on, blinkK = 0, t = 0) {
 }
 // windows before the frost: cold, mirror-like glass
 function clearGlass(s, k) { s.userData.houses.forEach(h => { const m = h.userData.fm; m.emissive.set('#ffffff').lerp(new T.Color('#5fb8e6'), k); m.color.set('#ffffff').lerp(new T.Color('#2b4a66'), k); }); }
+
+// ---- Part 4+ helpers ----
+// inside the mirror: the whole set flipped left-right
+function flipWorld(s, on) { G.flip = on ? 1 : 0; }   // mirrored in the final image
+const INSIDE = { sat: 0.7, gain: [0.82, 1.0, 1.22], lift: [0.02, 0.05, 0.08], vig: 0.85, ca: 1.6 };
+// dawn light for the finale (k 0..1)
+function dawn(s, k) {
+  const u = s.userData;
+  if (!u._night) u._night = { bg: s.background.clone(), fog: s.fog ? s.fog.color.clone() : null, hemi: u.hemi.intensity, moon: u.moon.intensity, mc: u.moon.color.clone(), hc: u.hemi.color.clone() };
+  const n = u._night;
+  s.background.copy(n.bg).lerp(new T.Color('#f2b38a'), k);
+  if (s.fog) s.fog.color.copy(n.fog).lerp(new T.Color('#e8b896'), k);
+  u.hemi.intensity = lerp(n.hemi, 1.1, k); u.hemi.color.copy(n.hc).lerp(new T.Color('#ffe2c4'), k);
+  u.moon.intensity = lerp(n.moon, 2.2, k); u.moon.color.copy(n.mc).lerp(new T.Color('#ffc890'), k);
+  if (u.moonDisc) u.moonDisc.visible = k < 0.5;
+}
+// a camera point in front of an avatar's face (dist along its facing, side offset dx)
+function faceCam(av, dist, dx = 0, dy = 0) { const h = headPos(av); const ry = av.rotation.y; const f = V(Math.sin(ry), 0, Math.cos(ry)), sd = V(Math.cos(ry), 0, -Math.sin(ry)); return { pos: h.clone().addScaledVector(f, dist).addScaledVector(sd, dx).add(V(0, dy, 0)), look: h.clone().add(V(0, -0.1, 0)) }; }

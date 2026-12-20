@@ -34,7 +34,8 @@ const mBlur = shader(`uniform sampler2D src; uniform vec2 dir; uniform float thr
   vec3 s(vec2 o){ vec3 c = texture2D(src, vUv + o).rgb; return max(c - vec3(thr), vec3(0.)); }
   void main(){ vec3 c = s(vec2(0.))*0.2270; c += (s(dir*1.3846)+s(-dir*1.3846))*0.3162; c += (s(dir*3.2308)+s(-dir*3.2308))*0.0703; gl_FragColor = vec4(c,1.); }`,
   { src: { value: null }, dir: { value: new T.Vector2() }, thr: { value: 0 } });
-const mComp = shader(`
+const VSC = 'uniform float flip; varying vec2 vUv; void main(){ vUv = vec2(mix(uv.x, 1.0 - uv.x, flip), uv.y); gl_Position = vec4(position.xy, 0.0, 1.0); }';
+const mComp = new T.ShaderMaterial({ vertexShader: VSC, depthTest: false, depthWrite: false, fragmentShader: `
   uniform sampler2D tS, tD, tBlur, tBloom; uniform vec2 res; uniform float near, far, focus, aper, bloomK, expo, time, vig, grain, sat, contr, fade, ca;
   uniform vec3 lift, gain; varying vec2 vUv;
   vec3 RRT(vec3 v){ vec3 a = v*(v+0.0245786)-0.000090537; vec3 b = v*(0.983729*v+0.4329510)+0.238081; return a/b; }
@@ -75,12 +76,12 @@ const mComp = shader(`
     c += (h(vUv*res)-0.5)*grain;
     c *= 1.-fade;
     gl_FragColor = vec4(clamp(c,0.,1.), 1.);
-  }`, { tS: { value: rtS.texture }, tD: { value: rtS.depthTexture }, tBlur: { value: rtQ2.texture }, tBloom: { value: rtB0.texture }, res: { value: new T.Vector2(WD, HT) },
+  }`, uniforms: { tS: { value: rtS.texture }, tD: { value: rtS.depthTexture }, tBlur: { value: rtQ2.texture }, tBloom: { value: rtB0.texture }, res: { value: new T.Vector2(WD, HT) },
   near: { value: 0.05 }, far: { value: 500 }, focus: { value: 5 }, aper: { value: 0.6 }, bloomK: { value: 1 }, expo: { value: 1 }, time: { value: 0 }, vig: { value: 0.5 }, grain: { value: 0.05 },
-  sat: { value: 1.08 }, contr: { value: 1.06 }, fade: { value: 0 }, ca: { value: 1 }, lift: { value: new T.Vector3(0.02, 0.025, 0.05) }, gain: { value: new T.Vector3(1, 1, 1) } });
+  sat: { value: 1.08 }, contr: { value: 1.06 }, fade: { value: 0 }, ca: { value: 1 }, lift: { value: new T.Vector3(0.02, 0.025, 0.05) }, gain: { value: new T.Vector3(1, 1, 1) }, flip: { value: 0 } } });
 const fsCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), fsScene = new T.Scene(), fsQuad = new T.Mesh(new T.PlaneGeometry(2, 2)); fsScene.add(fsQuad);
 function pass(m, target) { fsQuad.material = m; renderer.setRenderTarget(target); renderer.render(fsScene, fsCam); }
-const GRADE0 = { focus: null, aper: 0.55, bloom: 1.0, thr: 1.0, expo: 1.0, vig: 0.55, grain: 0.05, sat: 1.08, contr: 1.06, fade: 0, ca: 1, lift: [0.02, 0.025, 0.05], gain: [1, 1, 1] };
+const GRADE0 = { flip: 0, focus: null, aper: 0.55, bloom: 1.0, thr: 1.0, expo: 1.0, vig: 0.55, grain: 0.05, sat: 1.08, contr: 1.06, fade: 0, ca: 1, lift: [0.02, 0.025, 0.05], gain: [1, 1, 1] };
 let G = {};
 function grade(o) { Object.assign(G, o); }
 function renderScene(scene, t) {
@@ -93,7 +94,7 @@ function renderScene(scene, t) {
   const u = mComp.uniforms;
   u.near.value = camera.near; u.far.value = camera.far; u.focus.value = G.focus; u.aper.value = G.aper; u.bloomK.value = G.bloom; u.expo.value = G.expo;
   u.time.value = t % 10; u.vig.value = G.vig; u.grain.value = G.grain; u.sat.value = G.sat; u.contr.value = G.contr; u.fade.value = G.fade; u.ca.value = G.ca;
-  u.lift.value.set(...G.lift); u.gain.value.set(...G.gain);
+  u.lift.value.set(...G.lift); u.gain.value.set(...G.gain); u.flip.value = G.flip;
   pass(mComp, null);
 }
 

@@ -1,0 +1,20 @@
+{s=0.80 gap=0.3} I'm stuck inside my own *reflection.*
+{s=0.94 gap=0.2} Last time, my reflection stepped out. And I got pulled *in.*
+{s=0.86 gap=0.3} In here, everything is *backwards.*
+{s=0.92 gap=0.25} The clocks run left. The signs read *wrong.*
+{s=0.96 gap=0.3} Even the ducks swim in *reverse.*
+{s=0.84 gap=0.35} And every window... is a *mirror.*
+{s=0.90 gap=0.2} Out there, my reflection was living my *life.*
+{s=0.94 gap=0.2} Eating my stew. Hugging my *mom.*
+{s=0.84 gap=0.4} She didn't even *notice.*
+{s=0.84 gap=0.35} Then a hand touched my *shoulder.*
+{s=0.74 gap=0.4} *Grandpa.*
+{gp s=0.98 gap=0.3} You look just like your father did.
+{gp s=1.0 gap=0.3} Thirty years, I waited for someone to *find* that mirror.
+{gp s=1.0 gap=0.25} At midnight, the glass goes *thin.*
+{gp s=1.0 gap=0.3} Touch it with your reflection at the same moment... and you *switch* back.
+{s=0.84 gap=0.3} One problem.
+{s=0.90 gap=0.3} Why would my reflection *ever* touch the glass?
+{gp s=0.98 gap=0.4} Leave that to me. I've been practising your mom's *voice.*
+{s=0.80 gap=0.3} I'm stuck inside my own *reflection.*
+{s=0.88 gap=0.2} Midnight is in two days. Don't *blink.*
