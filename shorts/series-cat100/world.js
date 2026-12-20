@@ -884,7 +884,7 @@ function homeDawn(t, z, o = {}) {
 // o.stink 0..1 green smell wisps from the kitchen, o.tuna 0..1 Biscuit's bowl full, o.bowlKnock 0..1 his bowl flipped,
 // o.hum 0..1 music notes from the bedroom door, o.dark 0..1 shadow over the ground floor, o.front on top.
 function homeHall(t, z, o = {}) {
-  const { stink = 0, tuna = 1, bowlKnock = 0, hum = 0, bedDoor = .25, dark = 0, front = '' } = o;
+  const { stink = 0, tuna = 1, bowlKnock = 0, hum = 0, bedDoor = .25, dark = 0, shadow = 0, reach = 0, kitchenArm = 0, front = '' } = o;
   let s = `<rect x="-1500" y="-1200" width="4200" height="4200" fill="#1B1426"/>
     <rect x="-600" y="100" width="2200" height="680" fill="#2B2340" ${st(z)}/>
     <rect x="-600" y="800" width="2200" height="700" fill="#33284A" ${st(z)}/>
@@ -927,8 +927,59 @@ function homeHall(t, z, o = {}) {
   if (hum > 0) s += Array.from({length: 4}, (_, i) => { const ph = (t * .4 + i / 4) % 1, x = 360 + ph * 240 + 20 * Math.sin(t * 3 + i), y = 640 - ph * 260;
     return `<g opacity="${hum * Math.sin(ph * Math.PI)}" transform="translate(${x} ${y}) rotate(${10 * Math.sin(t * 4 + i)})"><ellipse cx="0" cy="0" rx="18" ry="13" fill="#FFC26B" ${st(z, .5)}/>
       <path d="M16 -2 V-60 ${i % 2 ? 'q20 10 26 30' : ''}" fill="none" stroke="#FFC26B" stroke-width="${7 / z}" stroke-linecap="round"/></g>`; }).join('');
+  if (shadow > 0) s += hallShadow(t, z, shadow, reach);
+  if (kitchenArm > 0) s += kitchenSwipe(t, z, kitchenArm);
   if (dark > 0) s += `<rect x="-1500" y="800" width="4200" height="2200" fill="#05040A" opacity="${dark}"/>`;
   return s + front;
+}
+
+// ---- Day 20: the escape ----
+// A long human shadow cast from the open bedroom door across the upstairs wall (homeHall o.shadow 0..1 = how far it
+// stretches, o.reach 0..1 = its arm stretching toward the landing). Only a silhouette: no face, ever.
+function hallShadow(t, z, k = 1, reach = 0) {
+  const sx = 1 + 1.6 * k, sway = 3 * Math.sin(t * 1.3);
+  const ax = 330 + 360 * k + 300 * reach, ay = 560 + 10 * Math.sin(t * 2);
+  return `<path d="M340 780 L${340 + 900 * k} 780 L${340 + 900 * k} 130 L340 470 Z" fill="#FFC26B" opacity="${.12 * k}"/>
+    <g opacity="${.82 * k}" fill="#120C1A">
+      <g transform="translate(340 780) scale(${sx} 1) skewX(${-12 * k}) rotate(${sway} 0 -300)">
+        <path d="M0 0 Q-10 -220 30 -330 Q60 -380 110 -330 Q150 -220 140 0 Z"/>
+        <ellipse cx="70" cy="-420" rx="52" ry="60"/><circle cx="70" cy="-500" r="30"/></g>
+      <path d="M${340 + 120 * sx} 470 Q${(340 + 120 * sx + ax) / 2} ${ay - 70} ${ax} ${ay}" fill="none" stroke="#120C1A" stroke-width="44" stroke-linecap="round"/>
+      ${[-24, -8, 8, 24].map((d, i) => `<path d="M${ax} ${ay + d * .6} l${46 + 10 * reach} ${d * 1.4 + 6 * Math.sin(t * 5 + i)}" stroke="#120C1A" stroke-width="14" stroke-linecap="round"/>`).join('')}</g>`;
+}
+// The kitchen Shambler's arm swiping out of the kitchen doorway (homeHall o.kitchenArm 0..1 = swipe).
+function kitchenSwipe(t, z, k = 1) {
+  const a = -60 + 70 * Math.sin(k * Math.PI), x0 = 1110, y0 = 1260;
+  return `<g transform="translate(${x0} ${y0}) rotate(${180 + a})">
+    <path d="M0 0 H170" stroke="${INK}" stroke-width="${50 + 2 * ow(z)}" stroke-linecap="round"/><path d="M0 0 H110" stroke="#6B3FA0" stroke-width="50" stroke-linecap="round"/>
+    <path d="M110 0 H170" stroke="#7FBF5A" stroke-width="40" stroke-linecap="round"/>
+    ${[-14, 0, 14].map(d => `<path d="M170 ${d} l34 ${d * .8}" stroke="${INK}" stroke-width="${16 + 2 * ow(z)}" stroke-linecap="round"/><path d="M170 ${d} l34 ${d * .8}" stroke="#7FBF5A" stroke-width="16" stroke-linecap="round"/>`).join('')}</g>`;
+}
+// A green hand reaching out of a doorway, dangling Bean's lost bell on its blue ribbon. (x0,y0) sleeve start, (x1,y1) wrist.
+// Teal sleeve (same as the human on the bed, Day 19), green skin. ring 0..1 swings the bell.
+function greenHandBell(x0, y0, x1, y1, z, t = 0, ring = 0) {
+  const a = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI, swing = ring * 18 * Math.sin(t * 9);
+  const cx = x1 + 90 * Math.cos(a * Math.PI / 180), cy = y1 + 90 * Math.sin(a * Math.PI / 180);
+  return `<path d="M${x0} ${y0} L${x1} ${y1}" stroke="${INK}" stroke-width="${70 + 2 * ow(z)}" stroke-linecap="round"/>
+    <path d="M${x0} ${y0} L${lerp(x0, x1, .55)} ${lerp(y0, y1, .55)}" stroke="#2F6F7A" stroke-width="70" stroke-linecap="round"/>
+    <path d="M${lerp(x0, x1, .55)} ${lerp(y0, y1, .55)} L${x1} ${y1}" stroke="#7FBF5A" stroke-width="58" stroke-linecap="round"/>
+    <path d="M${lerp(x0, x1, .7)} ${lerp(y0, y1, .7) - 8} l12 10 M${lerp(x0, x1, .85)} ${lerp(y0, y1, .85) + 6} l-10 8" stroke="#3E7A2E" stroke-width="7" stroke-linecap="round"/>
+    <g transform="translate(${x1} ${y1}) rotate(${a})">
+      <rect x="-6" y="-30" width="58" height="60" rx="24" fill="#7FBF5A" ${st(z)}/>
+      ${[-20, -6, 8, 22].map((yy, i) => `<rect x="38" y="${yy - 6}" width="${i === 1 ? 52 : 34}" height="12" rx="6" fill="#7FBF5A" ${st(z, .6)}/>`).join('')}</g>
+    <g transform="rotate(${swing} ${cx} ${cy})"><path d="M${cx} ${cy} V${cy + 90}" stroke="#3A86FF" stroke-width="8" stroke-linecap="round"/>
+      ${bellProp(cx, cy + 130, 1, z, ring, t)}</g>`;
+}
+// The street in front of the house at dawn: homeDawn plus a road (y 1880..2160) with a dashed centre line and a
+// kerb, mailboxes and a lamp post. o.shamblers = SVG drawn on the road; o.front on top (passed through to homeDawn last).
+function streetDawn(t, z, o = {}) {
+  const { shamblers = '', front = '', ...rest } = o;
+  return homeDawn(t, z, rest) + `<rect x="-1500" y="1860" width="4200" height="30" fill="#5A5068" ${st(z)}/>
+    <rect x="-1500" y="1890" width="4200" height="320" fill="#24202E"/>
+    ${Array.from({length: 22}, (_, i) => `<rect x="${-1480 + i * 200}" y="2040" width="110" height="16" rx="6" fill="#FFC26B" opacity=".6"/>`).join('')}
+    <path d="M-1500 2210 H2700" ${st(z)}/><rect x="-1500" y="2210" width="4200" height="800" fill="#2E2A3B"/>
+    <rect x="-240" y="1640" width="16" height="230" fill="#3A2A22" ${st(z, .7)}/><circle cx="-232" cy="1630" r="26" fill="#FFD08A" opacity=".8" ${st(z, .7)}/>
+    ${shamblers}${front}`;
 }
 
 // A human seen only from behind (never the face), sitting on the edge of the bed. (x, y) = the seat point on the mattress.
@@ -968,4 +1019,4 @@ function humanSeated(x, y, s, z, o = {}) {
     </g></g>`;
 }
 
-if (typeof module !== 'undefined') module.exports = { STAGE_DEFS, eyeShine, biscuitRear, extNight, bedroom, doorScene, pov, blinkAt, colanderProp, roofNight, atticNight, atticHatch, shadowCat, atticWindowSea, bellProp, hatchOpen, shamblerInHatch, torchProp, torchBeam, alleyNight, beachNight, rowboat, lighthouseDoor, humanHand, lighthouseHall, lighthouseMapRoom, keyRing, lighthouseLens, lanternGallery, goldKey, lampTimer, lighthouseOutside, cableX, radioProp, rockLanding, towerBalcony, shamblerFall, waterSplash, dinnerMemory, homeDawn, homeHall, humanSeated };
+if (typeof module !== 'undefined') module.exports = { STAGE_DEFS, eyeShine, biscuitRear, extNight, bedroom, doorScene, pov, blinkAt, colanderProp, roofNight, atticNight, atticHatch, shadowCat, atticWindowSea, bellProp, hatchOpen, shamblerInHatch, torchProp, torchBeam, alleyNight, beachNight, rowboat, lighthouseDoor, humanHand, lighthouseHall, lighthouseMapRoom, keyRing, lighthouseLens, lanternGallery, goldKey, lampTimer, lighthouseOutside, cableX, radioProp, rockLanding, towerBalcony, shamblerFall, waterSplash, dinnerMemory, homeDawn, homeHall, humanSeated, hallShadow, kitchenSwipe, greenHandBell, streetDawn };

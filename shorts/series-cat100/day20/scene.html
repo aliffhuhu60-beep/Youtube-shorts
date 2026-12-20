@@ -1,0 +1,145 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- 100 Days: Cat Apocalypse — Day 20 (4 votes: B — sneak back out). Rendered by tools/render_frames.js. -->
+<style>
+  html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+  #stage{position:absolute;inset:0}
+  .ov{position:absolute;left:0;right:0;font-family:Inter,sans-serif;text-align:center;pointer-events:none}
+  #title{top:470px;font-weight:900;color:#FFF4E0;font-size:190px;letter-spacing:-6px;line-height:.9;
+         text-shadow:0 10px 0 #17131C,0 0 40px #7FA8FF99;-webkit-text-stroke:10px #17131C;paint-order:stroke fill}
+  #title small{display:block;font-size:64px;letter-spacing:12px;-webkit-text-stroke:6px #17131C;margin-top:18px;color:#BFD7FF}
+  #chose{top:860px;left:120px;right:120px;line-height:1.05;font-weight:900;font-size:54px;color:#17131C;background:#FFC26B;border:7px solid #17131C;
+         border-radius:30px;padding:14px 10px;box-shadow:0 10px 0 #17131C}
+  #hud{top:96px;left:48px;right:auto;text-align:left;font-weight:900;font-size:40px;color:#FFF4E0;
+       background:#17131Ccc;border:5px solid #FFC26B;border-radius:22px;padding:10px 22px;letter-spacing:2px}
+  #hud i{display:block;height:10px;margin-top:8px;border-radius:5px}
+  #fact{top:250px;left:70px;right:70px;background:#FFF4E0;border:7px solid #17131C;border-radius:36px;padding:24px 30px;
+        box-shadow:0 14px 0 #17131C;transform-origin:50% 0}
+  #fact b{display:inline-block;background:#FF5E5B;color:#fff;border:5px solid #17131C;border-radius:18px;padding:6px 18px;
+          font-size:38px;letter-spacing:4px;font-weight:900}
+  #fact div{font-size:50px;font-weight:900;color:#17131C;margin-top:14px;line-height:1.05}
+  #fact svg{display:block;margin:10px auto 0}
+  #growl{top:520px;font-family:'DejaVu Serif',serif;font-style:italic;font-weight:700;font-size:96px;line-height:1.1;-webkit-text-stroke:6px #17131C;paint-order:stroke fill}
+  #grade{position:absolute;inset:0;pointer-events:none}
+</style></head>
+<body>
+<svg id="stage" xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<canvas id="grade" width="1080" height="1920"></canvas>
+<div id="title" class="ov">DAY 20<small>OF 100</small></div>
+<div id="chose" class="ov">YOU CHOSE:<br>B · SNEAK BACK OUT</div>
+<div id="hud" class="ov">DAY 20/100<i style="background:linear-gradient(90deg,#FF5E5B 20%,#ffffff33 20%)"></i></div>
+<div id="fact" class="ov"><b>CAT FACT</b><div>Cats can sprint about<br>30 mph (48 km/h).</div>
+  <svg width="640" height="230" viewBox="0 0 640 230">
+    <g transform="translate(160 150)">
+      <path d="M-110 0 A110 110 0 0 1 110 0" fill="#FFF4E0" stroke="#17131C" stroke-width="8"/>
+      <path d="M-110 0 A110 110 0 0 1 -55 -95" fill="none" stroke="#2E9E4F" stroke-width="18"/><path d="M55 -95 A110 110 0 0 1 110 0" fill="none" stroke="#FF5E5B" stroke-width="18"/>
+      <path d="M0 0 L78 -62" stroke="#17131C" stroke-width="10" stroke-linecap="round"/><circle r="14" fill="#17131C"/>
+      </g>
+    <g transform="translate(470 120)">
+      <text x="0" y="-40" text-anchor="middle" font-family="Inter" font-weight="900" font-size="36" fill="#2E9E4F">CAT  ▶▶▶</text>
+      <text x="0" y="30" text-anchor="middle" font-family="Inter" font-weight="900" font-size="36" fill="#6B3FA0">SHAMBLER ▸</text>
+      <path d="M-130 60 H130" stroke="#17131C" stroke-width="6"/></g>
+    <text x="320" y="216" text-anchor="middle" font-family="Inter" font-weight="900" font-size="30" fill="#17131C">FASTER THAN ANY SHAMBLER</text>
+  </svg></div>
+<div id="growl" class="ov"></div>
+<script src="../cats.js"></script>
+<script src="../world.js"></script>
+<script src="../ep-common.js"></script>
+<script>
+const NAMES = ['sage', 'pickles', 'bean', 'biscuit'];
+const SZ = { sage: .6, biscuit: .6, pickles: .6, bean: .68 };
+const C = (n, x, y, t, z, j, o = {}) => cat(n, { x, y, s: o.s ?? SZ[n], cam: z, face: o.face ?? 'scared', look: o.look ?? 0, blink: o.freeze ? 0 : blinkAt(t, j),
+  tail: o.freeze ? .4 : t * (o.tw ?? 2.6), breathe: o.freeze ? 0 : t * 3, light: o.light ?? 'warm', noBell: n === 'bean', flip: o.flip ?? false });
+// upstairs: cats start by the bedroom door, back away toward the landing (Biscuit last, nearest the door)
+const UP0 = { sage: 420, pickles: 360, bean: 300, biscuit: 240 }, UP1 = { sage: 700, pickles: 640, bean: 590, biscuit: 500 };
+// escape path: landing (640,780) -> stairs bottom (1000,1500) -> front door (-180,1500)
+const RUN = (p) => p < .38 ? [lerp(640, 1000, p / .38), lerp(780, 1500, p / .38)] : [lerp(1000, -260, (p - .38) / .62), 1500];
+const RX = { sage: 1560, pickles: 1500, biscuit: 1440, bean: 1380 };     // where each cat is on the lawn at the end of the sprint
+
+const EPI = {
+  day: 20, beanNoBell: true,
+  shots: [
+    { scene: 'peek', cam: [[0, 560, 560, .85, 0], [1, 440, 500, 1.1, 0]], grade: .45 },                                            // 0 HOOK stamp: dolly-in on the landing
+    { scene: 'back', cam: [[0, 470, 560, 1.05, 0], [.6, 420, 590, 1.2, 0], [1, 360, 620, 1.38, 0]], grade: .6,
+      growl: { text: 'creak...', at: 2.4, until: 3.8, color: '#FFC26B', top: 1180, size: 110 } },                                  // 1 creep-in: backing away, the floor creaks
+    { scene: 'door', cam: [[0, 420, 600, 1.3, 0], [.18, 520, 560, .92, -7], [1, 560, 560, 1.0, -9]], pulse: true, shake: .9, shakeAt: 1.6 }, // 2 PEAK: door flies wide, shadow reaches
+    { scene: 'loom', cam: [[0, 500, 560, 1.1, 6], [1, 470, 580, 1.22, 6]], pulse: true, shake: .3, shakeAt: 0 },                  // 3 pause: the shadow hand hovers
+    { scene: 'run', cam: [[0, 700, 860, .82, 0], [.35, 900, 1260, .9, 0], [1, 120, 1300, .9, 0]], grade: .5 },                     // 4 escape: tracking pan down the stairs and out
+    { scene: 'fact', cam: [[0, 820, 1430, 1.05, -2], [1, 1440, 1430, 1.1, 2]], fact: true, grade: .35 },                          // 5 RELEASE: sprinting fact (slow orbit)
+    { scene: 'freeze', cam: [[0, 1480, 1430, 1.15, 0], [.45, 1420, 1450, 1.3, 0], [.62, 1000, 1350, .82, -4], [1, 980, 1330, .85, -4]], grade: .5,
+      growl: { text: 'ding... ding...', at: 2.4, until: 4.9, color: '#FFC300', top: 380, size: 100 } },                             // 6 RE-HOOK: Bean freezes, whip-pan back to the house
+    { scene: 'hand', cam: [[0, 780, 1320, .9, 0], [.4, 820, 1330, 1.4, 0], [1, 880, 1360, 2.5, -3]], grade: .6 },                  // 7 CLIFFHANGER: push-in to the bell in the green hand
+    { scene: 'street', cam: [[0, 920, 1700, .6, 0], [.12, 940, 1820, .84, 5], [1, 960, 1830, .88, 5]], pulse: true, shake: .7, shakeAt: .3 }, // 8 snap zoom: the street turns
+    { scene: 'end', cam: [[0, 540, 960, 1, 0], [1, 540, 960, 1, 0]] },
+    { scene: 'sub', cam: [[0, 540, 1000, 1.06, 0], [1, 540, 960, 1, 0]] },
+  ],
+  card: {
+    title: 'WHAT SHOULD THEY DO?',
+    a: ['GRAB THE', 'BELL'], b: ['RUN FOR THE', 'FAR LIGHT'],
+    artA: (t) => `${greenHandBell(60, 640, 200, 700, 1, t, 1)}
+      ${cat('bean', { x: 290, y: 1110, s: .5, face: 'determined', blink: blinkAt(t, 1), tail: t * 3, look: -1, noBell: true })}`,
+    artB: (t) => `<g transform="translate(900 820)"><path d="M0 0 L-${260 + 20 * Math.sin(t * 3)} -60 L-${260 + 20 * Math.sin(t * 3)} 60 Z" fill="#FFF3B0" opacity="${.35 + .35 * Math.max(0, Math.sin(t * 4))}"/>
+        <rect x="-26" y="0" width="52" height="200" fill="#FFF4E0" stroke="${INK}" stroke-width="7"/><rect x="-26" y="60" width="52" height="40" fill="#E63946"/>
+        <circle r="30" fill="#FFF3B0" stroke="${INK}" stroke-width="7"/></g>
+      ${cat('sage', { x: 720 + 20 * Math.sin(t * 2), y: 1120 - 8 * Math.abs(Math.sin(t * 4)), s: .5, face: 'determined', blink: blinkAt(t, 2), tail: t * 2, look: 1 })}`,
+  },
+  world(i, sh, t, lt, k, z, d) {
+    if (sh.scene === 'peek') {
+      const cats = NAMES.map((n, j) => C(n, UP0[n], 780, t, z, j, { face: n === 'biscuit' ? 'scared' : 'scared', look: -1, flip: true })).join('');
+      return homeHall(t, z, { bedDoor: .3, front: cats });
+    }
+    if (sh.scene === 'back') {
+      const cats = NAMES.map((n, j) => { const p = ease(clamp((lt - .2 - (n === 'biscuit' ? .5 : 0)) / 2.4));
+        const x = lerp(UP0[n], n === 'biscuit' ? 420 : UP1[n] - 60, p), sink = n === 'biscuit' && lt > 2.4 ? 6 * Math.exp(-(lt - 2.4) * 3) : 0;
+        return C(n, x, 780 + sink, t, z, j, { look: -1, flip: true, freeze: n === 'biscuit' && lt > 2.4, face: n === 'biscuit' && lt > 2.4 ? 'scared' : 'scared' }); }).join('');
+      const creak = lt > 2.4 ? `<g opacity="${Math.exp(-(lt - 2.4) * 1.2)}">${[0, 1, 2].map(j => `<path d="M${370 + j * 40} 800 l${-10 + j * 10} ${30 + j * 8}" stroke="#FFC26B" stroke-width="${6 / z}" stroke-linecap="round"/>`).join('')}</g>` : '';
+      return homeHall(t, z, { bedDoor: .3, hum: clamp(1 - lt / 1.2), front: creak + cats });
+    }
+    if (sh.scene === 'door' || sh.scene === 'loom') {
+      const L = sh.scene === 'door' ? lt : DURS[2] + lt;
+      const open = .3 + .7 * easeOut(clamp((L - 1.5) / .35)), sh2 = ease(clamp((L - 1.8) / 2.6)), reach = ease(clamp((L - 3.4) / 2.4));
+      const cats = NAMES.map((n, j) => { const x = n === 'biscuit' ? 420 : UP1[n] - 60;
+        return C(n, x, 780, t, z, j, { look: -1, flip: true, face: 'scared', freeze: L > 1.6 && L < 4.2 }); }).join('');
+      return homeHall(t, z, { bedDoor: open, shadow: sh2, reach, front: cats });
+    }
+    if (sh.scene === 'run') {
+      const cats = NAMES.map((n, j) => { const p = clamp((lt - .25 * j) / 3.6); if (p >= 1) return '';
+        const [x, y] = RUN(ease(p)); const hop = Math.abs(Math.sin(lt * 11 + j)) * 22;
+        return C(n, x, y - hop, t, z, j, { face: 'determined', look: p < .38 ? 1 : -1, flip: p >= .38, tw: 5 }); }).join('');
+      return homeHall(t, z, { bedDoor: 1, shadow: 1 - clamp(lt / 1.5), kitchenArm: clamp((lt - 1.4) / 1.4), stink: .5, front: cats });
+    }
+    if (sh.scene === 'fact') {
+      // out of the door, down the steps and across the lawn, left to right; the kitchen Shambler stumbles out far behind
+      const cats = NAMES.map((n, j) => { const p = clamp((lt + .3 * (3 - j)) / (d + .9));
+        const x = lerp(760, RX[n], easeOut(p)), y = 1680 + 8 * j - Math.abs(Math.sin(lt * 12 + j)) * 18;
+        const lines = [0, 1, 2].map(q => `<path d="M${x - 120 - q * 40} ${y - 40 - q * 30} h-${90 + q * 30}" stroke="#FFF4E0" stroke-width="${8 / z}" stroke-linecap="round" opacity=".6"/>`).join('');
+        return lines + C(n, x, y, t, z, j, { s: .5, face: 'determined', look: 1, tw: 6, light: 'red' }); }).join('');
+      const zx = lerp(740, 820, clamp(lt / d));
+      const zomb = zombie({ x: zx, y: 1560, s: .45, sway: t * 2, cam: z, light: 'red' });
+      return homeDawn(t, z, { door: 1, lit: .5, front: zomb + cats });
+    }
+    if (sh.scene === 'freeze') {
+      const cats = NAMES.map((n, j) => { const stop = n === 'bean' ? 0 : clamp(lt - 1.4) * 30;
+        return C(n, RX[n] + (n === 'bean' ? 0 : stop * .4), 1680 + 8 * j, t, z, j, { s: .5, face: n === 'bean' ? 'scared' : 'scared', look: -1, flip: lt > (n === 'bean' ? .6 : 1.8), light: 'red', tw: n === 'bean' ? .5 : 2.6 }); }).join('');
+      const ring = lt > 2.3 ? `<g opacity="${.6 + .4 * Math.sin(t * 9)}">${[1, 2, 3].map(j => `<path d="M${760 + j * 30} ${1240 - j * 18} q30 30 0 60" fill="none" stroke="#FFC300" stroke-width="${8 / z}" stroke-linecap="round"/>`).join('')}</g>` : '';
+      return homeDawn(t, z, { door: 1, lit: .5, behind: `<rect x="690" y="1150" width="120" height="290" fill="#2A1B2E" opacity=".85"/>`, front: ring + cats });
+    }
+    if (sh.scene === 'hand') {
+      const out = easeOut(clamp(lt / 1.4)), ring = clamp((lt - 1.6) / .4);
+      const behind = `<path d="M700 1440 Q700 1230 740 1200 Q718 1180 722 1150 Q730 1120 752 1120 Q776 1122 780 1152 Q782 1182 762 1200 Q802 1230 802 1440 Z" fill="#2A1B2E"/>`;
+      const hand = greenHandBell(770, 1250, lerp(790, 850, out), lerp(1260, 1280, out), z, t, ring);
+      const bean = C('bean', 520 - 200 * clamp(lt / 3), 1720, t, z, 2, { s: .55, face: 'scared', look: 1, light: 'red' });
+      return homeDawn(t, z, { door: 1, lit: .5, behind, front: hand + bean });
+    }
+    // street: Shamblers on the road turn, one by one, toward the bell
+    const Z = [[260, 2010, .55, false], [470, 2130, .6, false], [640, 1960, .48, false], [1340, 2110, .6, true], [1520, 1990, .5, true], [1700, 2140, .6, true]];
+    const sham = Z.map(([x, y, s, f], j) => { const turned = lt > .5 + j * .22;
+      return zombie({ x: x + (turned ? 0 : 0), y: y - (turned ? 10 * Math.exp(-(lt - .5 - j * .22) * 6) : 0), s, sway: t * 2 + j, cam: z, light: 'red', flip: turned ? f : !f, turn: turned ? (f ? -.6 : .6) : 0 }); }).join('');
+    const cats = NAMES.map((n, j) => C(n, 1060 + j * 60, 1690 + 6 * j, t, z, j, { s: .5, face: 'scared', look: j < 2 ? 1 : -1, light: 'red', flip: j >= 2 })).join('');
+    const hand = greenHandBell(770, 1250, 850, 1280, z, t, 1);
+    return streetDawn(t, z, { door: 1, lit: .5, behind: `<path d="M700 1440 Q700 1230 740 1200 Q718 1180 722 1150 Q730 1120 752 1120 Q776 1122 780 1152 Q782 1182 762 1200 Q802 1230 802 1440 Z" fill="#2A1B2E"/>`,
+      shamblers: sham, front: hand + cats });
+  },
+};
+runEpisode(EPI);
+</script></body></html>
