@@ -957,7 +957,7 @@ function kitchenSwipe(t, z, k = 1) {
 }
 // A green hand reaching out of a doorway, dangling Bean's lost bell on its blue ribbon. (x0,y0) sleeve start, (x1,y1) wrist.
 // Teal sleeve (same as the human on the bed, Day 19), green skin. ring 0..1 swings the bell.
-function greenHandBell(x0, y0, x1, y1, z, t = 0, ring = 0) {
+function greenHandBell(x0, y0, x1, y1, z, t = 0, ring = 0, noBell = false) {
   const a = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI, swing = ring * 18 * Math.sin(t * 9);
   const cx = x1 + 90 * Math.cos(a * Math.PI / 180), cy = y1 + 90 * Math.sin(a * Math.PI / 180);
   return `<path d="M${x0} ${y0} L${x1} ${y1}" stroke="${INK}" stroke-width="${70 + 2 * ow(z)}" stroke-linecap="round"/>
@@ -967,8 +967,8 @@ function greenHandBell(x0, y0, x1, y1, z, t = 0, ring = 0) {
     <g transform="translate(${x1} ${y1}) rotate(${a})">
       <rect x="-6" y="-30" width="58" height="60" rx="24" fill="#7FBF5A" ${st(z)}/>
       ${[-20, -6, 8, 22].map((yy, i) => `<rect x="38" y="${yy - 6}" width="${i === 1 ? 52 : 34}" height="12" rx="6" fill="#7FBF5A" ${st(z, .6)}/>`).join('')}</g>
-    <g transform="rotate(${swing} ${cx} ${cy})"><path d="M${cx} ${cy} V${cy + 90}" stroke="#3A86FF" stroke-width="8" stroke-linecap="round"/>
-      ${bellProp(cx, cy + 130, 1, z, ring, t)}</g>`;
+    ${noBell ? '' : `<g transform="rotate(${swing} ${cx} ${cy})"><path d="M${cx} ${cy} V${cy + 90}" stroke="#3A86FF" stroke-width="8" stroke-linecap="round"/>
+      ${bellProp(cx, cy + 130, 1, z, ring, t)}</g>`}`;
 }
 // The street in front of the house at dawn: homeDawn plus a road (y 1880..2160) with a dashed centre line and a
 // kerb, mailboxes and a lamp post. o.shamblers = SVG drawn on the road; o.front on top (passed through to homeDawn last).
@@ -1019,4 +1019,58 @@ function humanSeated(x, y, s, z, o = {}) {
     </g></g>`;
 }
 
-if (typeof module !== 'undefined') module.exports = { STAGE_DEFS, eyeShine, biscuitRear, extNight, bedroom, doorScene, pov, blinkAt, colanderProp, roofNight, atticNight, atticHatch, shadowCat, atticWindowSea, bellProp, hatchOpen, shamblerInHatch, torchProp, torchBeam, alleyNight, beachNight, rowboat, lighthouseDoor, humanHand, lighthouseHall, lighthouseMapRoom, keyRing, lighthouseLens, lanternGallery, goldKey, lampTimer, lighthouseOutside, cableX, radioProp, rockLanding, towerBalcony, shamblerFall, waterSplash, dinnerMemory, homeDawn, homeHall, humanSeated, hallShadow, kitchenSwipe, greenHandBell, streetDawn };
+// ---- Day 21: under the porch ----
+// Inside the crawlspace under the front porch, looking out through the lattice at the dawn lawn.
+// Deck underside (boards with light slits) y 300..470, joist beam y 470..520; lattice wall y 520..1300 (outside glow behind);
+// dirt floor y 1300+; posts at x 80 and 1000. o.legs = [[x, phase], ...] Shambler legs shuffling past outside the lattice,
+// o.creak 0..1 the boards bowing under a weight above (x 420..660), o.feet 0..1 two foot shadows blocking the slits,
+// o.dust 0..1 dust sifting down, o.hum 0..1 music notes drifting through the gaps, o.front on top.
+function crawlspace(t, z, o = {}) {
+  const { legs = [], creak = 0, feet = 0, dust = 0, hum = 0, front = '' } = o;
+  let s = `<rect x="-1500" y="-1500" width="4200" height="4800" fill="#0B0812"/>
+    <rect x="-200" y="520" width="1480" height="780" fill="#F08A4B"/>
+    <rect x="-200" y="520" width="1480" height="380" fill="#B83B5E" opacity=".75"/>
+    <rect x="-200" y="1120" width="1480" height="180" fill="#3A2140" opacity=".6"/>`;
+  // Shambler legs outside (behind the lattice)
+  s += legs.map(([x, ph]) => { const a = 10 * Math.sin(t * 2.4 + ph), bx = x + 30 * Math.sin(t * .6 + ph);
+    const leg = (dx, ang) => `<g transform="rotate(${ang} ${bx + dx} 900)"><path d="M${bx + dx} 880 V1250" stroke="#2A1B2E" stroke-width="64" stroke-linecap="round"/>
+      <path d="M${bx + dx - 10} 1250 h70" stroke="#2A1B2E" stroke-width="44" stroke-linecap="round"/></g>`;
+    return `<g opacity=".92">${leg(-40, a)}${leg(40, -a)}<path d="M${bx - 90} 860 Q${bx} 820 ${bx + 90} 860 L${bx + 80} 940 H${bx - 80} Z" fill="#2A1B2E"/></g>`; }).join('');
+  // lattice (diagonal slats) + frame
+  s += `<g stroke="#5A3A26" stroke-width="34" stroke-linecap="square">${Array.from({length: 16}, (_, i) => `<path d="M${-600 + i * 150} 520 l780 780 M${-600 + i * 150 + 780} 520 l-780 780"/>`).join('')}</g>
+    <g stroke="#C98B5A" stroke-width="10" opacity=".55">${Array.from({length: 16}, (_, i) => `<path d="M${-588 + i * 150} 520 l780 780 M${-612 + i * 150 + 780} 520 l-780 780"/>`).join('')}</g>
+    <rect x="-200" y="500" width="1480" height="40" fill="#3A2A22" ${st(z)}/><rect x="-200" y="1290" width="1480" height="30" fill="#3A2A22" ${st(z)}/>`;
+  // deck underside: boards with light slits, bowing under a weight
+  const bow = (x) => creak * 26 * Math.max(0, Math.cos((x - 540) / 260 * Math.PI / 2)) * (1 + .15 * Math.sin(t * 30) * creak);
+  s += `<rect x="-1500" y="-1500" width="4200" height="1800" fill="#1A1220"/>`;
+  for (let i = 0; i < 16; i++) {
+    const x = -300 + i * 110, dy = bow(x + 55);
+    s += `<rect x="${x}" y="${300 + dy}" width="104" height="170" fill="#4A3226" ${st(z, .6)}/>`;
+    const gx = x + 107, blocked = feet > 0 && gx > 420 && gx < 680 ? feet : 0;
+    s += `<rect x="${gx - 3}" y="${300 + dy}" width="6" height="170" fill="#FFB36B" opacity="${.85 * (1 - blocked)}"/>`;
+    s += `<path d="M${gx} ${470 + dy} L${gx - 60} 1300 L${gx + 60} 1300 Z" fill="#FFB36B" opacity="${.05 * (1 - blocked)}"/>`;
+  }
+  s += `<rect x="-1500" y="470" width="4200" height="50" fill="#3A2A22" ${st(z)}/>
+    ${[80, 1000].map(x => `<rect x="${x - 26}" y="470" width="52" height="840" fill="#2E2018" ${st(z, .8)}/>`).join('')}
+    <rect x="-1500" y="1300" width="4200" height="1800" fill="#241A16"/><path d="M-1500 1300 H2700" ${st(z)}/>
+    ${Array.from({length: 26}, (_, i) => `<ellipse cx="${-400 + (i * 137) % 1900}" cy="${1340 + (i * 71) % 520}" rx="${10 + i % 4 * 6}" ry="${6 + i % 3 * 3}" fill="#3A2C24"/>`).join('')}
+    <rect x="-1500" y="1300" width="4200" height="400" fill="#F08A4B" opacity=".06"/>`;
+  if (dust > 0) s += Array.from({length: 18}, (_, i) => { const ph = (t * .5 + i / 18) % 1, x = 420 + (i * 53) % 260 + 10 * Math.sin(t * 2 + i);
+    return `<circle cx="${x}" cy="${480 + ph * 820}" r="${4 + i % 3 * 2}" fill="#D9B48A" opacity="${dust * .8 * (1 - ph)}"/>`; }).join('');
+  if (hum > 0) s += Array.from({length: 4}, (_, i) => { const ph = (t * .35 + i / 4) % 1, x = 460 + i * 60 + 30 * Math.sin(t * 2 + i), y = 480 + ph * 360;
+    return `<g opacity="${hum * Math.sin(ph * Math.PI)}" transform="translate(${x} ${y}) rotate(${12 * Math.sin(t * 3 + i)})"><ellipse rx="16" ry="12" fill="#FFC26B" ${st(z, .5)}/>
+      <path d="M14 -2 V-52" stroke="#FFC26B" stroke-width="${7 / z}" stroke-linecap="round"/></g>`; }).join('');
+  return s + front;
+}
+// A tiny rolled note pulled out of Bean's bell (Day 21). unroll 0..1 opens it; the human handwriting fades in.
+function tinyNote(x, y, s, z, unroll = 1, t = 0, text = "DON'T LET HER IN") {
+  const w = lerp(36, 560, easeOut(unroll)), o = OUTLINE / (s * z), k = clamp((unroll - .55) / .35);
+  return `<g transform="translate(${x} ${y}) scale(${s}) rotate(${-4 + 1.5 * Math.sin(t * 2)})">
+    <rect x="${-w / 2}" y="-80" width="${w}" height="160" rx="10" fill="#FFF4E0" stroke="${INK}" stroke-width="${o}"/>
+    ${[-40, 0, 40].map(yy => `<path d="M${-w / 2 + 20} ${yy + 30} H${w / 2 - 20}" stroke="#BFD7FF" stroke-width="3" opacity=".7"/>`).join('')}
+    <ellipse cx="${-w / 2}" cy="0" rx="22" ry="84" fill="#EADBC4" stroke="${INK}" stroke-width="${o}"/>
+    <ellipse cx="${w / 2}" cy="0" rx="22" ry="84" fill="#EADBC4" stroke="${INK}" stroke-width="${o}"/>
+    <text x="0" y="18" text-anchor="middle" font-family="DejaVu Serif" font-style="italic" font-weight="700" font-size="46" fill="#2A1B2E" opacity="${k}" transform="rotate(-2)">${text}</text></g>`;
+}
+
+if (typeof module !== 'undefined') module.exports = { STAGE_DEFS, eyeShine, biscuitRear, extNight, bedroom, doorScene, pov, blinkAt, colanderProp, roofNight, atticNight, atticHatch, shadowCat, atticWindowSea, bellProp, hatchOpen, shamblerInHatch, torchProp, torchBeam, alleyNight, beachNight, rowboat, lighthouseDoor, humanHand, lighthouseHall, lighthouseMapRoom, keyRing, lighthouseLens, lanternGallery, goldKey, lampTimer, lighthouseOutside, cableX, radioProp, rockLanding, towerBalcony, shamblerFall, waterSplash, dinnerMemory, homeDawn, homeHall, humanSeated, hallShadow, kitchenSwipe, greenHandBell, streetDawn, crawlspace, tinyNote };
