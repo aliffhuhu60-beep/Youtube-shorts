@@ -1026,7 +1026,7 @@ function humanSeated(x, y, s, z, o = {}) {
 // o.creak 0..1 the boards bowing under a weight above (x 420..660), o.feet 0..1 two foot shadows blocking the slits,
 // o.dust 0..1 dust sifting down, o.hum 0..1 music notes drifting through the gaps, o.front on top.
 function crawlspace(t, z, o = {}) {
-  const { legs = [], creak = 0, feet = 0, dust = 0, hum = 0, front = '' } = o;
+  const { legs = [], creak = 0, feet = 0, dust = 0, hum = 0, front = '', behind = '', open = 0 } = o;
   let s = `<rect x="-1500" y="-1500" width="4200" height="4800" fill="#0B0812"/>
     <rect x="-200" y="520" width="1480" height="780" fill="#F08A4B"/>
     <rect x="-200" y="520" width="1480" height="380" fill="#B83B5E" opacity=".75"/>
@@ -1040,6 +1040,16 @@ function crawlspace(t, z, o = {}) {
   s += `<g stroke="#5A3A26" stroke-width="34" stroke-linecap="square">${Array.from({length: 16}, (_, i) => `<path d="M${-600 + i * 150} 520 l780 780 M${-600 + i * 150 + 780} 520 l-780 780"/>`).join('')}</g>
     <g stroke="#C98B5A" stroke-width="10" opacity=".55">${Array.from({length: 16}, (_, i) => `<path d="M${-588 + i * 150} 520 l780 780 M${-612 + i * 150 + 780} 520 l-780 780"/>`).join('')}</g>
     <rect x="-200" y="500" width="1480" height="40" fill="#3A2A22" ${st(z)}/><rect x="-200" y="1290" width="1480" height="30" fill="#3A2A22" ${st(z)}/>`;
+  s = s.replace('<g stroke="#5A3A26"', behind + '<g stroke="#5A3A26"');
+  if (open > 0) {   // Day 22: a lattice panel (x 600..900) swings open toward us, hinge on the right
+    const px = 600, pw = 300, g = pw * open;
+    s += `<clipPath id="latGap"><rect x="${px}" y="540" width="${g}" height="750"/></clipPath>
+      <g clip-path="url(#latGap)"><rect x="${px}" y="540" width="${pw}" height="750" fill="#F08A4B"/><rect x="${px}" y="540" width="${pw}" height="360" fill="#B83B5E" opacity=".75"/>${behind}</g>
+      <clipPath id="latPanel"><rect x="0" y="540" width="${pw}" height="750"/></clipPath>
+      <g transform="translate(${px + g} 0) scale(${Math.max(.05, 1 - open)} 1)"><g clip-path="url(#latPanel)" stroke="#6B4630" stroke-width="34">
+        ${Array.from({length: 8}, (_, i) => `<path d="M${-600 + i * 150} 540 l750 750 M${-600 + i * 150 + 750} 540 l-750 750"/>`).join('')}</g>
+        <rect x="0" y="540" width="${pw}" height="750" fill="none" ${st(z, 1.2)}/></g>`;
+  }
   // deck underside: boards with light slits, bowing under a weight
   const bow = (x) => creak * 26 * Math.max(0, Math.cos((x - 540) / 260 * Math.PI / 2)) * (1 + .15 * Math.sin(t * 30) * creak);
   s += `<rect x="-1500" y="-1500" width="4200" height="1800" fill="#1A1220"/>`;
@@ -1073,4 +1083,35 @@ function tinyNote(x, y, s, z, unroll = 1, t = 0, text = "DON'T LET HER IN") {
     <text x="0" y="18" text-anchor="middle" font-family="DejaVu Serif" font-style="italic" font-weight="700" font-size="46" fill="#2A1B2E" opacity="${k}" transform="rotate(-2)">${text}</text></g>`;
 }
 
-if (typeof module !== 'undefined') module.exports = { STAGE_DEFS, eyeShine, biscuitRear, extNight, bedroom, doorScene, pov, blinkAt, colanderProp, roofNight, atticNight, atticHatch, shadowCat, atticWindowSea, bellProp, hatchOpen, shamblerInHatch, torchProp, torchBeam, alleyNight, beachNight, rowboat, lighthouseDoor, humanHand, lighthouseHall, lighthouseMapRoom, keyRing, lighthouseLens, lanternGallery, goldKey, lampTimer, lighthouseOutside, cableX, radioProp, rockLanding, towerBalcony, shamblerFall, waterSplash, dinnerMemory, homeDawn, homeHall, humanSeated, hallShadow, kitchenSwipe, greenHandBell, streetDawn, crawlspace, tinyNote };
+// ---- Day 22: the visitor at the lattice ----
+// Head and shoulders of "her", seen through the porch lattice (same teal top, brown bun and red band as humanSeated).
+// Face stays in shadow: only two glowing green eyes. o.eyes 0..1 eye glow, o.smile 0..1 the eyes curve into a smile,
+// o.lean 0..1 leaning closer (bigger, lower).
+function latticeVisitor(x, y, s, z, o = {}) {
+  const { eyes = 0, smile = 0, lean = 0, t = 0 } = o, k = s * (1 + .25 * lean), w = ow(z) / k;
+  const sway = 3 * Math.sin(t * 1.6);
+  const eye = (dx) => smile > .5
+    ? `<path d="M${dx - 30} -462 Q${dx} ${-462 - 40 * smile} ${dx + 30} -462" fill="none" stroke="#C8FF4D" stroke-width="20" stroke-linecap="round" opacity="${eyes}"/>`
+    : `<ellipse cx="${dx}" cy="-470" rx="24" ry="${16 * (1 - smile)}" fill="#C8FF4D" opacity="${eyes}"/>`;
+  return `<g transform="translate(${x} ${y + 60 * lean}) scale(${k}) rotate(${sway} 0 -400)">
+    <path d="M-230 0 Q-220 -260 -110 -330 Q0 -370 110 -330 Q220 -260 230 0 Z" fill="#1E4A52" stroke="${INK}" stroke-width="${w}"/>
+    <rect x="-42" y="-400" width="84" height="70" fill="#3A2A2A" stroke="${INK}" stroke-width="${w}"/>
+    <ellipse cx="0" cy="-470" rx="104" ry="112" fill="#2A1B1E" stroke="${INK}" stroke-width="${w}"/>
+    <circle cx="0" cy="-585" r="52" fill="#2A1B1E" stroke="${INK}" stroke-width="${w}"/>
+    <path d="M-62 -555 h124" stroke="#E63946" stroke-width="18" stroke-linecap="round"/>
+    <circle cx="-38" cy="-470" r="${46 * eyes}" fill="#C8FF4D" opacity="${.18 * eyes}"/><circle cx="38" cy="-470" r="${46 * eyes}" fill="#C8FF4D" opacity="${.18 * eyes}"/>
+    ${eye(-48)}${eye(48)}</g>`;
+}
+// Fact card art (Day 22): a cat needs about 1/6 of the light a human needs.
+function lightCompareArt() {
+  const bulb = (x, y, on) => `<g transform="translate(${x} ${y})"><circle r="20" fill="${on ? '#FFC300' : '#E8DFC9'}" stroke="${INK}" stroke-width="5"/><rect x="-9" y="18" width="18" height="12" fill="#8A8A99" stroke="${INK}" stroke-width="4"/></g>`;
+  return `<svg width="640" height="220" viewBox="0 0 640 220">
+    <text x="160" y="40" text-anchor="middle" font-family="Inter" font-weight="900" font-size="34" fill="#17131C">HUMAN</text>
+    ${Array.from({length: 6}, (_, i) => bulb(60 + (i % 3) * 100, 90 + Math.floor(i / 3) * 70, true)).join('')}
+    <text x="480" y="40" text-anchor="middle" font-family="Inter" font-weight="900" font-size="34" fill="#17131C">CAT</text>
+    ${bulb(400, 90, true)}${Array.from({length: 5}, (_, i) => bulb(400 + ((i + 1) % 3) * 80, 90 + Math.floor((i + 1) / 3) * 70, false)).join('')}
+    <text x="480" y="215" text-anchor="middle" font-family="Inter" font-weight="900" font-size="30" fill="#2E9E4F">1/6 THE LIGHT</text>
+    <path d="M320 70 V200" stroke="#17131C" stroke-width="6" stroke-dasharray="10 10"/></svg>`;
+}
+
+if (typeof module !== 'undefined') module.exports = { STAGE_DEFS, eyeShine, biscuitRear, extNight, bedroom, doorScene, pov, blinkAt, colanderProp, roofNight, atticNight, atticHatch, shadowCat, atticWindowSea, bellProp, hatchOpen, shamblerInHatch, torchProp, torchBeam, alleyNight, beachNight, rowboat, lighthouseDoor, humanHand, lighthouseHall, lighthouseMapRoom, keyRing, lighthouseLens, lanternGallery, goldKey, lampTimer, lighthouseOutside, cableX, radioProp, rockLanding, towerBalcony, shamblerFall, waterSplash, dinnerMemory, homeDawn, homeHall, humanSeated, hallShadow, kitchenSwipe, greenHandBell, streetDawn, crawlspace, tinyNote, latticeVisitor, lightCompareArt };
