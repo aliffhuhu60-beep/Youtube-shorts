@@ -19,6 +19,15 @@ Channel: Wondrift (`UCO8v8jQ9nmlJ-igC-THuZdw`), playlist `PLZNG7U0wk7sY`.
 > Penjadualan: `PUT /videos?part=status` (Composio proxy, toolkit youtube) dengan `status.publishAt`, `privacyStatus: private`,
 > `selfDeclaredMadeForKids: false`. Playlist: `POST /playlistItems?part=snippet`.
 
+## PENGELUARAN 3D (mulai Day 23, 24 Dis 2026) - MENGATASI langkah 6-9 di bawah
+Day 23, 24, 25 dibuat sekali gus atas arahan Aliff (tanpa undian) dan dijadualkan 26, 27, 28 Dis 00:00 ET. Undian seterusnya: kad A/B Day 25 -> Day 26.
+1. `E=shorts/series-cat100/dayNN`. Salin `scene.html` dari day25 (tukar nombor) dan tulis `shots.js` baharu: satu entri `shots` bagi setiap baris skrip (`set`, `cam` keyframe `[k, x,y,z, tx,ty,tz, fov, roll]`, `act(s,t,lt,k,d)`, `parts` untuk potongan dalam satu baris, `fact: saat kad muncul`, `card`). Rujuk day25/shots.js untuk kad A/B, day23 untuk kad teori.
+2. Suara: `.venv/bin/python shorts/series-cat100/v3d/voice3d.py $E/script.txt --out $E --voice af_heart --lang en-us --speed 0.95` (baris `@am_onyx teks` = suara radio), kemudian `.venv/bin/python shorts/series-cat100/v3d/align.py $E` -> `caps.json`.
+3. Bunyi: `sound.py` guna `v3d/sound3d.py` (kelas Sound).
+4. QA: `node shorts/series-cat100/v3d/render.js $E/scene.html at 1.5,4,... $E/qa` (satu bingkai setiap shot/part), betulkan, kemudian render.
+5. Render (24 fps, ~1-2 s sebingkai; jalankan 2 proses serentak dengan julat berbeza di latar belakang): `node shorts/series-cat100/v3d/render.js $E/scene.html frames $E/frames 0 <ceil(jumlah saat*24)>`. Bingkai yang sudah ada dilangkau.
+6. Gabung: `python3 tools/make_short.py --frames $E/frames --fps 24 --audio $E/mix.mp3 --out $E/final.mp4` (TANPA --srt).
+
 ## Sandaran 03:07 ET (mulai 11 Dis 2026, atas arahan Aliff)
 Jika tugasan 18:37 ET gagal (biasanya `quotaExceeded`; kuota dikira semula 03:00 ET / 16:00 MYT), tugasan berjadual
 **03:07 ET** mengambil alih tanpa bertanya: kira undian sebaik kuota pulih, hasilkan Day N+1 dan **jadualkan** ke 00:00 ET yang akan datang.

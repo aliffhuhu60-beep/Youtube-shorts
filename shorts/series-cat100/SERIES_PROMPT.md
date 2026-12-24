@@ -16,13 +16,12 @@ Arahan ini HANYA untuk siri 100 Days: Cat Apocalypse di channel Wondrift. Jangan
 - Kucing tidak bercakap. Emosi ditunjukkan melalui muka dan narasi.
 - Misteri jangka panjang: tuan rumah hilang pada Day 1. Day 4 memperkenalkan cahaya di kejauhan (mungkin manusia yang masih hidup).
 
-3. GAYA VISUAL
-- Kartun buku cerita 2D dengan garis tepi tebal berwarna #17131C.
-- Semua watak dilukis HANYA melalui rig shorts/series-cat100/cats.js. Semua set melalui shorts/series-cat100/world.js. Set baharu mesti ditambah ke world.js untuk diguna semula.
-- Garis tepi tetap 7px di skrin pada sebarang zoom (hantar cam: z ke rig).
-- Cel shading, sorotan dan rim light ikut sumber cahaya babak: warm (lampu dalam rumah), cool (bulan/malam), red (bahaya, langit apocalypse).
-- Palet: malam biru gelap dan ungu, langit apocalypse merah-oren, lampu dalam rumah kuning hangat. Watak sentiasa paling terang di skrin.
-- Watak sentiasa hidup: berkelip, bernafas, ekor bergerak.
+3. GAYA VISUAL (3D mulai Day 23, arahan Aliff 24 Dis 2026; Day 1-22 ialah kartun 2D lama)
+- 3D sebenar (three.js, folder v3d/): kucing berbulu tebal, mata berkilat besar, manusia dan Shambler seperti boneka tanah liat/felt. Jangan kembali ke cats.js / world.js (arkib Day 1-22).
+- Watak HANYA melalui v3d/cats3d.js (kucing) dan v3d/people3d.js (woman, shambler, man). Set HANYA melalui v3d/sets3d.js; set baharu ditambah di situ. HUD, tajuk, sari kata, kad dan babak Subscribe dari v3d/ep3d.js.
+- Identiti watak kekal: colander Biscuit, telinga koyak + bandana merah Sage, bulu ungu gelap + beg oren Pickles, loceng emas + kolar biru Bean.
+- Pencahayaan sinematik: satu sumber hangat (matahari terbenam, mentol, tingkap) lawan isian biru/ungu, rim light oren, bayang lembut, depth of field, bloom, vignette. Elak bulu putih terlebih dedah.
+- Watak sentiasa hidup: berkelip, bernafas, ekor dan telinga bergerak. 24 fps.
 
 4. KAMERA (ikut emosi beat)
 - Pembukaan: dolly-in dari luar rumah, dengan cop tajuk "DAY X OF 100".
@@ -47,9 +46,10 @@ Arahan ini HANYA untuk siri 100 Days: Cat Apocalypse di channel Wondrift. Jangan
 6. SUARA, BUNYI DAN SARI KATA
 - Narator: Kokoro af_heart (--lang en-us --speed 0.92). Nombor disebut sebagai perkataan dan dipaparkan sebagai digit ("spoken || caption"). Baris kad undian dan Subscribe tanpa sari kata ("|| -"). Jeda untuk kesan bunyi: "[pause 1.5] || -".
 - Muzik dan SFX disintesis sendiri dengan tools/sfx_lib.py, satu sound.py setiap episod. Muzik direndahkan di bawah suara, disenyapkan sebelum kejutan, dan jingle ceria untuk babak Subscribe.
-- Sari kata: --caption-pos bottom --caption-style paper --caption-size 17 --caption-margin 44.
+- Sari kata (3D): dilukis dalam ep3d.js, perkataan aktif menyala ikut masa sebenar suara (v3d/align.py -> caps.json). Jangan bakar SRT dalam make_short.
 
 7. UNDIAN DAN KESINAMBUNGAN
+- Episod tanpa undian (bila Aliff minta beberapa episod terus, contoh Day 23-25): ganti kad A/B dengan soalan teori (theory() dalam ep3d.js) dan jangan janji bahawa undian menentukan episod seterusnya. Episod terakhir kelompok guna kad A/B sebenar supaya undian bersambung.
 - Kira undian dari komen episod terbaru: satu undian setiap penonton (komen bermula dengan A atau B). Abaikan pemilik channel.
 - Majoriti menang. Tiada undian atau seri: pilih pilihan yang lebih dramatik dan tunjukkan "NOBODY VOTED... BISCUIT DECIDED".
 - Jika Aliff memilih secara langsung, ikut pilihannya dan tunjukkan "YOU CHOSE".
@@ -73,3 +73,8 @@ Lapisan rentak sahaja. Susunan format di bahagian 5 tetap sama; ini menetapkan m
 - Pencetus peak: momen kontras, pendapat kontrarian yang disokong fakta kucing benar, atau angka spesifik yang mengejutkan.
 - Semak sebelum render penuh: 5 s pertama terus pada bahaya; ada kejutan sebelum 15 s; rentak berubah setiap 20–30 s; penutup tidak meleret.
 - Laporan kepada Aliff: senaraikan setiap beat arc dengan cap masanya (dari durations.txt).
+
+10. CERITA SEMASA (Day 23-25)
+- Day 23: wanita bersenandung (baju teal, cekak merah) merentap kekisi. Loceng Bean menyakitinya; sebelah matanya masih manusia: "Run, Bean. Before I forget you."
+- Day 24: bangsal, radio kata "Jump", lantai jatuh ke terowong penuh foto mereka. Foto terakhir masih basah, diambil dari belakang.
+- Day 25: lelaki bertopeng gas, baju hujan kuning, kelip perlahan (percaya). Tempat perlindungan penuh kucing; papan "75 DAYS LEFT"; tangannya mula hijau. Undian: A tinggal dengan dia / B bawa kucing lari.
