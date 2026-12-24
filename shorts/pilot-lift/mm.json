@@ -1,0 +1,11 @@
+{"hm": {"std": 0.31, "amused": 0.26, "flat": 0.34, "long": 0.93, "baby": 0.27, "dark": 0.40},
+ "beat": 0.4375,
+ "events": [
+  {"line": 1, "at": 0.10, "mood": "std", "hold": 0.98},
+  {"line": 4, "at": 0.05, "mood": "amused", "hold": 0.84},
+  {"line": 6, "at": 0.05, "mood": "flat", "hold": 0.84},
+  {"line": 8, "at": 0.08, "mood": "long", "hold": 1.58, "mm": "Mmmm"},
+  {"line": 11, "at": 0.05, "mood": "baby", "hold": 0.84, "scale": 0.8},
+  {"line": 23, "at": 0.12, "mood": "soft", "hold": 1.30, "text": "<span class=on>mmm.</span>", "scale": 0.85},
+  {"line": 31, "at": 0.04, "mood": "dark", "hold": 0.72, "scale": 1.1}
+ ]}

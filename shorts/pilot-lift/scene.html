@@ -1,0 +1,11 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face { font-family: Fredoka; font-weight: 700; src: url(lib/fredoka-latin-700-normal.woff2) format('woff2'); }
+html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #000; font-family: Fredoka; font-weight: 700; }
+canvas { position: absolute; left: 0; top: 0; }
+#flash { position: absolute; inset: 0; background: #fff8e8; opacity: 0; }
+#cap { position: absolute; left: 50%; top: 1300px; font-size: 104px; line-height: 1.1; white-space: nowrap; color: #fff1d6; -webkit-text-stroke: 18px #3a1d12; paint-order: stroke fill; text-shadow: 0 9px 0 rgba(58,29,18,.55); }
+#cap span { opacity: 0; } #cap span.on { opacity: 1; } #cap span.hi { color: #ffb53a; }
+#mm { position: absolute; left: 50%; top: 1385px; padding: 14px 50px 20px; font-size: 158px; line-height: 1.05; white-space: nowrap; background: #35170e; border: 12px solid #e0a63c; border-radius: 46px; color: #74401f; opacity: 0; box-shadow: 0 16px 0 rgba(40,16,8,.4); }
+#mm .on { color: #ffc25a; text-shadow: 0 0 34px rgba(255,150,40,.85); }
+</style></head><body><div id="flash"></div><div id="cap"></div><div id="mm"></div>
+<script src="lib/three.min.js"></script><script src="cast.js"></script><script src="world.js"></script><script src="engine.js"></script><script src="shots.js"></script></body></html>

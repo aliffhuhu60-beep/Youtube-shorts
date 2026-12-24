@@ -1,6 +1,6 @@
 # The Lift That Judges You: skrip dan senarai shot
 
-> **Status:** video percubaan, menunggu kelulusan Aliff. Belum jadi siri dan belum dibina.
+> **Status:** skrip dan suara diluluskan Aliff (24 Dis 2026). Video sudah dibina (`final.mp4`), belum dimuat naik. Belum jadi siri.
 > **Tajuk cadangan:** Our Lift Knows When You're Hiding Something 🛗
 > **Format:** 9:16, 30 fps, 63.4 saat, 143 patah perkataan, 45 shot (purata 1.4 s). Narasi Inggeris, 3D blok dari kod. "Not made for kids".
 
@@ -30,7 +30,7 @@ Fail sedia untuk suara: `script.txt`. Draf narasi: `voice-draft.mp3` (bunyi Mm-H
 
 ## 2. Bunyi "Mm-HM" (perkara paling penting)
 
-Bunyi ini mesti boleh ditiru dengan mulut tertutup selepas sekali dengar. Disintesis dari kod, tiada rakaman orang lain.
+Bunyi ini mesti boleh ditiru dengan mulut tertutup selepas sekali dengar. Disintesis dari kod, tiada rakaman orang lain. Tiga versi: **A Tembaga** (dipakai dalam `final.mp4`), **B Makcik** (paling mirip suara orang), **C Enjin** (lif tua yang dalam). Dengar semuanya dalam `mmhm-3-versi.mp3`.
 
 - **"Mm":** dengung sekitar 220 Hz, turun sedikit, 0.25 s. **Jeda** 0.06 s. **"HM":** melonjak ke sekitar 330 Hz, 0.3 s, dengan loceng loyang halus.
 - **Gerakan:** senget kepala pada "Mm", tolak pinggul dan angkat kening pada "HM". Sama setiap kali.
@@ -107,7 +107,7 @@ Masa diukur daripada draf narasi sebenar. "↳" bermaksud ayat sebelumnya masih 
 
 - **Suara cadangan:** Kokoro `bf_lily`, pitch ×1.18, aksen British (median sekitar 220 Hz). Belum digunakan dalam siri lain.
 - **Muzik:** pizzicato dan bass, 137 BPM. Tarian tepat 4 bar dalam 7 saat. Senyap pada 0:37 dan 1:01.
-- **Sari kata:** 2–3 perkataan, krim bergaris coklat tua, sekitar 70% dari atas supaya tidak menutup muka. "MM-HM" muncul pada dial lif, bukan sebagai sari kata biasa.
+- **Sari kata:** 2–3 perkataan, krim bergaris coklat tua, sekitar 70% dari atas supaya tidak menutup muka. "MM-HM" ada plat loyang sendiri (dan menyala pada dial lif), supaya berbeza daripada sari kata narasi.
 - **Zon selamat:** tiada benda penting dalam 15% bawah dan kanan.
 - **Audio akhir:** -14 LUFS, puncak -1.5 dBTP.
 
@@ -117,3 +117,17 @@ Masa diukur daripada draf narasi sebenar. "↳" bermaksud ayat sebelumnya masih 
 - **Sasaran 7 hari:** lebih 1,570 tontonan (rekod Shorts kita setakat 24 Dis 2026) **dan** sekurang-kurangnya 5 komen yang menyebut "Mm-HM".
 - **Komen disematkan:** "What would our lift say about YOU? 👀"
 - Kalau komen ada tetapi tontonan rendah, ulang bunyi ini dengan hook lain. Kalau kedua-duanya rendah, hentikan.
+
+## 7. Cara bina
+
+| Fail | Tugas |
+|---|---|
+| `voice.py <folder model>` | Narasi Kokoro dan masa setiap perkataan → `voice.mp3`, `timeline.json` |
+| `mmhm.py` | Bunyi Mm-HM (3 versi, 7 perasaan) |
+| `mm.json` | Masa setiap Mm-HM, dikongsi oleh gambar dan bunyi |
+| `cast.js`, `world.js`, `shots.js` | Watak, set dan 45 shot (khas untuk percubaan ini) |
+| `engine.js`, `render.js`, `scene.html` | Enjin render. `node render.js qa` = satu bingkai setiap shot; `node render.js frames 0 1917` = semua bingkai; `node render.js times` = masa shot untuk `times.json` |
+| `PYTHONPATH=../../tools python3 sound.py A` | Muzik, kesan bunyi dan adunan → `mix-A.mp3` |
+| `./final.sh A` | Gabung `frames/` dan `mix-A.mp3` → `final.mp4` |
+
+**Tukar versi bunyi:** `sound.py B` kemudian `final.sh B`. Gambar tidak perlu dirender semula.

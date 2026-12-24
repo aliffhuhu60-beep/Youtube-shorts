@@ -1,0 +1,1010 @@
+{
+ "total": 63.397375,
+ "lines": [
+  {
+   "t": 0.0,
+   "d": 2.2514166666666666,
+   "gap": 0.1,
+   "kind": "voice",
+   "text": "Our lift knows when you're *hiding* something.",
+   "heard": "Our lift knows when you're hiding something.",
+   "words": [
+    {
+     "w": "Our",
+     "hi": false,
+     "t": 0.0
+    },
+    {
+     "w": "lift",
+     "hi": false,
+     "t": 0.14
+    },
+    {
+     "w": "knows",
+     "hi": false,
+     "t": 0.44
+    },
+    {
+     "w": "when",
+     "hi": false,
+     "t": 0.78
+    },
+    {
+     "w": "you're",
+     "hi": false,
+     "t": 1.02
+    },
+    {
+     "w": "hiding",
+     "hi": true,
+     "t": 1.24
+    },
+    {
+     "w": "something.",
+     "hi": false,
+     "t": 1.46
+    }
+   ]
+  },
+  {
+   "t": 2.2514166666666666,
+   "d": 1.1,
+   "gap": 0,
+   "kind": "beat",
+   "text": "*MM-HM.*"
+  },
+  {
+   "t": 3.3514166666666667,
+   "d": 2.552208333333333,
+   "gap": 0.22,
+   "kind": "voice",
+   "text": "It can't talk. It can't see. It just *judges.*",
+   "heard": "It can't talk, it can't see, it just judges.",
+   "words": [
+    {
+     "w": "It",
+     "hi": false,
+     "t": 3.351
+    },
+    {
+     "w": "can't",
+     "hi": false,
+     "t": 3.491
+    },
+    {
+     "w": "talk.",
+     "hi": false,
+     "t": 3.791
+    },
+    {
+     "w": "It",
+     "hi": false,
+     "t": 4.131
+    },
+    {
+     "w": "can't",
+     "hi": false,
+     "t": 4.171
+    },
+    {
+     "w": "see.",
+     "hi": false,
+     "t": 4.451
+    },
+    {
+     "w": "It",
+     "hi": false,
+     "t": 4.831
+    },
+    {
+     "w": "just",
+     "hi": false,
+     "t": 4.891
+    },
+    {
+     "w": "judges.",
+     "hi": true,
+     "t": 5.071
+    }
+   ]
+  },
+  {
+   "t": 5.903625,
+   "d": 2.00025,
+   "gap": 0.12,
+   "kind": "voice",
+   "text": "Mrs. Plum said she was on a *diet.*",
+   "heard": "Mrs. Plum said she was on a diet.",
+   "words": [
+    {
+     "w": "Mrs.",
+     "hi": false,
+     "t": 5.904
+    },
+    {
+     "w": "Plum",
+     "hi": false,
+     "t": 6.524
+    },
+    {
+     "w": "said",
+     "hi": false,
+     "t": 6.544
+    },
+    {
+     "w": "she",
+     "hi": false,
+     "t": 6.764
+    },
+    {
+     "w": "was",
+     "hi": false,
+     "t": 6.944
+    },
+    {
+     "w": "on",
+     "hi": false,
+     "t": 7.044
+    },
+    {
+     "w": "a",
+     "hi": false,
+     "t": 7.164
+    },
+    {
+     "w": "diet.",
+     "hi": true,
+     "t": 7.264
+    }
+   ]
+  },
+  {
+   "t": 7.903874999999999,
+   "d": 0.9,
+   "gap": 0,
+   "kind": "beat",
+   "text": "*MM-HM.*"
+  },
+  {
+   "t": 8.803875,
+   "d": 1.946,
+   "gap": 0.12,
+   "kind": "voice",
+   "text": "My dad said he was at the *gym.*",
+   "heard": "My dad said he was at the gym.",
+   "words": [
+    {
+     "w": "My",
+     "hi": false,
+     "t": 8.804
+    },
+    {
+     "w": "dad",
+     "hi": false,
+     "t": 9.004
+    },
+    {
+     "w": "said",
+     "hi": false,
+     "t": 9.244
+    },
+    {
+     "w": "he",
+     "hi": false,
+     "t": 9.524
+    },
+    {
+     "w": "was",
+     "hi": false,
+     "t": 9.724
+    },
+    {
+     "w": "at",
+     "hi": false,
+     "t": 9.904
+    },
+    {
+     "w": "the",
+     "hi": false,
+     "t": 10.044
+    },
+    {
+     "w": "gym.",
+     "hi": true,
+     "t": 10.164
+    }
+   ]
+  },
+  {
+   "t": 10.749875,
+   "d": 0.9,
+   "gap": 0,
+   "kind": "beat",
+   "text": "*MM-HM.*"
+  },
+  {
+   "t": 11.649875,
+   "d": 2.0364166666666668,
+   "gap": 0.12,
+   "kind": "voice",
+   "text": "Mr. Finch said he *fixed* the lift.",
+   "heard": "Mr. Finch said he fixed the lift.",
+   "words": [
+    {
+     "w": "Mr.",
+     "hi": false,
+     "t": 11.65
+    },
+    {
+     "w": "Finch",
+     "hi": false,
+     "t": 12.23
+    },
+    {
+     "w": "said",
+     "hi": false,
+     "t": 12.29
+    },
+    {
+     "w": "he",
+     "hi": false,
+     "t": 12.53
+    },
+    {
+     "w": "fixed",
+     "hi": true,
+     "t": 12.69
+    },
+    {
+     "w": "the",
+     "hi": false,
+     "t": 12.95
+    },
+    {
+     "w": "lift.",
+     "hi": false,
+     "t": 13.11
+    }
+   ]
+  },
+  {
+   "t": 13.686291666666666,
+   "d": 1.7,
+   "gap": 0,
+   "kind": "beat",
+   "text": "*MMMMM-HM.*"
+  },
+  {
+   "t": 15.386291666666665,
+   "d": 1.9579166666666667,
+   "gap": 0.15,
+   "kind": "voice",
+   "text": "Soon, *everybody* was saying it.",
+   "heard": "Soon everybody was saying it.",
+   "words": [
+    {
+     "w": "Soon,",
+     "hi": false,
+     "t": 15.386
+    },
+    {
+     "w": "everybody",
+     "hi": true,
+     "t": 15.686
+    },
+    {
+     "w": "was",
+     "hi": false,
+     "t": 16.106
+    },
+    {
+     "w": "saying",
+     "hi": false,
+     "t": 16.486
+    },
+    {
+     "w": "it.",
+     "hi": false,
+     "t": 16.806
+    }
+   ]
+  },
+  {
+   "t": 17.34420833333333,
+   "d": 2.03025,
+   "gap": 0.15,
+   "kind": "voice",
+   "text": "The postman. The plumber. Baby *Gus.*",
+   "heard": "The Postman, The Plumber, Baby Gus",
+   "words": [
+    {
+     "w": "The",
+     "hi": false,
+     "t": 17.344
+    },
+    {
+     "w": "postman.",
+     "hi": false,
+     "t": 17.464
+    },
+    {
+     "w": "The",
+     "hi": false,
+     "t": 18.084
+    },
+    {
+     "w": "plumber.",
+     "hi": false,
+     "t": 18.104
+    },
+    {
+     "w": "Baby",
+     "hi": false,
+     "t": 18.504
+    },
+    {
+     "w": "Gus.",
+     "hi": true,
+     "t": 18.684
+    }
+   ]
+  },
+  {
+   "t": 19.37445833333333,
+   "d": 0.9,
+   "gap": 0,
+   "kind": "beat",
+   "text": "*MM-HM.*"
+  },
+  {
+   "t": 20.274458333333328,
+   "d": 1.791,
+   "gap": 0.2,
+   "kind": "voice",
+   "text": "That was his first *word.*",
+   "heard": "That was his first word.",
+   "words": [
+    {
+     "w": "That",
+     "hi": false,
+     "t": 20.274
+    },
+    {
+     "w": "was",
+     "hi": false,
+     "t": 20.474
+    },
+    {
+     "w": "his",
+     "hi": false,
+     "t": 20.654
+    },
+    {
+     "w": "first",
+     "hi": false,
+     "t": 20.834
+    },
+    {
+     "w": "word.",
+     "hi": true,
+     "t": 21.214
+    }
+   ]
+  },
+  {
+   "t": 22.06545833333333,
+   "d": 7.0,
+   "gap": 0,
+   "kind": "beat",
+   "text": "-"
+  },
+  {
+   "t": 29.06545833333333,
+   "d": 1.542125,
+   "gap": 0.15,
+   "kind": "voice",
+   "text": "But there was one *problem.*",
+   "heard": "But there was one problem.",
+   "words": [
+    {
+     "w": "But",
+     "hi": false,
+     "t": 29.065
+    },
+    {
+     "w": "there",
+     "hi": false,
+     "t": 29.185
+    },
+    {
+     "w": "was",
+     "hi": false,
+     "t": 29.325
+    },
+    {
+     "w": "one",
+     "hi": false,
+     "t": 29.525
+    },
+    {
+     "w": "problem.",
+     "hi": true,
+     "t": 29.825
+    }
+   ]
+  },
+  {
+   "t": 30.607583333333327,
+   "d": 1.7952083333333333,
+   "gap": 0.15,
+   "kind": "voice",
+   "text": "Nobody likes getting *caught.*",
+   "heard": "Nobody likes getting caught.",
+   "words": [
+    {
+     "w": "Nobody",
+     "hi": false,
+     "t": 30.608
+    },
+    {
+     "w": "likes",
+     "hi": false,
+     "t": 30.948
+    },
+    {
+     "w": "getting",
+     "hi": false,
+     "t": 31.288
+    },
+    {
+     "w": "caught.",
+     "hi": true,
+     "t": 31.548
+    }
+   ]
+  },
+  {
+   "t": 32.40279166666666,
+   "d": 1.9898333333333333,
+   "gap": 0.2,
+   "kind": "voice",
+   "text": "So everybody took the *stairs.*",
+   "heard": "so everybody took the stairs.",
+   "words": [
+    {
+     "w": "So",
+     "hi": false,
+     "t": 32.403
+    },
+    {
+     "w": "everybody",
+     "hi": false,
+     "t": 32.603
+    },
+    {
+     "w": "took",
+     "hi": false,
+     "t": 33.063
+    },
+    {
+     "w": "the",
+     "hi": false,
+     "t": 33.383
+    },
+    {
+     "w": "stairs.",
+     "hi": true,
+     "t": 33.563
+    }
+   ]
+  },
+  {
+   "t": 34.392624999999995,
+   "d": 2.7087916666666665,
+   "gap": 0.25,
+   "kind": "voice",
+   "text": "Forty-two neighbours. One staircase. One *piano.*",
+   "heard": "42 neighbors, one staircase, one piano.",
+   "words": [
+    {
+     "w": "Forty-two",
+     "hi": false,
+     "t": 34.393
+    },
+    {
+     "w": "neighbours.",
+     "hi": false,
+     "t": 34.853
+    },
+    {
+     "w": "One",
+     "hi": false,
+     "t": 35.493
+    },
+    {
+     "w": "staircase.",
+     "hi": false,
+     "t": 35.533
+    },
+    {
+     "w": "One",
+     "hi": false,
+     "t": 36.213
+    },
+    {
+     "w": "piano.",
+     "hi": true,
+     "t": 36.273
+    }
+   ]
+  },
+  {
+   "t": 37.101416666666665,
+   "d": 2.017541666666667,
+   "gap": 0.3,
+   "kind": "voice",
+   "text": "And the lift just *waited.*",
+   "heard": "And the lift just waited.",
+   "words": [
+    {
+     "w": "And",
+     "hi": false,
+     "t": 37.101
+    },
+    {
+     "w": "the",
+     "hi": false,
+     "t": 37.301
+    },
+    {
+     "w": "lift",
+     "hi": false,
+     "t": 37.401
+    },
+    {
+     "w": "just",
+     "hi": false,
+     "t": 37.661
+    },
+    {
+     "w": "waited.",
+     "hi": true,
+     "t": 37.961
+    }
+   ]
+  },
+  {
+   "t": 39.11895833333333,
+   "d": 1.2,
+   "gap": 0,
+   "kind": "beat",
+   "text": "-"
+  },
+  {
+   "t": 40.318958333333335,
+   "d": 1.4113333333333333,
+   "gap": 0.2,
+   "kind": "voice",
+   "text": "So I got *in.*",
+   "heard": "So I got in.",
+   "words": [
+    {
+     "w": "So",
+     "hi": false,
+     "t": 40.319
+    },
+    {
+     "w": "I",
+     "hi": false,
+     "t": 40.559
+    },
+    {
+     "w": "got",
+     "hi": false,
+     "t": 40.759
+    },
+    {
+     "w": "in.",
+     "hi": true,
+     "t": 40.959
+    }
+   ]
+  },
+  {
+   "t": 41.730291666666666,
+   "d": 2.663,
+   "gap": 0.15,
+   "kind": "voice",
+   "text": "I told it I broke Mrs. Plum's *flowerpot.*",
+   "heard": "I told it I broke Mrs. Plum's flowerpot.",
+   "words": [
+    {
+     "w": "I",
+     "hi": false,
+     "t": 41.73
+    },
+    {
+     "w": "told",
+     "hi": false,
+     "t": 41.89
+    },
+    {
+     "w": "it",
+     "hi": false,
+     "t": 42.11
+    },
+    {
+     "w": "I",
+     "hi": false,
+     "t": 42.31
+    },
+    {
+     "w": "broke",
+     "hi": false,
+     "t": 42.45
+    },
+    {
+     "w": "Mrs.",
+     "hi": false,
+     "t": 42.67
+    },
+    {
+     "w": "Plum's",
+     "hi": false,
+     "t": 43.35
+    },
+    {
+     "w": "flowerpot.",
+     "hi": true,
+     "t": 43.55
+    }
+   ]
+  },
+  {
+   "t": 44.39329166666666,
+   "d": 2.320625,
+   "gap": 0.35,
+   "kind": "voice",
+   "text": "I blamed our cat. We don't *have* a cat.",
+   "heard": "I blamed our cat, we don't have a cat.",
+   "words": [
+    {
+     "w": "I",
+     "hi": false,
+     "t": 44.393
+    },
+    {
+     "w": "blamed",
+     "hi": false,
+     "t": 44.533
+    },
+    {
+     "w": "our",
+     "hi": false,
+     "t": 44.793
+    },
+    {
+     "w": "cat.",
+     "hi": false,
+     "t": 44.993
+    },
+    {
+     "w": "We",
+     "hi": false,
+     "t": 45.393
+    },
+    {
+     "w": "don't",
+     "hi": false,
+     "t": 45.453
+    },
+    {
+     "w": "have",
+     "hi": true,
+     "t": 45.593
+    },
+    {
+     "w": "a",
+     "hi": false,
+     "t": 45.713
+    },
+    {
+     "w": "cat.",
+     "hi": false,
+     "t": 45.833
+    }
+   ]
+  },
+  {
+   "t": 46.71391666666666,
+   "d": 1.5,
+   "gap": 0,
+   "kind": "beat",
+   "text": "*mmm.*"
+  },
+  {
+   "t": 48.21391666666666,
+   "d": 2.261041666666667,
+   "gap": 0.2,
+   "kind": "voice",
+   "text": "And it took me home. Really *gently.*",
+   "heard": "And it took me home really gently.",
+   "words": [
+    {
+     "w": "And",
+     "hi": false,
+     "t": 48.214
+    },
+    {
+     "w": "it",
+     "hi": false,
+     "t": 48.414
+    },
+    {
+     "w": "took",
+     "hi": false,
+     "t": 48.534
+    },
+    {
+     "w": "me",
+     "hi": false,
+     "t": 48.654
+    },
+    {
+     "w": "home.",
+     "hi": false,
+     "t": 48.834
+    },
+    {
+     "w": "Really",
+     "hi": false,
+     "t": 49.154
+    },
+    {
+     "w": "gently.",
+     "hi": true,
+     "t": 49.554
+    }
+   ]
+  },
+  {
+   "t": 50.474958333333326,
+   "d": 2.465291666666667,
+   "gap": 0.35,
+   "kind": "voice",
+   "text": "It wasn't judging us. It was *listening.*",
+   "heard": "It wasn't judging us, it was listening.",
+   "words": [
+    {
+     "w": "It",
+     "hi": false,
+     "t": 50.475
+    },
+    {
+     "w": "wasn't",
+     "hi": false,
+     "t": 50.615
+    },
+    {
+     "w": "judging",
+     "hi": false,
+     "t": 50.935
+    },
+    {
+     "w": "us.",
+     "hi": false,
+     "t": 51.215
+    },
+    {
+     "w": "It",
+     "hi": false,
+     "t": 51.775
+    },
+    {
+     "w": "was",
+     "hi": false,
+     "t": 51.795
+    },
+    {
+     "w": "listening.",
+     "hi": true,
+     "t": 51.915
+    }
+   ]
+  },
+  {
+   "t": 52.94024999999999,
+   "d": 1.4155416666666667,
+   "gap": 0.15,
+   "kind": "voice",
+   "text": "Now there's a *queue.*",
+   "heard": "Now there's a queue.",
+   "words": [
+    {
+     "w": "Now",
+     "hi": false,
+     "t": 52.94
+    },
+    {
+     "w": "there's",
+     "hi": false,
+     "t": 53.2
+    },
+    {
+     "w": "a",
+     "hi": false,
+     "t": 53.56
+    },
+    {
+     "w": "queue.",
+     "hi": true,
+     "t": 53.66
+    }
+   ]
+  },
+  {
+   "t": 54.35579166666666,
+   "d": 2.405666666666667,
+   "gap": 0.2,
+   "kind": "voice",
+   "text": "Dad went first. He has never *been* to the gym.",
+   "heard": "Dad went first, he has never been to the gym.",
+   "words": [
+    {
+     "w": "Dad",
+     "hi": false,
+     "t": 54.356
+    },
+    {
+     "w": "went",
+     "hi": false,
+     "t": 54.536
+    },
+    {
+     "w": "first.",
+     "hi": false,
+     "t": 54.716
+    },
+    {
+     "w": "He",
+     "hi": false,
+     "t": 55.296
+    },
+    {
+     "w": "has",
+     "hi": false,
+     "t": 55.336
+    },
+    {
+     "w": "never",
+     "hi": false,
+     "t": 55.436
+    },
+    {
+     "w": "been",
+     "hi": true,
+     "t": 55.616
+    },
+    {
+     "w": "to",
+     "hi": false,
+     "t": 55.836
+    },
+    {
+     "w": "the",
+     "hi": false,
+     "t": 55.996
+    },
+    {
+     "w": "gym.",
+     "hi": false,
+     "t": 56.116
+    }
+   ]
+  },
+  {
+   "t": 56.76145833333333,
+   "d": 2.4014166666666665,
+   "gap": 0.25,
+   "kind": "voice",
+   "text": "So nobody hides anything from our *lift.*",
+   "heard": "so nobody hides anything from our lift.",
+   "words": [
+    {
+     "w": "So",
+     "hi": false,
+     "t": 56.761
+    },
+    {
+     "w": "nobody",
+     "hi": false,
+     "t": 56.941
+    },
+    {
+     "w": "hides",
+     "hi": false,
+     "t": 57.221
+    },
+    {
+     "w": "anything",
+     "hi": false,
+     "t": 57.641
+    },
+    {
+     "w": "from",
+     "hi": false,
+     "t": 58.081
+    },
+    {
+     "w": "our",
+     "hi": false,
+     "t": 58.321
+    },
+    {
+     "w": "lift.",
+     "hi": true,
+     "t": 58.461
+    }
+   ]
+  },
+  {
+   "t": 59.162875,
+   "d": 2.1345,
+   "gap": 0.2,
+   "kind": "voice",
+   "text": "But last night, I took the *stairs.*",
+   "heard": "But last night I took the stairs.",
+   "words": [
+    {
+     "w": "But",
+     "hi": false,
+     "t": 59.163
+    },
+    {
+     "w": "last",
+     "hi": false,
+     "t": 59.323
+    },
+    {
+     "w": "night,",
+     "hi": false,
+     "t": 59.563
+    },
+    {
+     "w": "I",
+     "hi": false,
+     "t": 59.883
+    },
+    {
+     "w": "took",
+     "hi": false,
+     "t": 60.103
+    },
+    {
+     "w": "the",
+     "hi": false,
+     "t": 60.263
+    },
+    {
+     "w": "stairs.",
+     "hi": true,
+     "t": 60.483
+    }
+   ]
+  },
+  {
+   "t": 61.297375,
+   "d": 0.8,
+   "gap": 0,
+   "kind": "beat",
+   "text": "-"
+  },
+  {
+   "t": 62.097375,
+   "d": 1.3,
+   "gap": 0,
+   "kind": "beat",
+   "text": "*MM-HM.*"
+  }
+ ]
+}
