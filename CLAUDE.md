@@ -1,7 +1,7 @@
-# CLAUDE.md — Arahan Umum Channel Wondrift
+# CLAUDE.md — Arahan Umum Channel Little Wrongs
 
 > Dibaca oleh Claude pada setiap sesi dan tugasan berjadual dalam repo ini.
-> Matlamat: **subscriber yang banyak dan pendapatan yang stabil** untuk channel Wondrift.
+> Matlamat: **subscriber yang banyak dan pendapatan yang stabil** untuk channel **Little Wrongs** (dahulu Wondrift; ditukar 24 Dis 2026).
 > Pemilik: Aliff. **Sentiasa balas Aliff dalam Bahasa Melayu.** Kandungan video dalam Bahasa Inggeris.
 >
 > Fail ini **umum** untuk seluruh channel. Ia tidak mengandungi gaya mana-mana siri.
@@ -120,7 +120,8 @@ Ini prinsip asas kualiti, **bukan gaya**. Gaya sentiasa ditentukan oleh arahan s
 | `docs/` | Strategi channel; `PROJECT_INSTRUCTIONS.md` (versi tampal untuk Claude Project) |
 | `shorts/<siri>/` | Satu folder setiap siri, dengan `SERIES_PROMPT.md` sendiri |
 | `shorts/epNN-*/` | Shorts fakta individu |
+| `brand/little-wrongs/` | Logo, banner, teks About dan slogan ("Something here is a little wrong.") |
 | `tools/` | Alat kongsi: `voice_kokoro.py`, `sfx_lib.py`, `render_frames.js`, `make_short.py`, `voiceover/` (TTS tempatan VoxCPM2/MMS/Kokoro, BM + EN) |
 | `tracker/video-tracker.csv` | Rekod setiap video dan prestasinya |
 
-Channel: Wondrift (`UCO8v8jQ9nmlJ-igC-THuZdw`). Branch kerja: `claude/cool-goldberg-8xy8t5`.
+Channel: Little Wrongs (`UCO8v8jQ9nmlJ-igC-THuZdw`). Branch kerja: `claude/cool-goldberg-8xy8t5`.
