@@ -1,0 +1,50 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Nunito;font-weight:900;src:url(../../shorts/series-last-player/lib/nunito-latin-900-normal.woff2)}
+body{margin:0;background:#17123a;overflow:hidden;position:relative}canvas{position:absolute;left:0;top:0}
+#w{position:absolute;left:0;width:2560px;top:548px;text-align:center;font:900 184px/154px Nunito;color:#fff4dc;letter-spacing:-2px;display:none;text-shadow:0 8px 0 rgba(20,12,50,.55)}
+#w .i{position:relative;display:inline-block}#w .d{position:absolute;width:36px;height:36px;border-radius:7px;background:#ffcf4a;left:34px;top:2px;transform:rotate(24deg);box-shadow:0 0 34px #ffb52e;text-shadow:none}
+</style></head><body><div id="w">L<span class="i">ı<span class="d"></span></span>ttle<br>Wrongs</div>
+<script src="../../shorts/series-last-player/lib/three.min.js"></script><script src="../../shorts/series-last-player/rig.js"></script><script>
+// Little Wrongs brand art: everything matches, except one small thing. ?m=logo | banner
+const T=THREE,logo=location.search.includes('logo'),WD=logo?1600:2560,HT=logo?1600:1440;
+const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(WD,HT);r.outputEncoding=T.sRGBEncoding;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=logo?1.0:1.15;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;document.body.prepend(r.domElement);
+const s=new T.Scene();const L=c=>new T.Color(c).convertSRGBToLinear();const M=(c,o={})=>new T.MeshStandardMaterial(Object.assign({color:L(c),roughness:.6},o));const E=(c,k)=>new T.MeshBasicMaterial({color:L(c).multiplyScalar(k)});
+const add=(p,g,m,x,y,z)=>{const q=mesh(g,m,x,y,z);p.add(q);return q};
+function grad(a,b){const c=document.createElement('canvas');c.width=16;c.height=512;const g=c.getContext('2d'),q=g.createLinearGradient(0,0,0,512);q.addColorStop(0,a);q.addColorStop(1,b);g.fillStyle=q;g.fillRect(0,0,16,512);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;return t}
+s.add(new T.HemisphereLight('#a9a4ff','#3a2350',logo?.75:.42));
+const k=new T.DirectionalLight(logo?'#fff0d8':'#b9b4ff',logo?1.7:.75);k.castShadow=true;k.shadow.mapSize.set(4096,4096);k.shadow.bias=-.0004;k.shadow.normalBias=.03;s.add(k);s.add(k.target);
+let cam;
+if(logo){
+ s.background=grad('#5a3fc0','#2a1a6e');cam=new T.PerspectiveCamera(26,1,.1,100);cam.position.set(-1.9,1.5,9.2);cam.lookAt(0,.02,0);k.position.set(-4,6,7);
+ const h=new T.Group();h.rotation.z=-.05;s.add(h);
+ // one simple block face. Everything is right, except one eye.
+ h.scale.setScalar(.93);h.position.y=-.02;
+ add(h,sbox(3.05,3.05,2.6,.42,12),M('#ffdfae'),0,0,0);
+ const ink=M('#1c1440',{roughness:.22}),z=1.31;
+ const e=new T.Mesh(new T.SphereGeometry(.5,48,32),ink);e.scale.set(.8,1.12,.22);e.position.set(-.68,.2,z);h.add(e);
+ const w=new T.Mesh(new T.SphereGeometry(.15,24,16),E('#fff',1.6));w.scale.z=.3;w.position.set(-.82,.44,z+.1);h.add(w);
+ const f=add(h,sbox(1.12,1.12,.34,.12,6),M('#1c1440',{roughness:.3}),.7,.3,z);f.rotation.z=.2;           // the little wrong: a square, glowing window-eye
+ const q=add(h,sbox(.84,.84,.3,.1,6),M('#ffb81e',{emissive:L('#ff9d0a'),emissiveIntensity:.9}),.7,.3,z+.08);q.rotation.z=.2;q.castShadow=false;
+ [0,1].forEach(i=>{const c=add(h,sbox(i?.09:.9,i?.9:.09,.1,.03),ink,.7,.3,z+.2);c.rotation.z=.2;c.castShadow=false});
+ const m=new T.Mesh(new T.TorusGeometry(.32,.07,16,48,Math.PI*.8),ink);m.rotation.z=Math.PI*1.1;m.position.set(-.06,-.52,z);h.add(m);
+ [-1.1,1.06].forEach(x=>{const p=new T.Mesh(new T.CircleGeometry(.21,32),new T.MeshBasicMaterial({color:L('#ff7f6a'),transparent:true,opacity:.55}));p.position.set(x,-.55,z+.012);p.scale.y=.62;h.add(p)});
+ [-.35,.1,.5].forEach((x,i)=>{const t=add(h,sbox(.42,.62-.08*i,.42,.12),M('#6b45d6'),x,1.62,.1);t.rotation.z=(i-1)*-.28});
+}else{
+ s.background=grad('#120c34','#4b3493');cam=new T.OrthographicCamera(-12.8,12.8,7.2,-7.2,.1,200);cam.position.set(0,7,40);cam.lookAt(0,0,0);k.position.set(-9,14,16);const sc=k.shadow.camera;sc.left=-16;sc.right=16;sc.top=12;sc.bottom=-12;
+ const GY=-2.15;const g=new T.Mesh(new T.BoxGeometry(60,8,16),M('#3f6f63'));g.position.set(0,GY-4,0);g.receiveShadow=true;s.add(g);
+ let rn=9;const R=()=>(rn=rn*48271%2147483647)/2147483647;
+ for(let i=0;i<150;i++){const q=new T.Mesh(new T.BoxGeometry(.05,.05,.05),E('#e9e2ff',.5+R()));q.position.set(R()*25-12.5,R()*9-1.4,-30);s.add(q)}
+ const mo=new T.Mesh(new T.SphereGeometry(1.25,48,24),E('#ffe9b0',.8));mo.position.set(-8.4,9.6,-28);s.add(mo);
+ const wall=M('#efe0ff'),roof=M('#8a5be0'),wood=M('#4a2f6e'),win=E('#ffb84a',2.2);
+ function house(x){const h=new T.Group();h.position.set(x,GY,0);s.add(h);add(h,sbox(1.5,1.5,1.4,.08),wall,0,.75,0);
+  const rf=mesh(new T.CylinderGeometry(.02,1.32,1.0,4,1),roof,0,1.98,0);rf.rotation.y=Math.PI/4;h.add(rf);{const gl=new T.PointLight('#ffb45a',.9,3.2,2);gl.position.set(-.33,.7,1.5);h.add(gl)}add(h,sbox(.24,.6,.24,.04),wood,.42,2.1,-.1);
+  add(h,sbox(.42,.72,.1,.05),wood,.3,.38,.71);add(h,sbox(.46,.46,.08,.05),wood,-.33,.86,.7);const w=new T.Mesh(new T.PlaneGeometry(.34,.34),win);w.position.set(-.33,.86,.76);h.add(w);return h}
+ [-11.3,-9.3,-7.3,-5.3,7.3,9.3,11.3].forEach(house);
+ const u=house(5.3);u.rotation.z=Math.PI;u.position.y=GY+2.62;                       // the little wrong
+ for(let i=0;i<26;i++){const x0=R()*25-12.5,x=Math.abs(x0)<4.4?x0+Math.sign(x0)*5:x0,z=-3-R()*4,q=.6+R()*.5;const t=new T.Group();t.position.set(x,GY,z);t.scale.setScalar(q);s.add(t);add(t,sbox(.22,.8,.22,.04),wood,0,.4,0);add(t,sbox(1.1,.8,1.1,.16),M('#2f6a66'),0,1.1,0);add(t,sbox(.75,.6,.75,.14),M('#387a72'),0,1.7,0)}
+ for(let i=0;i<34;i++)add(s,sbox(.9,.07,.55,.03),M('#b9a7d8'),-12.4+i*.76,GY+.02,2.1+(i%2)*.06);
+ for(let i=0;i<60;i++){const q=add(s,sbox(.1,.16,.1,.03),M(['#ffcf4a','#ff8f7a','#d9c8ff'][i%3]),R()*25-12.5,GY+.08,3+R()*4.6)}
+ document.getElementById('w').style.display='block';
+}
+document.fonts.load('900 40px Nunito').then(()=>{r.render(s,cam);window.done=1});
+</script></body></html>

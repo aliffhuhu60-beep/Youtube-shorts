@@ -1,0 +1,3 @@
+// source /tmp/env.sh; node make.js  -> logo-1600.png (scale to 800 for upload), little-wrongs-banner.png (2560x1440)
+const {chromium}=require(process.env.PW);(async()=>{const b=await chromium.launch({executablePath:process.env.CHROME,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--allow-file-access-from-files']});
+for(const [m,w,h] of [['logo',1600,1600],['banner',2560,1440]]){const p=await b.newPage({viewport:{width:w,height:h}});p.on('pageerror',e=>console.log('ERR',e.message));await p.goto('file://'+__dirname+'/brand.html?m='+m);await p.waitForFunction('window.done',{timeout:90000});await p.screenshot({path:__dirname+'/'+(m=='logo'?'logo-1600':'little-wrongs-banner')+'.png'});await p.close()}await b.close()})();
