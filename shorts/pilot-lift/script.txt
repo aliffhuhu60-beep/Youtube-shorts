@@ -1,0 +1,32 @@
+{s=0.98 gap=0.10} Our lift knows when you're *hiding* something.
+[pause 1.1] || *MM-HM.*
+{s=1.0 gap=0.22} It can't talk. It can't see. It just *judges.*
+{s=1.04 gap=0.12} Mrs. Plum said she was on a *diet.*
+[pause 0.9] || *MM-HM.*
+{s=1.04 gap=0.12} My dad said he was at the *gym.*
+[pause 0.9] || *MM-HM.*
+{s=1.0 gap=0.12} Mr. Finch said he *fixed* the lift.
+[pause 1.7] || *MMMMM-HM.*
+{s=1.04 gap=0.15} Soon, *everybody* was saying it.
+{s=1.04 gap=0.15} The postman. The plumber. Baby *Gus.*
+[pause 0.9] || *MM-HM.*
+{s=0.98 gap=0.20} That was his first *word.*
+[pause 7.0] || -
+{s=0.96 gap=0.15} But there was one *problem.*
+{s=1.0 gap=0.15} Nobody likes getting *caught.*
+{s=1.0 gap=0.20} So everybody took the *stairs.*
+{s=1.02 gap=0.25} Forty-two neighbours. One staircase. One *piano.*
+{s=0.88 gap=0.30} And the lift just *waited.*
+[pause 1.2] || -
+{s=0.92 gap=0.20} So I got *in.*
+{s=0.94 gap=0.15} I told it I broke Mrs. Plum's *flowerpot.*
+{s=0.98 gap=0.35} I blamed our cat. We don't *have* a cat.
+[pause 1.5] || *mmm.*
+{s=0.90 gap=0.20} And it took me home. Really *gently.*
+{s=0.90 gap=0.35} It wasn't judging us. It was *listening.*
+{s=1.02 gap=0.15} Now there's a *queue.*
+{s=1.0 gap=0.20} Dad went first. He has never *been* to the gym.
+{s=1.0 gap=0.25} So nobody hides anything from our *lift.*
+{s=0.94 gap=0.20} But last night, I took the *stairs.*
+[pause 0.8] || -
+[pause 1.3] || *MM-HM.*
