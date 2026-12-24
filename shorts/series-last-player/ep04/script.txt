@@ -1,0 +1,19 @@
+{s=0.86 gap=0.3} My robot just said something *impossible.*
+{s=0.94 gap=0.2} Tuto knows twelve sentences. I counted. For nine *years.*
+{s=0.94 gap=0.2} Last time, we found a room full of memories. All *mine.*
+{s=0.92 gap=0.25} My first hat. My first win. The night I cried... and nobody *saw.*
+{s=0.82 gap=0.35} Somebody *saw.*
+{s=0.90 gap=0.2} Then the walls went white. The Sweeper had *found* us.
+{boss s=0.94 gap=0.25} Go, little one. I was *built* for boss fights.
+{s=0.94 gap=0.25} Kevin held the door. With his *scarf.*
+{tuto s=1.0 gap=0.2} Tip! You can't win every *battle!*
+{s=0.92 gap=0.2} Not now, *Tuto.*
+{s=0.86 gap=0.3} The Sweeper raised its broom. And Tuto flew in *front* of me.
+{tuto s=0.84 gap=0.45} Kit... I'm scared. But I'm *staying.*
+[pause 0.7] || -
+{s=0.84 gap=0.35} That wasn't one of the *twelve.*
+{s=0.86 gap=0.3} And the Sweeper... *stopped.*
+{s=0.90 gap=0.3} Because Player Two was standing between *us.*
+{p2 s=0.86 gap=0.35} I'm not a player, Kit. I'm *Lumenvale.*
+{p2 s=0.88 gap=0.4} Everyone was logging out. I didn't want to be *alone.*
+{s=0.80 gap=0.3} The last player online... was the *game.*

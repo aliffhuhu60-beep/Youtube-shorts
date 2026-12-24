@@ -40,11 +40,19 @@ class Ep:
         hits = [n for n, w in enumerate(ws) if w.lower().startswith(prefix)]
         if len(hits) <= nth:
             raise KeyError(f"line {i}: no word starting with {prefix!r}")
-        k = hits[nth]
+        return self.at(i, hits[nth])
+
+    def words(self):
+        """words.json: measured start of every caption word, [] for pauses."""
+        return [[round(self.at(i, k), 3) for k in range(len(m["caption"].split()))] for i, m in enumerate(self.meta)]
+
+    def at(self, i, k):
+        """Start of word number k of line i."""
+        ws = [w.replace("*", "") for w in self.meta[i]["caption"].split()]
         x = self.voice[int(self.ST[i] * SR):int((self.ST[i] + self.durs[i]) * SR)]
         h = int(0.01 * SR)
         e = np.sqrt(np.mean(x[:len(x) // h * h].reshape(-1, h) ** 2, axis=1))
-        on = np.flatnonzero(e > 0.09 * e.max())
+        on = np.flatnonzero(e > (0.2 if self.meta[i].get("who") == "p2" else 0.09) * e.max())   # p2 has an echo tail
         a, b = on[0], on[-1] + 1
         runs = [(q - p, p + 1, q) for p, q in zip(on[:-1], on[1:]) if q - p > 4]          # silent runs inside the line
         breaks = [n for n, w in enumerate(ws[:-1]) if w[-1] in ".,!?"]
@@ -358,3 +366,313 @@ def finish(ep, mus, fx, mus_db=0.0, fx_db=0.0, duck_mus=9.0, duck_fx=5.0, target
         gain += target - lufs
     print(f"mix.mp3: {ep.TOTAL:.2f}s  {lufs:.1f} LUFS  true peak {tp:.1f} dB")
     return v, bed
+
+
+# =====================================================================================================
+# Parts 2-5. Everything below is new; nothing above was changed in sound, so Part 1 still renders the same.
+# =====================================================================================================
+def put(buf, x, at, g=1.0):
+    i = int(at * SR)
+    x = x[:max(0, len(buf) - i)]
+    buf[i:i + len(x)] += x * g
+
+
+def layer(*xs):
+    """Sum of sounds of different length."""
+    out = np.zeros(max(len(x) for x in xs))
+    for x in xs:
+        out[:len(x)] += x
+    return out
+
+
+def musicbox(f, d=1.6):
+    """Toy music box: thin tine with a tiny mechanical click."""
+    t = t_(d)
+    x = sum(a * np.sin(2 * np.pi * f * r * t) * np.exp(-t * k) for r, a, k in [(1, 1, 3.2), (3.01, .28, 7), (6.2, .1, 14)])
+    x[:int(.004 * SR)] += band(noise(.004), lo=3000)[:int(.004 * SR)] * .15
+    return fade(x, .001, .15)
+
+
+def flute(f, d=.5):
+    t = t_(d)
+    v = 1 + .004 * np.sin(2 * np.pi * 5 * t) * np.minimum(1, t / .2)
+    ph = 2 * np.pi * np.cumsum(f * v) / SR
+    x = np.sin(ph) + .22 * np.sin(2 * ph) + .08 * np.sin(3 * ph) + band(noise(d), f * .9, min(f * 2.4, 12000), 1) * .06
+    return fade(x, .035, min(.12, d / 3))
+
+
+def choir(notes, d, vowel=(500, 1000), a=.6):
+    """Wordless hum (the memory room, Lumenvale itself): detuned voices through two soft formants."""
+    t = t_(d)
+    x = np.zeros(len(t))
+    for j, n in enumerate(notes):
+        for c in (.996, 1.0, 1.0045):
+            ph = np.cumsum(mtof(n) * c * (1 + .003 * np.sin(2 * np.pi * (4.3 + .4 * j) * t + 7 * c * n))) / SR
+            x += sum(np.sin(2 * np.pi * h * ph + n) / h ** 1.3 for h in range(1, 7))
+    y = band(x, hi=vowel[0]) + .5 * band(x, vowel[1] * .8, vowel[1] * 1.3, 1)
+    return fade(y / (3 * len(notes)), min(a, d / 3), min(.7, d / 3))
+
+
+def swish(d=.55, hard=1.0):
+    """The Sweeper's broom: soft bristles over stone, one stroke."""
+    t = t_(d)
+    u = t / d
+    x = band(noise(d), 1400, 6500, 1) * (.65 + .35 * band(noise(d), hi=60) / .05 * .1) + .5 * band(noise(d), 350, 1100, 1)
+    return fade(x * np.sin(np.pi * u ** .6) ** 1.6 * hard, .02, .08)
+
+
+def emptybell(f=None, d=3.2):
+    """A bell with its fundamental almost missing: hollow, cold, not evil."""
+    f = f or mtof(68)
+    t = t_(d)
+    x = sum(a * np.sin(2 * np.pi * f * r * t) * np.exp(-t * k) for r, a, k in [(.5, .22, .8), (1, .3, 1.0), (1.19, .5, 1.4), (2.0, .3, 2), (2.74, .22, 3)])
+    return fade(x, .006, .4)
+
+
+def sweeper(mus, fx, t0, t1, step=1.3, g=0.0, first_bell=True):
+    """Sweeper motif: swish ... swish + one empty bell falling a tritone every second stroke."""
+    k, t = 0, t0
+    while t < t1 - .2:
+        fx.add(room(swish(.62), 2.2, .45), t, -7 + g)
+        if k % 2 == (0 if first_bell else 1):
+            mus.add(room(emptybell(mtof([74, 68, 73, 67][k // 2 % 4])), 3.0, .6), t + .3, -11 + g)
+        k, t = k + 1, t + step
+
+
+def glowstep(k=0, d=.9):
+    """A glowing footprint lighting up."""
+    f = mtof([74, 78, 76, 81, 83, 86][k % 6])
+    x = bell(f, d) * .8 + chip(f * 2, d, .5, 9) * .12
+    x[:int(.12 * SR)] += np.sin(sweep(f / 2, f, .12)) * .25 * np.linspace(1, 0, int(.12 * SR))
+    return x
+
+
+def bloom(d=1.6, root=62):
+    """Colour coming back: rising harp glissando inside an opening pad."""
+    out = np.zeros(int((d + 1.4) * SR))
+    ns = [0, 4, 7, 9, 12, 16, 19, 21, 24, 28, 31]
+    for k, n in enumerate(ns):
+        put(out, harp(mtof(root + n), 1.3), d * k / len(ns), .3 + .4 * k / len(ns))
+    put(out, pad([root, root + 4, root + 7, root + 14], d + 1.2, 2600, d * .8), 0, .5)
+    return fade(out, .01, .3)
+
+
+def scan(d=.7, k=0):
+    """Glowing line sweeping up a villager, finishing them; ends on a bright ding (k climbs the D scale)."""
+    out = np.zeros(int((d + 1.2) * SR))
+    f = mtof([74, 76, 78, 81, 83, 86][k % 6])
+    put(out, np.sin(sweep(f / 4, f, d, .8)) * np.linspace(0, 1, int(d * SR)) ** 1.5, 0, .16)
+    put(out, band(noise(d), 3000, 9000) * np.linspace(0, 1, int(d * SR)) ** 2, 0, .12)
+    put(out, layer(bell(f, 1.2), .5 * musicbox(f * 2, 1.0)), d, .9)
+    return out
+
+
+def clop(hi=True, d=.16):
+    """Wooden toy hoof."""
+    t, f = t_(d), 760 if hi else 560
+    x = np.sin(2 * np.pi * f * t * (1 - .5 * t)) * np.exp(-t * 48) + .5 * np.sin(2 * np.pi * f * 1.9 * t) * np.exp(-t * 80)
+    return fade(x + band(noise(d), 600, 2600) * np.exp(-t * 120) * .5, .0005, .03)
+
+
+def stomp(d=.7):
+    t = t_(d)
+    return fade(np.sin(sweep(85, 34, d, .5)) * np.exp(-t * 8) + band(noise(d), hi=420) * np.exp(-t * 16) * 1.4, .002, .1)
+
+
+def needles(n=4, gap=.13):
+    """Kevin's knitting needles."""
+    out = np.zeros(int((n * gap + .2) * SR))
+    for k in range(n):
+        f = 2300 if k % 2 else 2750
+        t = t_(.09)
+        put(out, np.sin(2 * np.pi * f * t) * np.exp(-t * 70) + .4 * np.sin(2 * np.pi * f * 1.52 * t) * np.exp(-t * 90), k * gap + .02 * (k % 2))
+    return out
+
+
+def keyclick(n=1, gap=.11):
+    out = np.zeros(int((n * gap + .15) * SR))
+    for k in range(n):
+        t = t_(.05)
+        x = band(noise(.05), 1500, 6000) * np.exp(-t * 130) + .5 * np.sin(2 * np.pi * (330 + 40 * (k % 3)) * t) * np.exp(-t * 90)
+        put(out, x, k * gap * (1 + .12 * ((k * 7) % 3 - 1)))
+    return out
+
+
+def birds(d, r=5):
+    """Real morning outside: a few far, small chirps (synthesised)."""
+    g = np.random.default_rng(r)
+    out = np.zeros(int((d + 1) * SR))
+    t = .15
+    while t < d - .3:
+        f = g.uniform(2500, 4100)
+        for k in range(g.integers(2, 5)):
+            L = g.uniform(.05, .1)
+            put(out, fade(np.sin(sweep(f, f * g.uniform(1.12, 1.4), L)), .01, .02), t + k * L * 1.5, g.uniform(.25, .7))
+        t += g.uniform(.4, .95)
+    return out[:int(d * SR)]
+
+
+def startup():
+    """The game's start-up chime: the five motif notes, rising into an open chord."""
+    out = np.zeros(int(3.2 * SR))
+    for k, n in enumerate(MOTIF):
+        put(out, layer(chip(mtof(n), .5, .25, 5) * .5, bell(mtof(n), 2.0) * .6, harp(mtof(n), 1.6) * .5), k * .11)
+    put(out, pad([50, 57, 62, 66, 69], 2.5, 2400, .15), .5, .9)
+    return fade(out, .002, .5)
+
+
+def joinping(k=0):
+    """A player coming back: vanish() turned around, rising instead of falling."""
+    f = mtof([74, 76, 78, 81, 83, 86, 88, 90][k % 8])
+    d = .22
+    return fade(chip(f, d, .25, 9) * .7 + np.sin(sweep(f / 2, f, d, .4)) * np.exp(-t_(d) * 10) * .4, .002, .05)
+
+
+# ---- score players ----
+def solo(mus, notes, t0, step, g=-12, wet=.55, detune=0.0, box=False):
+    """Lonely harp/bell line in a huge room (as in Part 1); box=True plays it on the music box."""
+    for k, n in enumerate(notes):
+        if n > 0:
+            x = musicbox(mtof(n + 12), 1.8) if box else harp(mtof(n), 2.2, detune * rng.uniform(-1, 1)) + .35 * bell(mtof(n + 12), 2.2)
+            mus.add(room(x, 2.8, wet), t0 + k * step, g)
+
+
+def theme(mus, t0, t1, bars, parts, first=0, g=0.0, power=1.0):
+    """The Lumenvale theme. parts = {name: (enter, leave)} or a set/list of names; names:
+    lead (chip), sing (flute), box, harp, bass, drums, pad, high (octave sparkle), counter (flute counter-line)."""
+    if not isinstance(parts, dict):
+        parts = {p: (0, 1e9) for p in parts}
+    on = lambda p, t: p in parts and parts[p][0] - .02 <= t < parts[p][1]
+    e = (t1 - t0) / (bars * 8)
+    for k in range(bars * 8):
+        t, j = t0 + k * e, k + first * 8
+        n, ch = THEME[j % 64], CHORDS[j // 8 % 8]
+        hold = next((q for q in range(1, 5) if THEME[(j + q) % 64] > 0), 5)
+        if n > 0:
+            if on("lead", t):
+                mus.add(chip(mtof(n), e * 1.9, .25, 3.2), t, -11 + g)
+                mus.add(chip(mtof(n + 12), e * 1.2, .5, 7), t + .004, -23 + g)
+            if on("sing", t):
+                mus.add(flute(mtof(n), e * hold * 1.05), t, -14 + g)
+            if on("box", t):
+                mus.add(musicbox(mtof(n + 12), 1.4), t, -14 + g)
+            if on("high", t):
+                mus.add(bell(mtof(n + 12), 1.1), t, -21 + g)
+        if on("counter", t) and k % 4 == 0:
+            mus.add(flute(mtof(ch[1:][(k // 4 + 1) % 3] + (0 if k % 8 else 12)), e * 4), t, -20 + g)
+        if on("harp", t):
+            mus.add(harp(mtof((ch[1:] + (ch[1] + 12,))[[0, 1, 2, 3, 2, 1, 2, 3][k % 8]]), 1.2), t, -14 + g)
+        if k % 2 == 0 and on("bass", t):
+            mus.add(bass(mtof(ch[0] - (0 if ch[0] < 45 else 12) + (7 if k % 8 == 6 else 0)), e * 1.8), t, -11 + g)
+        if on("drums", t):
+            if k % 8 in (0, 3, 4):
+                mus.add(kick(), t, -11 + g)
+            if k % 4 == 2:
+                mus.add(snare(), t, -20 + 5 * (power - 1) + g)
+            mus.add(hat(), t, (-26 if k % 2 else -23) + g)
+        if k % 8 == 0 and on("pad", t):
+            mus.add(pad(ch[1:], e * 8.6, 1400 * power, .1), t, -18 + 3 * (power - 1) + g)
+
+
+CH_M = [(47, 59, 62, 66), (43, 59, 62, 67), (40, 59, 64, 67), (42, 58, 61, 64)]
+LEAD_M = [66, -1, 71, 74, -1, 73, -1, -1,   -1, 67, -1, 71, 69, -1, -1, -1,
+          64, -1, 71, 67, -1, 66, -1, -1,   61, -1, -1, 64, 66, -1, -1, -1]
+
+
+def mystery(mus, t0, t1, bars, lead=True, g=0.0, first=0):
+    """Player Two walk: the motif bent into B minor over a tiptoeing plucked bass."""
+    e = (t1 - t0) / (bars * 8)
+    for k in range(bars * 8):
+        t, j = t0 + k * e, k + first * 8
+        ch = CH_M[j // 8 % 4]
+        if j % 8 in (0, 3, 4, 6):
+            mus.add(bass(mtof(ch[0] + (7 if j % 8 == 6 else 0)), e * .8), t, -11 + g)
+        if j % 2 == 1:
+            mus.add(harp(mtof(ch[1:][j // 2 % 3]), .5), t, -19 + g)
+        if j % 4 == 2:
+            mus.add(tick() if j % 8 == 2 else hat(), t, -25 + g)
+        if lead and LEAD_M[j % 32] > 0:
+            mus.add(room(harp(mtof(LEAD_M[j % 32]), 1.2), 1.6, .3), t, -13 + g)
+            mus.add(flute(mtof(LEAD_M[j % 32]), e * 1.8), t, -25 + g)
+
+
+# 8-bar toy waltz in D (six eighths a bar), grown from the five-note motif
+WALTZ = [69, -1, 74, -1, 78, -1,   76, -1, -1, 81, -1, -1,   78, -1, 76, -1, 74, -1,   71, -1, -1, -1, 74, -1,
+         69, -1, 74, -1, 78, -1,   76, -1, -1, 83, -1, 81,   79, -1, 76, -1, 73, -1,   74, -1, -1, -1, -1, -1]
+CH_W = [(50, 62, 66, 69), (45, 61, 64, 69), (47, 59, 62, 66), (43, 59, 62, 67),
+        (50, 62, 66, 69), (40, 59, 64, 67), (45, 61, 64, 67), (50, 62, 66, 69)]
+
+
+def waltz(mus, t0, t1, bars, parts, first=0, g=0.0, holes=()):
+    """parts {name: enter time}: box, bass, oom (chip off-beats), harp, sing, drums, pad. holes = eighths that are missing."""
+    if not isinstance(parts, dict):
+        parts = {p: 0 for p in parts}
+    on = lambda p, t: p in parts and t >= parts[p] - .02
+    e = (t1 - t0) / (bars * 6)
+    for k in range(bars * 6):
+        t, j = t0 + k * e, k + first * 6
+        ch, q, n = CH_W[j // 6 % 8], j % 6, WALTZ[j % 48]
+        if n > 0 and k not in holes:
+            if on("box", t):
+                mus.add(room(musicbox(mtof(n + 12), 1.5), 1.6, .25), t, -11 + g)
+            if on("sing", t):
+                hold = next((h for h in range(1, 5) if WALTZ[(j + h) % 48] > 0), 5)
+                mus.add(flute(mtof(n), e * hold), t, -14 + g)
+        if q == 0 and on("bass", t):
+            mus.add(bass(mtof(ch[0] - (12 if ch[0] > 47 else 0)), e * 2), t, -9 + g)
+        if q in (2, 4) and on("oom", t):
+            for m in ch[1:]:
+                mus.add(chip(mtof(m), e * .9, .5, 12), t, -23 + g)
+        if on("harp", t):
+            mus.add(harp(mtof(ch[1:][[0, 1, 2, 1, 2, 1][q]] + (12 if q == 4 else 0)), 1.0), t, -17 + g)
+        if on("drums", t):
+            if q == 0:
+                mus.add(kick(), t, -13 + g)
+            elif q in (2, 4):
+                mus.add(hat(.09), t, -19 + g)
+        if q == 0 and on("pad", t):
+            mus.add(pad(ch[1:], e * 6.5, 1800, .08), t, -16 + g)
+
+
+def cut(t, *tracks, a=.012):
+    """Everything written so far stops dead at t."""
+    for m in tracks:
+        i, n = int(t * SR), int(a * SR)
+        m.buf[i:] = 0
+        m.buf[i - n:i] *= np.linspace(1, 0, n)
+
+
+def swell(track, t0, t1, g0, g1):
+    """Automation: gain ramp (dB) on everything already written between t0 and t1; g1 is kept after t1."""
+    a, b = int(t0 * SR), int(t1 * SR)
+    track.buf[a:b] *= 10 ** (np.linspace(g0, g1, b - a) / 20)
+    track.buf[b:] *= 10 ** (g1 / 20)
+
+
+def endcard(ep, mus, fx, cue):
+    """Warm two bars of the theme under SUBSCRIBE; same sound as Part 1."""
+    t0 = cue("end card", ep.END + BLACK)
+    fx.add(boom(1.2, 62), t0, -10)
+    fx.add(pop(), cue("end-card pop", t0 + .55), -11)
+    fx.add(room(chime(1.2), 1.6, .3), cue("end-card chime", t0 + 1.3), -14)
+    e = (ENDC - .5) / 8
+    for k, n in enumerate(THEME[:8]):
+        if n > 0:
+            mus.add(chip(mtof(n), e * 1.9, .25, 3), t0 + k * e, -13)
+            mus.add(harp(mtof(n + 12), 1.0), t0 + k * e, -17)
+        mus.add(harp(mtof([50, 57, 62, 66, 69, 66, 62, 57][k]), 1.2), t0 + k * e, -14)
+    mus.add(bass(mtof(38), 1.6), t0, -11)
+
+
+class Cues(dict):
+    """cue(name, t) records an event for the visual side and returns t."""
+    def __call__(self, name, t):
+        self[name] = round(float(t), 2)
+        return float(t)
+
+
+def report(cues, voice, bed, mus, fx, tag):
+    if "-v" in sys.argv:
+        np.savez(f"/tmp/lpo_{tag}.npz", voice=voice, bed=bed)
+    for k, x in sorted(cues.items(), key=lambda c: c[1]):
+        print(f"{x:6.2f}  {k}")

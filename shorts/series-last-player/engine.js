@@ -150,13 +150,13 @@ window.TOTAL = () => TOTAL;
 function wordTime(line, prefix) { for (const g of CAP) if (g.line === line) for (const w of g.words) if (w.w.toLowerCase().startsWith(prefix)) return w.t; return ST[line]; }
 
 const capEl = document.getElementById('cap'), titleEl = document.getElementById('title'), tagEl = document.getElementById('tag'), endEl = document.getElementById('end'), flashEl = document.getElementById('flash'), cv = renderer.domElement;
-let lastCap = '';
+let lastCap = '', capFit = 1; // long caption groups shrink to stay inside the frame
 function drawCaption(t) {
   const g = CAP.find(c => t >= c.t0 && t < c.t1);
   if (!g) { capEl.style.opacity = 0; return; }
   const html = g.words.map(w => `<span class="${w.hi ? 'hi' : ''}${t >= w.t ? ' on' : ''}">${w.w}</span>`).join(' ');
-  if (html !== lastCap) { capEl.innerHTML = html; lastCap = html; }
-  const a = clamp((t - g.t0) / 0.12); capEl.style.opacity = 1; capEl.style.transform = `translateX(-50%) scale(${0.86 + 0.14 * eout(a)})`;
+  if (html !== lastCap) { capEl.innerHTML = html; lastCap = html; capFit = Math.min(1, 960 / Math.max(1, capEl.scrollWidth)); }
+  const a = clamp((t - g.t0) / 0.12); capEl.style.opacity = 1; capEl.style.transform = `translateX(-50%) scale(${capFit * (0.86 + 0.14 * eout(a))})`;
 }
 window.renderFrame = (t) => {
   if (window.HUD) HUD.reset();

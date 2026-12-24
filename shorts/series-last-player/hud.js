@@ -11,7 +11,7 @@
   #hMenu .e { margin-top:18px; font-size:36px; color:#ffb7be; height:46px; }
   #hTip { left:50%; top:330px; max-width:900px; padding:24px 40px; background:#fff3d8; color:#33241a; font-size:52px; border-radius:26px; box-shadow:0 14px 0 rgba(60,34,12,.45); text-align:center; }
   #hTip b { color:#e0621b; }
-  #hChat { left:90px; top:860px; font-size:64px; letter-spacing:1px; } #hChat .n { color:#8ff4ea; } #hChat .c { display:inline-block; width:26px; height:58px; background:#eafcff; vertical-align:-8px; margin-left:8px; }
+  #hChat { left:90px; top:860px; font-size:64px; letter-spacing:1px; } #hChat.pn { top:300px; left:50%; transform:translateX(-50%); padding:22px 40px; font-size:72px; background:rgba(8,18,34,.84); border:4px solid #37e0d0; border-radius:20px; box-shadow:0 0 70px rgba(55,224,208,.45); } #hChat .n { color:#8ff4ea; } #hChat .c { display:inline-block; width:26px; height:58px; background:#eafcff; vertical-align:-8px; margin-left:8px; }
   .hNm { font-size:34px; padding:4px 14px; background:rgba(8,18,34,.6); border-radius:8px; transform:translate(-50%,-100%); }`;
   document.head.appendChild(Object.assign(document.createElement('style'), { textContent: css }));
   const mk = (id, html = '') => { const e = document.createElement('div'); e.className = 'hud'; e.id = id; e.innerHTML = html; document.body.insertBefore(e, document.getElementById('cap')); return e; };
@@ -26,7 +26,8 @@
     count(txt, k) { ct.textContent = txt; ct.style.opacity = cl(k * 6) * cl((1 - k) * 5); ct.style.transform = `translateX(-50%) scale(${1.6 - 0.6 * eo(k * 4)})`; },
     menu(k, press = 0, err = 0, shake = 0) { mn.style.opacity = cl(k); mn.classList.toggle('err', err > 0); mn.style.transform = `translateX(calc(-50% + ${shake}px)) scale(${0.85 + 0.15 * eo(k)})`; mn.children[1].style.opacity = press ? 0.55 : 1; mn.children[2].textContent = err > 0 ? 'ERROR: SERVER NOT FOUND' : ''; },
     tip(html, k) { tp.innerHTML = html; tp.style.opacity = cl(k * 3); tp.style.transform = `translateX(-50%) scale(${0.7 + 0.3 * eo(k)})`; },
-    chat(name, msg, chars, blink) { ch.children[0].textContent = name ? name + ': ' : ''; ch.children[1].textContent = msg.slice(0, Math.max(0, Math.floor(chars))); ch.children[2].style.visibility = blink ? 'visible' : 'hidden'; ch.style.opacity = 1; },
+    // panel=true: in-scene chat box near the top; default: bare line on black
+    chat(name, msg, chars, blink, panel) { ch.classList.toggle('pn', !!panel); ch.children[0].textContent = name ? name + ': ' : ''; ch.children[1].textContent = msg.slice(0, Math.max(0, Math.floor(chars))); ch.children[2].style.visibility = blink ? 'visible' : 'hidden'; ch.style.opacity = 1; },
     // name tag above a world point (call after cam())
     name(txt, p, k = 1) { const e = names[used++]; if (!e) return; camera.updateMatrixWorld(true); const v = p.clone().project(camera); if (v.z > 1 || Math.abs(v.x) > 1.1) return; e.textContent = txt; e.style.left = ((v.x + 1) * 540) + 'px'; e.style.top = ((1 - v.y) * 960) + 'px'; e.style.opacity = cl(k); },
   };

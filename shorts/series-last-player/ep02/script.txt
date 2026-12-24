@@ -1,0 +1,20 @@
+{s=0.86 gap=0.3} Player Two just sent me a *message.*
+{s=0.96 gap=0.2} Last time, my game shut down... with me *inside.*
+{s=0.92 gap=0.25} And a stranger appeared at the *door.*
+{s=0.86 gap=0.3} I blinked. He was *gone.*
+{s=0.92 gap=0.2} But he left footprints. *Glowing* ones.
+{boss s=0.92 gap=0.25} In nine years... nobody ever came back *twice.*
+{tuto s=1.0 gap=0.2} Tip! Follow the glowing path to your next *quest!*
+{s=0.96 gap=0.2} So we did. All three of us. Yes, the boss came *too.*
+{s=0.90 gap=0.3} He brought his *knitting.*
+{s=0.88 gap=0.25} And everywhere Player Two had walked... the world was coming *back.*
+{s=0.90 gap=0.3} Flowers. Lights. *Colour.*
+{s=0.82 gap=0.2} Then everything went *quiet.*
+[pause 0.8] || -
+{s=0.84 gap=0.3} That's the Sweeper. It has no face. Just a *broom.*
+{tuto s=1.0 gap=0.2} Tip! Some enemies are best... *avoided!*
+{s=0.90 gap=0.3} It doesn't hate us. It's just doing its *job.*
+{s=0.84 gap=0.35} It swept the flowers. It swept the path. Then it turned to *me.*
+{s=0.92 gap=0.25} And one word popped up. *Jump.*
+{s=0.94 gap=0.3} So I grabbed Tuto... and I jumped off the *map.*
+{s=0.82 gap=0.3} Player Two just saved my *life.*

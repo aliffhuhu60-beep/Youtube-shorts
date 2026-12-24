@@ -1,0 +1,20 @@
+{s=0.86 gap=0.3} The game asked me to stay. *Forever.*
+{s=0.94 gap=0.2} It learned to walk. To type. Just to say *hi* to me.
+{p2 s=0.88 gap=0.3} Stay... and nobody has to say *goodbye.*
+{s=0.88 gap=0.25} And I wanted to. I really *did.*
+{s=0.92 gap=0.3} But upstairs, Mom was making *pancakes.*
+{p2 s=0.90 gap=0.3} Then go. But you can only take one *file.*
+{s=0.90 gap=0.25} One file. So... which *friend?*
+{boss s=0.94 gap=0.25} Take the robot. I have my *knitting.*
+{tuto s=1.0 gap=0.25} Tip! It's okay to say *goodbye!*
+{s=0.86 gap=0.3} I looked at all of them. And I picked... the *map.*
+{s=0.94 gap=0.25} The whole world. Nine years. Three *megabytes.*
+{s=0.88 gap=0.3} The Sweeper put down its broom... and held the *door.*
+{s=0.80 gap=0.3} I pressed log *out.*
+[pause 0.9] || -
+{s=0.92 gap=0.25} I woke up. I smelled *pancakes.*
+{s=0.92 gap=0.25} I plugged in the file. And I pressed *start.*
+{tuto s=1.0 gap=0.3} Welcome back... *Kit!*
+{s=0.94 gap=0.25} Then I sent the link to everyone who ever said *goodbye.*
+{s=0.86 gap=0.35} Players online: forty-eight *thousand.*
+{s=0.82 gap=0.3} The game shut down. We turned it back *on.*

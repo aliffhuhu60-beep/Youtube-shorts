@@ -1,0 +1,23 @@
+# Kontrak Part 2–5 (tambahan kepada CONTRACT.md; semua peraturan di sana masih terpakai)
+Load order: three, rig.js, rig_b.js, world_a.js, world_b.js, world_c.js, engine.js, hud.js, common.js, epNN/shots.js.
+rig.js, world_a.js, world_b.js are FINISHED: read, reuse their exports, never edit.
+Read ep02..ep05/script.txt for the story. Mood: funny, warm, then genuinely moving.
+
+## rig_b.js (owner: CHARACTER agent) — adds to window.Rig
+- makeLumen()/animateLumen(g,t,opts): Player Two = the game itself, a kid-sized (~3.0-3.4) figure. opts.reveal 0..1: 0 = the dark silhouette with two pale cyan square eyes and a small antenna seen at the end of Part 1 (S.p2 in ep01/shots.js: Rig.folk(4) in flat '#05070d'); 1 = Lumenvale personified: body like a night sky in teal/indigo with tiny drifting stars and tiny islands/houses/lit windows living on it, small pink crystal branches for hair, soft glowing face, shy and gentle. Expr: neutral, shy, sad, smile, hopeful, teary; talk, look, wave, reach, holdUp, walk, tilt, nod; seed.
+- makeBlank(i) i=0..5 / animateBlank(g,t,opts): unfinished villagers. finish 0..1: 0 = grey untextured blockout, no face, T-pose stiffness, a floating "NAME GOES HERE" tag; 1 = full colour, charming unique villager with face (i=0 is Gus: round, moustache, apron). The change sweeps upward with a glowing line. opts: finish, expr, talk, wave, cheer, look, tag (string or false).
+- makeHalfHorse()/animateHalfHorse(g,t,{walk,happy,finish}): a proud, wobbly horse with only two legs, half textured, half grey blockout. ~3.4 tall. finish 1 = full colour, still two legs.
+- Every group has userData.head, kind, isCharacter; dissolve() from rig.js must work on them.
+
+## world_c.js (owner: WORLD agent) — adds to window.World
+- unfinished(): the Unfinished Map. Pale blueprint world: grid ground, blockout buildings, trees that are only trunks or wire boxes, stairs to nowhere, scaffolding, placeholder signs ("TREE GOES HERE", "SKY: TODO", "FIX LATER"), floating discarded ideas, a flat colourless sky. Open area r~14 at the origin for ~10 characters, main camera looks toward -z. userData.finish(k) 0..1: colour, leaves and warm light grow outward from the origin. userData.door(k): a lone standing door at about (0,0,-13) with a KIT_07 plate, opens to warm light.
+- memory(): the memory room: a round tower room whose curved walls are covered floor to ceiling with glowing framed "screenshots" (small pictures you draw on canvas: a kid in a yellow hoodie with a hat, a boss fight, fireworks, sitting alone at night by a lake, friends in a row), soft gold light, big door at the front (+z). Room radius ~9, height ~16. userData.focus(i,k): picture i (0 first hat, 1 first win, 2 crying alone by the lake) glows and floats forward to about (0,4,-4), ~5 wide. userData.siege(k): the +z wall/door is being erased (use World.setDelete with axis 'z' or your own handles; say which).
+- login(): the way home: a quiet white-gold dawn space above the clouds, a small round island of Lumenvale, a tall glowing doorway at z=-10 (userData.door(k)), a few floating file icons/crystals userData.files (Array, index 0 = a little glowing globe-map of Lumenvale that can be moved by the shots), stars fading into sunrise. Standing room for ~10 characters plus the boss (8.9 tall) at x=5,z=-3.
+- bedroom(): Kit's real bedroom, early morning, warm sun through the window, unmade bed, posters of invented things, desk with an original computer and monitor (userData.screen(text|canvasDrawFn) draws the screen), headset, plate of pancakes with steam, door ajar. Kit sits at the desk or in bed; note the exact places. The room must feel physically real compared with the game.
+- morning(plazaScene,k): recolours a scene returned by World.plaza() from night (0) to a bright happy sunrise (1), and board text still works.
+Budget as before: <= ~1.0 s/frame at 1080x1920 including post, <= 4 PointLights + 1 shadow light.
+
+## Audio (owner: AUDIO agent): voice.py, sound_common.py, ep02..ep05/sound.py
+New voices: p2 = Lumenvale (soft, young, slightly many-voiced and airy, shy, intelligible; no gender emphasis), npc = Gus (dusty, slow, then joyful). Everything else keeps Part 1's settings exactly.
+Speech per episode at most 54 s. Never change words. Keep the Part 1 theme and develop it: P2 mystery walk + Sweeper motif (soft broom swishes, empty bell), P3 toy-box waltz that gains instruments as things are finished, P4 theme broken then a held breath at the thirteenth sentence, P5 full warm theme, silence at log out, then the complete arrangement.
+Also write epNN/words.json (list per line of measured start times per caption word, [] for pauses), as ep01/words.json.

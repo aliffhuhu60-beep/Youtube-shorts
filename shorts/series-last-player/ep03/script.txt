@@ -1,0 +1,20 @@
+{s=0.86 gap=0.3} I fell off the map. And I *landed.*
+{s=0.92 gap=0.25} This is the Unfinished Map. Everything they started... and never *finished.*
+{s=0.94 gap=0.2} Trees with no leaves. A sky with no *colour.*
+{s=0.94 gap=0.25} A horse with only two *legs.*
+{s=0.96 gap=0.3} He's doing great, *actually.*
+{s=0.84 gap=0.3} And people... with no *faces.*
+{tuto s=1.0 gap=0.2} Tip! Talk to villagers to learn their *story!*
+{s=0.94 gap=0.3} Hi. What's your *name?*
+{npc s=0.84 gap=0.35} Name... goes... *here.*
+{s=0.90 gap=0.3} Okay. That's the saddest thing I've ever *heard.*
+{s=0.88 gap=0.3} So I gave him one. You're *Gus.*
+{npc s=0.90 gap=0.3} Gus. I'm... *Gus!*
+{s=0.92 gap=0.25} Nobody ever finished them. So I *did.*
+{boss s=0.94 gap=0.25} May I... also have a *first* name?
+{s=0.94 gap=0.2} Sure. You're *Kevin.*
+{boss s=0.90 gap=0.35} Kevin. I *love* it.
+{s=0.88 gap=0.3} Then I found a door... with my name *on* it.
+{s=0.88 gap=0.3} Inside were nine years of screenshots. All of *me.*
+{s=0.84 gap=0.35} Somebody had been watching since my very first *day.*
+{s=0.82 gap=0.3} I fell off the map. And someone was *waiting.*

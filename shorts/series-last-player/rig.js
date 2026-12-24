@@ -774,8 +774,11 @@
     u.skirt.rotation.set(gl * 0.16 + Math.sin(t * 1.2) * 0.012, 0, -v * 0.05); u.torso.rotation.set(0.06 + sw * 0.07, x * 0.24, -x * 0.04);
     u.neck.rotation.set(lk[1] * 0.4 + sw * 0.12, lk[0] * 0.7 - x * 0.18, (o.tilt || 0) + Math.sin(t * 0.7) * 0.02); u.keys.rotation.z = Math.sin(t * 2.6 + 1) * (0.06 + sw * 0.22);
     u.broom.position.set(x * 1.0, Math.abs(v) < 0.25 && sw ? (0.25 - Math.abs(v)) * 0.25 : 0, 1.62 + Math.cos(p * 2) * 0.1 * sw); u.broom.rotation.set(-0.2, x * 0.35, -x * 0.13 + (1 - sw) * -0.05); u.brush.rotation.set(0.2, 0, x * 0.13 + (1 - sw) * 0.05);
+    const rs = num(o.raise), dp = num(o.drop); // raise: broom lifted overhead ready to strike; drop: broom laid down on the ground, hands free (o.hold = right hand held out)
+    if (rs) { u.broom.position.y += rs * 2.7; u.broom.position.z += rs * 0.25; u.broom.rotation.x -= rs * 0.35; u.broom.rotation.z += rs * 0.3; }
+    if (dp) { u.broom.position.lerp(new T.Vector3(1.6, 0.3, 2.6), dp); u.broom.rotation.x = -0.2 * (1 - dp); u.broom.rotation.z = lerp(u.broom.rotation.z, 1.5, dp); u.brush.rotation.x = 0.2 * (1 - dp); }
     g.updateMatrixWorld(true); const inv = new T.Matrix4().copy(u.torso.matrixWorld).invert();
-    [[3.25, 0], [4.15, 1]].forEach(([y, i]) => { const w = u.broom.localToWorld(new T.Vector3(i ? 0.05 : -0.05, y, 0)).applyMatrix4(inv), s = i ? 1 : -1; w.y += 0.1; w.z -= 0.1; ik(u.arms[i], u.fores[i], 1.28, 1.24, w.toArray(), [s * 1, -0.5, -0.4]); });
+    [[3.25 - rs * 1.3, 0], [4.15 - rs * 1.3, 1]].forEach(([y, i]) => { const w = u.broom.localToWorld(new T.Vector3(i ? 0.05 : -0.05, y, 0)).applyMatrix4(inv), s = i ? 1 : -1; w.y += 0.1; w.z -= 0.1; if (dp) w.lerp(g.localToWorld(i && o.hold ? new T.Vector3(2.2, 3.4, 0.9) : new T.Vector3(s * 1.15, 2.3, 0.7)).applyMatrix4(inv), smooth(clamp(dp * 1.6 - 0.6))); ik(u.arms[i], u.fores[i], 1.28, 1.24, w.toArray(), [s * 1, -0.5, -0.4]); });
     const M = new T.Matrix4(), Q = new T.Quaternion(), r = rng(55); u.cells.visible = sw > 0;
     for (let i = 0; i < 28; i++) { const a = r(), b = r(), c = r(), q = ((t * (0.5 + c * 0.3) + a) % 1 + 1) % 1, s = (0.05 + c * 0.1) * Math.sin(q * PI) * sw; M.compose(new T.Vector3((b - 0.5) * 3.8 + x * 0.6, 0.06 + q * (0.6 + a * 1.5), 1.9 + (c - 0.5) * 0.9 + q * 0.3), Q, new T.Vector3(s, s, s)); u.cells.setMatrixAt(i, M); } u.cells.instanceMatrix.needsUpdate = true;
   }
