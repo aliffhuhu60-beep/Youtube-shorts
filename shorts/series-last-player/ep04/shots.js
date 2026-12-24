@@ -61,7 +61,7 @@ SH.push((lt, d, t) => {
 // 10 the broom goes up, Tuto flies in front
 SH.push((lt, d, t) => {
   const r = ease((t - 25.35) / 0.7), f = ease((t - 26.75) / 0.45), s = duel(t, { kit: [-1.35, 0, -3.6, -0.1], sa: { raise: r, sweep: 0, look: [0, 0.35], tilt: 0.1 * r }, ka: { expr: 'shock', crouch: 0.55 * r }, tuto: [lerp(4.2, 0.15, f), lerp(3.4, 2.15, f), lerp(-4.0, -1.2, f), 0], ta: { expr: 'alert', dash: f > 0 && f < 1 ? 1 : 0 } });
-  const k = ease(lt / d); cam(V(1.1 - k * 0.5, 2.5, -9.2 + k * 0.7), V(0.1, 3.7, 1), 54, { t, aper: 0.025, shake: 0.008 }); grade(WH); grade({ expo: 0.92 }); return s;
+  const k = ease(lt / d); cam(V(0.9 - k * 0.3, 2.5, -8.2 + k * 0.4), V(0.1, 3.6, 1), 57, { t, aper: 0.025, shake: 0.008 }); grade(WH); grade({ expo: 0.92 }); return s;
 });
 // 11 Kit... I'm scared. But I'm staying.
 SH.push((lt, d, t) => {
@@ -85,7 +85,7 @@ SH.push((lt, d, t) => {
 // 15 Player Two standing between us
 SH.push((lt, d, t) => {
   const s = duel(t, { sa: { look: [0, 0.5] }, kit: [-1.7, 0, -4.3, 0.35], ka: { expr: 'awe' }, tuto: [1.8, 1.4, -3.8, -0.2], ta: { expr: 'alert' }, p2: [0.1, 0, -0.6, 0], pa: { reveal: 0, armsUp: 0, tag: false, reach: 1 } });
-  cam(V(0.3, 2.4, -9.8 + ease(lt / d) * 1.0), V(0.1, 3.5, 1), 50, { t, aper: 0.02, shake: 0.004 }); grade(WH); grade({ expo: 0.92, vig: 0.5 }); return s;
+  cam(V(0.3, 2.5, -8.2 + ease(lt / d) * 0.5), V(0.1, 3.4, 1), 56, { t, aper: 0.02, shake: 0.004 }); grade(WH); grade({ expo: 0.92, vig: 0.5 }); return s;
 });
 // 16 I'm not a player, Kit. I'm Lumenvale.
 SH.push((lt, d, t) => {

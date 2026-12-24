@@ -43,3 +43,10 @@ node render.js epNN frames 30 0 800 & node render.js epNN frames 30 800 N
 python3 epNN/sound.py                 # mix.mp3
 ```
 Pelajaran Part 1: rakan yang sudah hilang tidak boleh muncul semula (guna `from`); guna `aper` kecil untuk langit; `VOID` untuk babak putih.
+
+## Nota produksi Part 2–5 (25 Dis 2026)
+- `common.js` = pembantu set dan watak; `epNN/shots.js` = arahan syot; `upload_meta.json` = tajuk, penerangan dan `publishAt`.
+- Upload sentiasa **Private + publishAt**. Jangan terbitkan terus.
+- Dalam bilik memori, kamera mesti kekal pada |z| < 8.5; lebih dari itu ia berada di belakang dinding.
+- Watak utama mesti kelihatan pada bingkai pertama. Semak bingkai pada 0.03 s, bukan hanya di tengah syot.
+- Imbas semua bingkai untuk skrin kosong sebelum upload.

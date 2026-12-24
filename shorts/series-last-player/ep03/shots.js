@@ -10,7 +10,7 @@ SH.push((lt, d, t) => {
     tuto: [1.7, lt < L ? y + 1.4 : 1.2, 3, -0.2], ta: { expr: 'alert' }, boss: bq > -0.35 ? [-2.6, Math.max(0, -bq * 40), -4, 0.25] : null, ba: { expr: 'surprised', arms: 'open' } });
   if (lt >= L) S.uk.position.y = -0.55 + Math.abs(Math.sin(clamp(q / 0.22) * Math.PI)) * 0.5;
   const sh = 0.15 * Math.exp(-Math.max(0, q) * 9) * (q > 0) + 0.25 * Math.exp(-Math.max(0, bq) * 9) * (bq > 0);
-  cam(V(0.5, 3.0, 13.5), V(0, lt < L ? lerp(6.5, 3.6, ease(lt / L)) : 3.6, 0), 54, { t, aper: 0.03, shake: 0.006 + sh }); grade(DAY); return s;
+  const f = lt < L ? y / 15 : 0, zf = ease((lt - 0.7) / 0.6); cam(V(0.5, 3.0 + y * 0.92, lerp(8.6, 13.5, zf)), V(0, y + lerp(1.9, 3.6, zf), lerp(3, 0, zf)), 54, { t, aper: 0.03, shake: 0.006 + sh }); grade(DAY); return s;
 });
 // 1 the Unfinished Map
 SH.push((lt, d, t) => {
