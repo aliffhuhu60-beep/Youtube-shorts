@@ -8,7 +8,7 @@ VF="scale=out_color_matrix=bt709:out_range=tv,format=yuv420p"
 if [ -n "$1" ]; then
   ffmpeg -v error -y $V -ss "${2:-0}" -i "$1" -map 0:v -map 1:a -vf "$VF" $E -af "afade=t=in:d=0.05,afade=t=out:st=18.4:d=1.6" -c:a aac -b:a 256k -t 20 final-song.mp4
 else
-  python3 sound.py placeholder.wav
+  python3 sound.py frames/placeholder.wav
   ffmpeg -v error -y $V -vf "$VF" $E -an final-silent.mp4
-  ffmpeg -v error -y -i final-silent.mp4 -i placeholder.wav -c:v copy -af "volume=-2.6dB" -c:a aac -b:a 256k -t 20 -movflags +faststart final.mp4
+  ffmpeg -v error -y -i final-silent.mp4 -i frames/placeholder.wav -c:v copy -af "volume=-2.6dB" -c:a aac -b:a 256k -t 20 -movflags +faststart final.mp4
 fi
