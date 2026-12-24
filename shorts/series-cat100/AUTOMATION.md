@@ -26,7 +26,8 @@ Day 23, 24, 25 dibuat sekali gus atas arahan Aliff (tanpa undian) dan dijadualka
 3. Bunyi: `sound.py` guna `v3d/sound3d.py` (kelas Sound).
 4. QA: `node shorts/series-cat100/v3d/render.js $E/scene.html at 1.5,4,... $E/qa` (satu bingkai setiap shot/part), betulkan, kemudian render.
 5. Render (24 fps, ~1-2 s sebingkai; jalankan 2 proses serentak dengan julat berbeza di latar belakang): `node shorts/series-cat100/v3d/render.js $E/scene.html frames $E/frames 0 <ceil(jumlah saat*24)>`. Bingkai yang sudah ada dilangkau.
-6. Gabung: `python3 tools/make_short.py --frames $E/frames --fps 24 --audio $E/mix.mp3 --out $E/final.mp4` (TANPA --srt).
+6. Gabung (kekal 24 fps, jangan guna make_short): `ffmpeg -framerate 24 -i $E/frames/%05d.jpg -i $E/mix.mp3 -c:v libx264 -preset veryfast -crf 20 -maxrate 18M -bufsize 30M -pix_fmt yuv420p -r 24 -c:a aac -b:a 192k -shortest -movflags +faststart $E/final.mp4`.
+7. `upload.json` dengan `status: PENDING_UPLOAD` bermaksud episod sudah siap dan sesi lain akan upload: berhenti senyap.
 
 ## Sandaran 03:07 ET (mulai 11 Dis 2026, atas arahan Aliff)
 Jika tugasan 18:37 ET gagal (biasanya `quotaExceeded`; kuota dikira semula 03:00 ET / 16:00 MYT), tugasan berjadual
