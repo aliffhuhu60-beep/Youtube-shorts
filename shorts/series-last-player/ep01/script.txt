@@ -1,0 +1,22 @@
+{s=0.84 gap=0.3} The game shut down. I'm still *inside.*
+{s=0.94 gap=0.2} This is Lumenvale. Nine years. Nine million *players.*
+{s=0.88 gap=0.25} And tonight at midnight, they turned it *off.*
+{s=0.94 gap=0.2} Everybody came back to say *goodbye.*
+{s=0.92 gap=0.25} Then, one by one... my friends *vanished.*
+{crowd s=0.95 gap=0.15} Three! Two! *One!*
+[pause 1.0] || -
+{s=0.88 gap=0.3} I pressed log out. *Nothing.*
+{s=0.86 gap=0.25} Then the sky *cracked.*
+{s=0.88 gap=0.3} And the edge of the world started to *disappear.*
+{tuto s=1.0 gap=0.25} Welcome, new player! Press jump to *jump!*
+{s=0.98 gap=0.2} That's Tuto. Tutorial robot. He only knows *twelve* sentences.
+{tuto s=1.0 gap=0.2} Tip! Running is *faster* than walking!
+{s=0.92 gap=0.2} Honestly? Great *tip.*
+{s=0.98 gap=0.2} Past the shops. Over the bridge. Through a forest with no *colours* left.
+{s=0.92 gap=0.3} To the final boss's castle. It loads last... so it gets deleted *last.*
+{s=0.84 gap=0.35} I opened the door. And the final boss was... *crying.*
+{boss s=0.86 gap=0.35} Everyone leaves... after they *win.*
+{s=0.88 gap=0.25} Then a message lit up the *dark.*
+{s=0.80 gap=0.4} Players online... *two.*
+{s=0.90 gap=0.3} I'm one. The boss doesn't *count.*
+{s=0.80 gap=0.3} The game shut down. And I'm not *alone.*
