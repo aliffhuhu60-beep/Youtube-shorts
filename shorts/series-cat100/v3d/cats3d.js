@@ -1,11 +1,11 @@
 // 100 Days: Cat Apocalypse 3D — the family rig. Same identities as Day 1 (colander, torn ear + bandana, backpack, bell), sculpted in 3D with real fur shells.
 const CAT = {
   biscuit: { s: 1, fat: 1.22, head: 1.04, fur: .055, base: '#f58a26', dark: '#b9480e', light: '#ffe2b8', iris: ['#c8f060', '#2f9a3c'], shells: 15 },
-  sage: { s: .92, fat: .94, head: 1, fur: .06, base: '#8d99ab', dark: '#566075', light: '#eef1f6', iris: ['#ffe27a', '#d98a10'], shells: 15 },
-  pickles: { s: .74, fat: .9, head: 1.08, fur: .05, base: '#4e4470', dark: '#2f2849', light: '#75689c', iris: ['#fff07a', '#e0a010'], shells: 13 },
-  bean: { s: .56, fat: .98, head: 1.22, fur: .07, base: '#fbf3e6', dark: '#e6d3bd', light: '#ffffff', iris: ['#9fe6ff', '#1f7fd6'], shells: 14 },
+  sage: { s: .92, fat: .94, head: 1, fur: .06, base: '#8d99ab', dark: '#3f475a', light: '#eef1f6', iris: ['#ffe27a', '#d98a10'], shells: 15 },
+  pickles: { s: .74, fat: .9, head: 1.08, fur: .05, base: '#5f5390', dark: '#352c55', light: '#8d7fbd', iris: ['#fff07a', '#e0a010'], shells: 13 },
+  bean: { s: .56, fat: .98, head: 1.22, fur: .07, base: '#efe5d6', dark: '#d9c3a8', light: '#fbf6ee', iris: ['#9fe6ff', '#1f7fd6'], shells: 14 },
 };
-const RIM = { value: new THREE.Color('#ffb070') }, RIMK = { value: .9 }, WIND = { value: 0 };
+const RIM = { value: new THREE.Color('#ffb070') }, RIMK = { value: .55 }, WIND = { value: 0 };
 const furMats = {};
 function furMat(len, shells) {
   const key = len + '|' + shells; if (furMats[key]) return furMats[key];
@@ -19,7 +19,7 @@ function furMat(len, shells) {
         uniform vec3 uRim; uniform float uRimK; varying float vH; varying vec3 vP;
         float h3(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-        vec3 fq=vP*vec3(118.,92.,118.); vec3 fi=floor(fq), ff=fract(fq)-.5; float rnd=h3(fi); float clump=h3(floor(vP*13.));
+        vec3 fq=vP*vec3(118.,92.,118.)+1.5*sin(vP.yzx*vec3(21.,27.,24.))+.5*sin(vP.zxy*71.); vec3 fi=floor(fq), ff=fract(fq)-.5; float rnd=h3(fi); float clump=h3(floor(vP*13.));
         if(vH>.01){ float L=.35+.65*rnd; if(vH>L || length(ff)*(1.05+.5*vH/L)>.82*(1.-.4*vH/L)) discard; }
         diffuseColor.rgb*=mix(.42,1.12,vH)*(.86+.24*rnd)*(.93+.14*clump);`)
       .replace('#include <opaque_fragment>', `float fr=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),2.6); outgoingLight+=uRim*uRimK*fr*(.25+.75*vH)*(.35+diffuseColor.rgb);
@@ -30,9 +30,16 @@ function furMat(len, shells) {
 const I4 = new THREE.Matrix4();
 function furMesh(geo, len, shells) {
   const m = new THREE.InstancedMesh(geo, furMat(len, shells), shells); for (let i = 0; i < shells; i++) m.setMatrixAt(i, I4); m.receiveShadow = true; m.frustumCulled = false;
-  const sh = new THREE.Mesh(geo, SHADOW_ONLY); sh.castShadow = true; m.add(sh); return m;
+  const sh = new THREE.Mesh(geo, SHADOW_ONLY); sh.castShadow = true; m.add(sh, inkHull(geo, len)); return m;
 }
+// ink contour: a dark hull just outside the fur, constant width on screen, so every cat (and every leg, ear, tail) reads with a clear line
+const INK = { value: 1 }, inkMats = {};
+function inkMat(len, c = '#180b14') { const key = len + c; if (inkMats[key]) return inkMats[key]; const m = new THREE.MeshBasicMaterial({ color: c, side: THREE.BackSide, fog: false });
+  m.onBeforeCompile = (s) => { s.uniforms.uLen = { value: len }; s.uniforms.uInk = INK; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uLen,uInk; attribute float aF;').replace('#include <project_vertex>', `vec4 mvPosition=modelViewMatrix*vec4(position+normal*uLen*aF*.8,1.); vec3 iN=normalize(normalMatrix*normal); mvPosition.xyz+=iN*uInk*.0029*clamp(-mvPosition.z,.8,9.); gl_Position=projectionMatrix*mvPosition;`); };
+  return inkMats[key] = m; }
+const inkHull = (geo, len) => { const m = new THREE.Mesh(geo, inkMat(len)); m.frustumCulled = false; return m; };
 const SHADOW_ONLY = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+const inkFlat = new THREE.MeshBasicMaterial({ color: '#180b14', fog: false });
 const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .7, ...o });
 const shad = (m) => { m.castShadow = m.receiveShadow = true; return m; };
 
@@ -100,21 +107,21 @@ class Cat3 {
     this.sit = new THREE.Group(); this.stand = new THREE.Group(); b.add(this.sit, this.stand);
     this.sitB = F('sit', () => sitGeo(name, c)); this.sit.add(this.sitB);
     for (const s of [-1, 1]) { const f = F('hf', () => hindFoot(name, c)); f.position.set(s * .25 * c.fat, 0, .24); f.rotation.y = s * .25; this.sit.add(f); }
-    this.arms = [-1, 1].map(s => { const a = F('fl', () => legGeo(name, c, false)); a.position.set(s * .115, .36, .22 * (c.fat + 1) / 2); this.sit.add(a); return a; });
+    this.arms = [-1, 1].map(s => { const a = F('fl', () => legGeo(name, c, false)); a.position.set(s * .115, .36, .22 * (c.fat + 1) / 2); a.children[1].visible = false; this.sit.add(a); return a; });
     this.standB = F('st', () => standGeo(name, c)); this.stand.add(this.standB);
     this.legs = [[-1, .27], [1, .27], [-1, -.3], [1, -.3]].map(([s, z], i) => { const a = F(i < 2 ? 'fl' : 'bl', () => legGeo(name, c, i > 1)); a.position.set(s * .125 * c.fat, .36, z); this.stand.add(a); return a; });
-    this.tg = tailGeo(name, c); this.tail = furMesh(this.tg, c.fur * 1.25, sh); b.add(this.tail);
+    this.tg = tailGeo(name, c); this.tail = furMesh(this.tg, c.fur * 1.25, sh); this.tail.children[1].material = inkMat(c.fur * .7); b.add(this.tail);
     const h = this.h = new THREE.Group(); b.add(h); this.hs = new THREE.Group(); h.add(this.hs); this.hs.scale.setScalar(c.head);
     this.hs.add(F('hd', () => headGeo(name, c)));
     this.ears = [-1, 1].map(s => { const p = new THREE.Group(), e = furMesh(G(K + 'ear' + s, () => earGeo(name === 'sage' && s > 0 ? 'sageR' : name, c)), c.fur * .35, 7); p.add(e); p.position.set(s * .225, .225, -.01); this.hs.add(p); return p; });
-    this.eyes = [-1, 1].map(s => { const m = new THREE.Mesh(G('eye', () => new THREE.SphereGeometry(1, 32, 24)), eyeMat(c.iris, name === 'sage' ? '#6b7488' : c.base)); m.scale.set(.122, .132, .09); m.position.set(s * .158, .035, .268); m.rotation.y = s * .2; this.hs.add(m); return m; });
-    const nose = new THREE.Mesh(G('nose', () => sculpt((p) => S.smin(S.sph([Math.abs(p[0]), p[1], p[2]], [.02, .012, 0], .02), S.sph(p, [0, -.012, 0], .012), .02), [-.06, -.05, -.04], [.06, .05, .04], 16)), std(name === 'pickles' ? '#6d4b63' : '#f0707f', { roughness: .25 })); nose.position.set(0, -.062, .385); this.hs.add(nose);
-    const line = std('#3a1820', { roughness: .6 }), ml = (pts) => new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => V3(...p))), 12, .0068, 6), line);
+    this.eyes = [-1, 1].map(s => { const m = new THREE.Mesh(G('eye', () => new THREE.SphereGeometry(1, 32, 24)), eyeMat(c.iris, name === 'sage' ? '#6b7488' : c.base)); m.scale.set(.122, .132, .09); m.position.set(s * .158, .035, .268); m.rotation.y = s * .2; const ln = new THREE.Mesh(m.geometry, inkFlat); ln.scale.set(.134, .1445, .08); ln.position.set(s * .159, .036, .262); ln.rotation.y = s * .2; this.hs.add(m, ln); return m; });
+    const nose = new THREE.Mesh(G('nose', () => sculpt((p) => S.smin(S.sph([Math.abs(p[0]), p[1], p[2]], [.02, .012, 0], .02), S.sph(p, [0, -.012, 0], .012), .02), [-.06, -.05, -.04], [.06, .05, .04], 16)), std(name === 'pickles' ? '#6d4b63' : '#f0707f', { roughness: .25 })); nose.position.set(0, -.062, .385); nose.scale.setScalar(1.12); const nl = new THREE.Mesh(nose.geometry, inkFlat); nl.position.set(0, -.063, .374); nl.scale.set(1.42, 1.5, 1.1); this.hs.add(nose, nl);
+    const line = inkFlat, ml = (pts) => new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => V3(...p))), 14, .0098, 8), line);
     this.smile = new THREE.Group(); this.smile.add(ml([[0, -.085, .4], [.0, -.12, .398], [.035, -.147, .398], [.085, -.128, .378]]), ml([[0, -.12, .398], [-.035, -.147, .398], [-.085, -.128, .378]]));
     this.flat = new THREE.Group(); this.flat.add(ml([[-.055, -.158, .388], [0, -.146, .4], [.055, -.158, .388]]), ml([[0, -.085, .4], [0, -.146, .4]]));
-    this.open = new THREE.Group(); const mo = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), std('#4a0f1c', { roughness: .5 })), to = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), std('#ff7f8f', { roughness: .4 })); mo.scale.set(.052, .06, .03); to.scale.set(.034, .022, .02); to.position.set(0, -.032, .018); this.open.add(mo, to); this.open.position.set(0, -.185, .362); this.hs.add(this.smile, this.flat, this.open);
-    const wm = std('#fffaf0', { roughness: .4, transparent: true, opacity: .85 }); this.wh = [];
-    for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const w = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V3(s * .1, -.1 - i * .025, .345), V3(s * .28, -.06 - i * .05, .33), V3(s * .46, -.07 - i * .085, .22)]), 10, .0028, 4), wm); this.hs.add(w); this.wh.push(w); }
+    this.open = new THREE.Group(); const mo = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), std('#4a0f1c', { roughness: .5 })), to = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), std('#ff7f8f', { roughness: .4 })); const ol = new THREE.Mesh(mo.geometry, inkFlat); ol.scale.set(.064, .072, .028); ol.position.z = -.006; this.open.add(ol); mo.scale.set(.052, .06, .03); to.scale.set(.034, .022, .02); to.position.set(0, -.032, .018); this.open.add(mo, to); this.open.position.set(0, -.185, .362); this.hs.add(this.smile, this.flat, this.open);
+    const wm = std('#fffaf0', { roughness: .4, emissive: '#fff4e0', emissiveIntensity: .18 }); this.wh = [];
+    for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const w = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V3(s * .1, -.1 - i * .025, .345), V3(s * .28, -.06 - i * .05, .33), V3(s * .46, -.07 - i * .085, .22)]), 12, .0052, 6), wm); this.hs.add(w); this.wh.push(w); }
     this.props(name, o);
     this.phase = o.phase ?? ['biscuit', 'sage', 'pickles', 'bean'].indexOf(name) * 1.9;
   }
@@ -131,6 +138,7 @@ class Cat3 {
       this.straps = [-1, 1].map(s => shad(new THREE.Mesh(new THREE.TorusGeometry(.17, .02, 8, 20, 3.6), d))); this.straps.forEach((r, i) => { r.position.set((i ? 1 : -1) * .11, .03, .14); r.rotation.set(0, Math.PI / 2, 0); r.rotation.order = 'YXZ'; r.rotation.z = -.2; k.add(r); }); this.b.add(k); }
     if (n === 'bean' && !o.noBell) { const k = this.neck = new THREE.Group(), t = shad(new THREE.Mesh(new THREE.TorusGeometry(.215, .034, 10, 32), std('#2f6bff', { roughness: .5 }))); t.rotation.x = Math.PI / 2 - .12; this.bell = new THREE.Group(); const m = new THREE.MeshStandardMaterial({ color: '#ffc21a', metalness: .95, roughness: .18 }); const b = shad(new THREE.Mesh(new THREE.SphereGeometry(.078, 24, 18), m)), r = new THREE.Mesh(new THREE.TorusGeometry(.079, .009, 8, 28), m), s = new THREE.Mesh(new THREE.BoxGeometry(.016, .06, .02), std('#241505')); r.rotation.x = Math.PI / 2; s.position.set(0, -.04, .066); this.bell.add(b, r, s); this.bell.children.forEach(q => q.position.y -= .07); this.bell.position.set(0, -.02, .25); k.add(t, this.bell); this.b.add(k); }
   }
+  tailAt(k) { return new THREE.CatmullRomCurve3(this.tailPts).getPoint(k); }
   // p: x,y,z,ry, pose sit|stand|walk|run|leap|fall, face, look [x,y], headY/headX/headZ, ear, blink, pup, arm [l,r], puff
   set(t, p = {}) {
     const c = this.c, ph = this.phase, pose = p.pose || 'sit', sit = pose === 'sit', tt = p.freeze ? 0 : t, face = p.face || 'neutral';
@@ -153,7 +161,7 @@ class Cat3 {
     if (this.col) { const f = p.hat || 0; this.col.position.y = .165 + f * .5; this.col.rotation.z = .06 * Math.sin(tt * 1.7) + (p.hatZ || 0); }
     const wag = p.tail ?? 1, base = sit ? [0, .13, -.3 * c.fat] : [0, .5 + bob, -.42], T = [], up = p.tailUp ?? (sit ? .15 : .75);
     for (let i = 0; i < 6; i++) { const k = i / 5, a = Math.sin(tt * 2.4 * wag + ph - k * 2.2) * .22 * k; T.push(V3(base[0] + a * 1.3 + (sit ? .42 * Math.sin(k * 2.4) : 0), Math.max(.07, base[1] + (sit ? .32 * k * k * (.4 + up * 2) - .04 * Math.sin(k * 3) : up * .62 * k)), base[2] - (sit ? .2 * Math.sin(k * 3) + .1 * k : .42 * k * (1.1 - up * .5) - .12 * k * k * up))); }
-    tubeAlong(T, .062 * puff * (1 + (p.puff || 0)), .05 * puff * (1 + (p.puff || 0) * 1.6), 18, 10, this.tg);
+    this.tailPts = T; tubeAlong(T, .062 * puff * (1 + (p.puff || 0)), .05 * puff * (1 + (p.puff || 0) * 1.6), 18, 10, this.tg);
     // face
     const F = { neutral: [.72, -.95, 0, .38], happy: [1.02, -.5, 0, .5], scared: [1.1, -1.1, -.12, .24], determined: [.42, -.8, .42, .3], angry: [.3, -.7, .6, .2], sad: [.55, -.95, -.4, .5], wide: [1.2, -1.2, 0, .72], closed: [-.6, -.75, 0, .4] }[face] || [.72, -.95, 0, .38];
     const bl = Math.max(p.blink ?? (p.freeze ? 0 : blinkK(t, ph)), 0);

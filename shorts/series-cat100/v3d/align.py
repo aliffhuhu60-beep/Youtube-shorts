@@ -7,7 +7,7 @@ x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", str(E / "voice.
 D = [float(v) for v in (E / "durations.txt").read_text().split(",")]; L = [l.strip() for l in (E / "script.txt").read_text().splitlines() if l.strip()]
 caps, t0 = [], 0.0
 for d, line in zip(D, L):
-    a, _, c = line.partition("||"); a = re.sub(r"^@\S+ ", "", a.strip()); c = c.strip() or a
+    a, _, c = line.partition("||"); a = re.sub(r"^@\S+ |^~\S+ |\{[^}]*\}", "", a.strip()); c = c.strip() or a
     if c != "-" and not a.startswith("[pause"):
         s = x[int(t0 * SR):int((t0 + d) * SR)]; h = int(.01 * SR); e = np.sqrt(np.convolve(s ** 2, np.ones(3 * h) / (3 * h), "same"))[::h]; q = e < max(.012, e.max() * .05)
         on = np.where(~q)[0]; b0, b1 = on[0] * .01, on[-1] * .01 + .03; runs, i = [], on[0]

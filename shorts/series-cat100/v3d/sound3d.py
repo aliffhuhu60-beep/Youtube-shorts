@@ -1,5 +1,5 @@
 """Cat Apocalypse 3D: shared sound bed + mixer. A day's sound.py makes S = Sound(folder) and places events with S.at(line, dt)."""
-import subprocess, sys
+import json, subprocess, sys
 from pathlib import Path
 import numpy as np, soundfile as sf
 sys.path.insert(0, str(Path(__file__).parents[3] / "tools"))
@@ -25,9 +25,49 @@ def flash(): t = t_(1.2); w = np.sin(2 * np.pi * (3000 + 5200 * t) * t) * np.exp
 def wind(d): t = t_(d); return bp(R.standard_normal(len(t)), 120, 900) * (.6 + .4 * np.sin(2 * np.pi * .7 * t)) * .5
 def warm(d, ch=(261.6, 329.6, 392, 493.9)): t = t_(d); return sum(np.sin(2 * np.pi * f * t) + .4 * np.sin(4 * np.pi * f * t) for f in ch) * np.sin(np.pi * np.clip(t / d, 0, 1)) ** .5 / 7
 def thud(d=.6, f=80): t = t_(d); return np.sin(2 * np.pi * f * np.exp(-t * 4) * t) * np.exp(-t * 9) + bp(R.standard_normal(len(t)), 60, 700) * np.exp(-t * 26) * .5
+# ---- character voices: harmonic source through moving formants (throat -> open mouth -> closing), so every cat has its own voice ----
+CATF = {"m": (420, 1500, 3200), "i": (700, 3300, 4700), "a": (1250, 2300, 4300), "o": (900, 1500, 3900), "u": (560, 1150, 3500)}
+MANF = {"m": (260, 1000, 2200), "i": (330, 2300, 3000), "a": (800, 1250, 2700), "o": (520, 880, 2500), "u": (340, 760, 2300)}
+def sing(d, f0, vowels, F=CATF, amp=((0, 0), (.12, 1), (.7, .8), (1, 0)), rough=0., am=0., breath=.05, jit=.012, tilt=.75, seed=1):
+    """f0 / amp: (position 0..1, value) points; vowels: (position, letter). rough = growl depth, am = its rate in Hz."""
+    r = np.random.default_rng(seed); t = t_(d); n = len(t); k = t / d; pt = lambda P: np.interp(k, [p[0] for p in P], [p[1] for p in P])
+    w = np.interp(np.linspace(0, 1, n), np.linspace(0, 1, max(4, int(d * 34))), r.standard_normal(max(4, int(d * 34)))); f = pt(f0) * (1 + jit * w); ph = 2 * np.pi * np.cumsum(f) / SR
+    fm = [np.interp(k, [v[0] for v in vowels], [F[v[1]][j] for v in vowels]) for j in range(3)]; bw = (130, 190, 320) if F is MANF else (260, 420, 700); gn = (1, .75, .4); x = np.zeros(n)
+    for h in range(1, int(min(40, 9000 / min(p[1] for p in f0))) + 1):
+        g = sum(a / (1 + ((f * h - q) / b) ** 2) for a, q, b in zip(gn, fm, bw)) + .02; x += np.sin(ph * h + r.uniform(0, 6)) * g * (f * h < 10500) / h ** tilt
+    nz = bp(r.standard_normal(n), 700, 7000); x = x / (np.abs(x).max() + 1e-9) + breath * nz
+    if rough: x *= 1 - rough * (.5 + .5 * np.sin(2 * np.pi * am * t + 2.2 * w))
+    x *= pt(amp); return x / (np.abs(x).max() + 1e-9)
+VOICE = {"biscuit": 390, "sage": 540, "pickles": 700, "bean": 930, "extra": 620}
+def cat_voice(who, kind="meow", d=None, seed=1):
+    f = VOICE[who]; P = lambda *a: [(p, f * v) for p, v in a]
+    if kind == "meow": return sing(d or .62, P((0, .82), (.3, 1.25), (.6, 1.1), (1, .72)), [(0, "m"), (.18, "i"), (.5, "a"), (1, "u")], seed=seed)
+    if kind == "ask": return sing(d or .45, P((0, .85), (.5, 1.05), (1, 1.5)), [(0, "m"), (.3, "i"), (.8, "a"), (1, "o")], amp=((0, 0), (.15, .8), (.75, 1), (1, 0)), seed=seed)
+    if kind == "sad": return sing(d or .85, P((0, 1.1), (.25, 1.18), (1, .6)), [(0, "m"), (.25, "a"), (.7, "o"), (1, "u")], breath=.09, seed=seed)
+    if kind == "yowl": return sing(d or .75, P((0, 1.0), (.18, 1.95), (.7, 1.8), (1, 1.05)), [(0, "i"), (.2, "a"), (.8, "a"), (1, "o")], amp=((0, 0), (.05, 1), (.75, .9), (1, 0)), rough=.5, am=58, breath=.12, tilt=.5, seed=seed)
+    if kind == "trill": return sing(d or .38, P((0, .8), (.6, 1.1), (1, 1.45)), [(0, "u"), (.6, "o"), (1, "i")], rough=.85, am=27, breath=.03, seed=seed)
+    if kind == "growl": return sing(d or 1.1, [(0, f * .24), (.5, f * .3), (1, f * .25)], [(0, "u"), (.5, "a"), (1, "u")], amp=((0, 0), (.2, .8), (.8, 1), (1, 0)), rough=.75, am=31, breath=.16, tilt=.4, seed=seed)
+    if kind == "strain": return sing(d or .5, P((0, .7), (.35, .95), (1, .75)), [(0, "u"), (.4, "o"), (1, "m")], rough=.55, am=40, breath=.14, seed=seed)
+    if kind == "sigh": return sing(d or .8, P((0, 1.0), (.2, .95), (1, .5)), [(0, "a"), (.5, "o"), (1, "u")], breath=.3, amp=((0, 0), (.08, 1), (.4, .5), (1, 0)), seed=seed)
+    if kind == "hiss": h = hissing(d or .8); return h / np.abs(h).max()
+    if kind == "purr": p = purr(d or 1.6); return p / np.abs(p).max()
+    if kind == "nom":
+        n = int((d or 1.1) * SR); o = np.zeros(n); q = sing(.2, P((0, .7), (.4, .95), (1, .6)), [(0, "m"), (.5, "a"), (1, "m")], breath=.2, seed=seed)
+        for a in range(0, n - len(q), int(.27 * SR)): o[a:a + len(q)] += q
+        return o
+    raise ValueError(kind)
+def zombie(kind="groan", d=1.4, f=88, seed=1):
+    if kind == "groan": return sing(d, [(0, f), (.3, f * 1.25), (.7, f * 1.05), (1, f * .8)], [(0, "u"), (.35, "a"), (.7, "o"), (1, "u")], F=MANF, amp=((0, 0), (.2, .9), (.75, 1), (1, 0)), rough=.7, am=24, breath=.22, jit=.05, tilt=.45, seed=seed)
+    if kind == "roar": return sing(d, [(0, f * 1.3), (.15, f * 2.3), (.6, f * 2.0), (1, f)], [(0, "o"), (.15, "a"), (.8, "a"), (1, "o")], F=MANF, amp=((0, 0), (.06, 1), (.7, .9), (1, 0)), rough=.8, am=33, breath=.4, jit=.06, tilt=.3, seed=seed)
+    if kind == "scream": return sing(d, [(0, 430), (.1, 880), (.55, 800), (.8, 690), (1, 380)], [(0, "a"), (.7, "a"), (1, "o")], F=MANF, amp=((0, 0), (.04, 1), (.75, .85), (1, 0)), rough=.55, am=71, breath=.3, jit=.03, tilt=.25, seed=seed)
+    if kind == "hum": return np.concatenate([sing(.5, [(0, q), (1, q)], [(0, "m"), (1, "m")], F=MANF, amp=((0, 0), (.2, 1), (.8, .8), (1, 0)), breath=.1, seed=seed) for q in (330, 294, 262)])
 class Sound:
-    def __init__(s, here): s.H = Path(here); s.d = [float(x) for x in (s.H / "durations.txt").read_text().split(",")]; s.s = np.concatenate([[0], np.cumsum(s.d)]); s.T = sum(s.d) + .4; s.m = Mix(s.T); s.f = Mix(s.T)
-    def at(s, i, dt=0.0): return s.s[i] + dt
+    def __init__(s, here): s.H = Path(here); s.d = [float(x) for x in (s.H / "durations.txt").read_text().split(",")]; s.s = np.concatenate([[0], np.cumsum(s.d)]); s.T = sum(s.d) + .4; s.m = Mix(s.T); s.f = Mix(s.T); s.v = Mix(s.T); s.vx = []; p = s.H / "nominal.txt"; N = [float(x) for x in p.read_text().split(",")] if p.exists() else s.d; s.k = [a / b for a, b in zip(s.d, N)] + [1]; g = s.H / "segs.json"; s.vx = [{"who": {"af_nicole": "woman"}.get(q["voice"], "?"), "t": q["t"], "d": q["d"]} for q in (json.loads(g.read_text()) if g.exists() else [])]
+    def at(s, i, dt=0.0): return s.s[i] + dt * s.k[i]  # dt in the shot's nominal seconds
+    def say(s, who, kind, i, dt=0.0, g=0.0, **k):
+        """A character makes a sound; vox.json makes its mouth move with it."""
+        x = zombie(kind, **k) if who in ("woman", "shambler") else cat_voice(who, kind, **k); s.v.add(x, s.at(i, dt), g)
+        if kind not in ("purr", "hum", "growl", "trill"): s.vx.append({"who": who, "t": round(float(s.at(i, dt)), 3), "d": round(len(x) / SR, 3)})
     def fx(s, x, i, dt=0.0, g=0.0): s.f.add(x, s.at(i, dt), g)
     def mu(s, x, i, dt=0.0, g=0.0): s.m.add(x, s.at(i, dt), g)
     def hush(s, i, a, j, b, db=-30): s.m.buf *= s.m.duck(s.at(i, a), s.at(j, b), depth_db=db, fade=.08)
@@ -36,5 +76,6 @@ class Sound:
         v, r = sf.read(s.H / "voice.mp3"); v = v.mean(axis=1) if v.ndim > 1 else v; v = np.interp(np.arange(int(len(v) * SR / r)) / SR, np.arange(len(v)) / r, v); n = int(s.T * SR); V = np.zeros(n); V[:min(n, len(v))] = v[:n]
         M, F = s.m.buf[:n], s.f.buf[:n]; k = int(.15 * SR); e = np.convolve(np.abs(V), np.ones(k) / k, "same"); du = 1 - .6 * np.clip(e / (e.max() + 1e-9) * 4, 0, 1)
         F = F / (np.percentile(np.abs(F), 99.9) + 1e-9); F = np.tanh(F) * (1 - .35 * np.clip(e / (e.max() + 1e-9) * 4, 0, 1))
-        x = np.tanh((V + M / (np.abs(M).max() + 1e-9) * .2 * du + F * .42) * 1.1) * .9; fo = int(.25 * SR); x[-fo:] *= np.linspace(1, 0, fo)
+        C = np.tanh(s.v.buf[:n] * 1.1) * (1 - .3 * np.clip(e / (e.max() + 1e-9) * 4, 0, 1)); (s.H / "vox.json").write_text(json.dumps(sorted(s.vx, key=lambda q: q["t"])))
+        x = np.tanh((V + C * .5 + M / (np.abs(M).max() + 1e-9) * .2 * du + F * .42) * 1.1) * .9; fo = int(.25 * SR); x[-fo:] *= np.linspace(1, 0, fo)
         sf.write(s.H / "mix.wav", x.astype(np.float32), SR); subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(s.H / "mix.wav"), "-af", "loudnorm=I=-14:TP=-1.5", "-ar", "48000", "-b:a", "192k", str(s.H / "mix.mp3")], check=True); (s.H / "mix.wav").unlink(); print("mix", s.H.name, round(s.T, 2))

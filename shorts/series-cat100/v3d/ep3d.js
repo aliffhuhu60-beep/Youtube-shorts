@@ -1,6 +1,6 @@
 // 100 Days: Cat Apocalypse 3D — episode runtime: HUD, title, kinetic captions, fact card, cards, transitions.
 const lerp = (a, b, k) => a + (b - a) * k, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), ease = (x) => { x = clamp(x); return x * x * (3 - 2 * x); }, eOut = (x) => 1 - Math.pow(1 - clamp(x), 3), eIn = (x) => Math.pow(clamp(x), 3), backO = (x) => { x = clamp(x); const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); }, seg = (t, a, b) => clamp((t - a) / (b - a));
-let DUR = [], ST = [], CAPS = [], EP, cats = {}, SETS = {}, HUM = {};
+let DUR = [], ST = [], CAPS = [], NOM = null, VOX = [], EP, cats = {}, SETS = {}, HUM = {};
 const FPSQ = 24;
 document.head.insertAdjacentHTML('beforeend', `<style>
 html,body{margin:0;background:#000;overflow:hidden;width:1080px;height:1920px;font-family:Inter,sans-serif}canvas#c{position:absolute;inset:0;width:1080px;height:1920px}
@@ -27,8 +27,10 @@ function hum(k, id = k, o) { return HUM[id] || (HUM[id] = new Human3(k, o)); }
 function place(set, ...objs) { objs.forEach(o => { const r = o.root || o; if (r.parent !== set.scene) set.scene.add(r); r.visible = true; r.userData.used = FRAME; }); }
 let FRAME = 0;
 // C(set, 'sage', t, {...}) places a family cat in a set and poses it
-function C(set, n, t, o) { const c = cats[n]; place(set, c); return c.set(t, o); }
-function H(set, id, t, o, kind) { const h = hum(kind || id, id); place(set, h); return h.set(t, o); }
+const voxK = (n, t) => { let k = 0; for (const v of VOX) if (v.who === n && t >= v.t && t < v.t + v.d) k = Math.max(k, Math.pow(Math.sin(Math.PI * (t - v.t) / v.d), .45)); return k; };
+function C(set, n, t, o) { const c = cats[n]; place(set, c); const k = voxK(n, TNOW); if (k > .06) o = { ...o, mouth: 'open', mo: .25 + 1.15 * k, headX: (o.headX || 0) - .1 * k }; return c.set(t, o); }
+function H(set, id, t, o, kind) { const h = hum(kind || id, id); place(set, h); const k = voxK(id, TNOW); if (k > .06) o = { ...o, mouth: Math.max(o.mouth || 0, .12 + .55 * k * (.55 + .45 * Math.sin(TNOW * 19))) }; return h.set(t, o); }
+let TNOW = 0;
 function camKeys(K, k) { let i = 0; while (i < K.length - 2 && k > K[i + 1][0]) i++; const a = K[i], b = K[i + 1] || a, e = ease((k - a[0]) / ((b[0] - a[0]) || 1)); return a.slice(1).map((v, j) => lerp(v, b[j + 1], e)); }
 function setCam(v, t, hh = 1, sh = 0, lt = 0) { const [x, y, z, tx, ty, tz, fov = 34, roll = 0] = v, c = FX.cam; const n = (a, b) => (Math.sin(t * a + b) + .5 * Math.sin(t * a * 2.3 + b * 2)) * .012 * hh, q = sh * Math.exp(-lt * 3.4) * .11; c.position.set(x + n(1.1, 0) + q * Math.sin(lt * 58), y + n(1.4, 2) + q * Math.cos(lt * 47), z); c.up.set(0, 1, 0); c.lookAt(tx + n(.9, 4), ty + n(1.2, 5) + q * .6 * Math.sin(lt * 71), tz); c.rotateZ((roll + .25 * hh * Math.sin(t * .8)) * Math.PI / 180); c.fov = fov * 1.24; c.updateProjectionMatrix(); return Math.hypot(x - tx, y - ty, z - tz); }
 function snap(set, fn, cam, o = {}) { FRAME++; fn(); hideUnused(set); const f = setCam(cam, 0, 0); set.upd(1); renderScene(set.scene, { focus: f, aper: .4, ...o }); const c = document.createElement('canvas'); c.width = o.w || 512; c.height = o.h || 512; const s = Math.min(1080, 1920 * c.width / c.height), sh = s * c.height / c.width; c.getContext('2d').drawImage(FX.R.domElement, (1080 - s) / 2, (1920 - sh) / 2, s, sh, 0, 0, c.width, c.height); return c; }
@@ -43,9 +45,9 @@ function run(ep) { EP = ep;
   initEngine($('c')); G('eye', () => new THREE.SphereGeometry(1, 32, 24)); for (const n of ['sage', 'biscuit', 'pickles', 'bean']) cats[n] = new Cat3(n);
   const mk = { crawl: setCrawl, garden: setGarden, shed: setShed, fall: setFall, tunnel: setTunnel, shelter: setShelter, roof: setRoof, boat: setBoat, stage: setStage, ...(ep.sets || {}) };
   const S_ = (n) => SETS[n] || (SETS[n] = mk[n]()); window.SET = S_; if (ep.init) ep.init(S_);
-  window.setup = (d) => { DUR = d.durations; let a = 0; ST = DUR.map(x => (a += x) - x); CAPS = d.caps; };
-  window.renderFrame = (t) => { FRAME++; let i = ST.length - 1; while (i > 0 && t < ST[i]) i--; let sh = ep.shots[i], d = DUR[i], lt = t - ST[i]; if (sh.parts) { let a = 0; for (const p of sh.parts) { const u = Math.min(p.until ?? d, d); if (lt < u || p === sh.parts[sh.parts.length - 1]) { const q = { ...sh, ...p }; delete q.parts; sh = q; lt -= a; d = (p === ep.shots[i].parts.at(-1) ? d : u) - a; break; } a = u; } } const k = clamp(lt / d), s = S_(sh.set), last = i >= ep.shots.length - 2;
-    WIND.value = t; EYEL.value = sh.eye ?? 1; RIM.value.set(sh.rim || '#ffb070'); RIMK.value = sh.rimK ?? .9; const o = { focus: 4, aper: sh.aper ?? 1.1, time: t, vig: sh.vig ?? .55, expo: sh.expo ?? 1 }; const cv = typeof sh.cam === 'function' ? sh.cam(k, lt, t) : camKeys(sh.cam, k); $('sub').innerHTML = '';
+  window.setup = (d) => { DUR = d.durations; let a = 0; ST = DUR.map(x => (a += x) - x); CAPS = d.caps; NOM = d.nominal || DUR; VOX = d.vox || []; };
+  window.renderFrame = (t) => { FRAME++; TNOW = t; let i = ST.length - 1; while (i > 0 && t < ST[i]) i--; let sh = ep.shots[i], d = NOM[i], lt = (t - ST[i]) * NOM[i] / DUR[i]; /* shots are choreographed in nominal seconds and stretched to the voice */ if (sh.parts) { let a = 0; for (const p of sh.parts) { const u = Math.min(p.until ?? d, d); if (lt < u || p === sh.parts[sh.parts.length - 1]) { const q = { ...sh, ...p }; delete q.parts; sh = q; lt -= a; d = (p === ep.shots[i].parts.at(-1) ? d : u) - a; break; } a = u; } } const k = clamp(lt / d), s = S_(sh.set), last = i >= ep.shots.length - 2;
+    WIND.value = t; EYEL.value = sh.eye ?? 1; RIM.value.set(sh.rim || '#ffb070'); RIMK.value = sh.rimK ?? .55; const o = { focus: 4, aper: (sh.aper ?? 1.1) * .62, time: t, vig: sh.vig ?? .55, expo: sh.expo ?? 1 }; const cv = typeof sh.cam === 'function' ? sh.cam(k, lt, t) : camKeys(sh.cam, k); $('sub').innerHTML = '';
     if (!sh.sub) s.upd(t, sh.upd ? sh.upd(lt, k, t) : {}); const r = sh.act(s, t, lt, k, d) || {}; hideUnused(s);
     const f = setCam(cv, t, sh.hand ?? 1, (r.shake ?? 0), r.shakeT ?? 0); o.focus = r.focus ?? sh.focus ?? f; Object.assign(o, r.fx || {}); if (sh.pulse) o.red = .25 + .3 * Math.max(0, Math.sin(lt * 9)); const GN = { tunnel: [.9, .98, 1.14], shed: [.95, 1, 1.12], crawl: [.96, 1, 1.05] }[sh.set]; if (GN) o.gain = GN; if (lt < .09 && i > 0 && sh.cut !== 0) o.expo *= 1 + (.09 - lt) * 5; renderScene(s.scene, o);
     // overlays
