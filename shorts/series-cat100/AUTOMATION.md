@@ -30,6 +30,11 @@ Day 23, 24, 25 dibuat sekali gus atas arahan Aliff (tanpa undian) dan dijadualka
 4. QA: `node shorts/series-cat100/v3d/render.js $E/scene.html at 1.5,4,... $E/qa` (satu bingkai setiap shot/part), betulkan, kemudian render.
 5. Render (24 fps, ~1-2 s sebingkai; jalankan 2 proses serentak dengan julat berbeza di latar belakang): `node shorts/series-cat100/v3d/render.js $E/scene.html frames $E/frames 0 <ceil(jumlah saat*24)>`. Bingkai yang sudah ada dilangkau.
 6. Gabung (kekal 24 fps, jangan guna make_short): `ffmpeg -framerate 24 -i $E/frames/%05d.jpg -i $E/mix.mp3 -c:v libx264 -preset veryfast -crf 20 -maxrate 18M -bufsize 30M -pix_fmt yuv420p -r 24 -c:a aac -b:a 192k -shortest -movflags +faststart $E/final.mp4`.
+   **Semakan 25 Dis (Aliff):** suara narator baharu `--voice am_fenrir --speed 1.08` (menunggu kelulusan Aliff; menggantikan af_heart), garis dakwat pada kucing, leher/lengan zombie bersendi, suara watak.
+   - Skrip: `~1.12+0.4 teks` = laju 1.12 + ruang 0.4 s untuk reaksi watak; `{af_nicole:0.95:ghost} teks {}` = suara watak dalam baris (fx ghost/mask/radio).
+   - `sound.py`: `say('biscuit','yowl', baris, dt, dB)`; jenis: meow ask sad yowl trill growl strain sigh hiss purr nom; `woman`/`shambler`: groan roar scream hum. Ia menulis `vox.json`, dan mulut watak bergerak ikut bunyi. Jalankan sound.py SEBELUM render.
+   - `nominal.txt` = tempoh asal baris yang dipakai koreografi shots.js; episod baharu tidak memerlukannya.
+   - Tangan memegang sesuatu: kira sasaran dari objek (`cat.tailAt`), `ears: 1` untuk tekap telinga. Zombie di belakang ambang: z <= -3.35 supaya pinggang terlindung.
 7. `upload.json` dengan `status: PENDING_UPLOAD` bermaksud episod sudah siap dan sesi lain akan upload: berhenti senyap.
 
 ## Sandaran 03:07 ET (mulai 11 Dis 2026, atas arahan Aliff)
