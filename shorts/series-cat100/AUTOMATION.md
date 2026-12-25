@@ -1,5 +1,8 @@
 # Daily automation — 100 Days: Cat Apocalypse
 
+> **TAHAN (Aliff, 25 Dis 2026):** Day 23, 24, 25 ditarik dari jadual untuk dibaiki. Selagi mana-mana `day23|24|25/upload.json` mempunyai
+> `status: REVISION_HOLD`, SEMUA tugasan berjadual (18:37 ET, 00:13 ET, 03:07 ET) mesti BERHENTI SENYAP: jangan terbitkan `old_video_id`, jangan hasilkan Day 26.
+
 Series rules: `SERIES_PROMPT.md` (this series only). Branch: `claude/cool-goldberg-8xy8t5`.
 Channel: Wondrift (`UCO8v8jQ9nmlJ-igC-THuZdw`), playlist `PLZNG7U0wk7sY`.
 

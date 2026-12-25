@@ -1,1 +1,13 @@
-{"video_id": "vXjxgsQCGXI", "title": "Day 24/100: The Last Photo Was Still Wet 🐱🧟", "uploaded_at": "2026-12-25T08:05:56Z", "privacy": "private", "publish_at": "2026-12-27T05:00:00Z", "publish_at_local": "2026-12-27 00:00 ET / 13:00 MYT", "decided": "no vote: 3-episode batch requested by Aliff 24 Dec 2026", "votes": null, "playlist_added": true}
+{
+ "status": "REVISION_HOLD",
+ "video_id": null,
+ "old_video_id": "vXjxgsQCGXI",
+ "title": "Day 24/100: The Last Photo Was Still Wet 🐱🧟",
+ "privacy": "private",
+ "publish_at": "2026-12-28T05:00:00Z",
+ "publish_at_local": "2026-12-28 00:00 ET / 13:00 MYT (sasaran sahaja, BELUM dijadualkan)",
+ "note": "Aliff 25 Dis: versi lama ditarik dari jadual untuk dibaiki. JANGAN terbitkan old_video_id.",
+ "decided": "no vote: 3-episode batch requested by Aliff 24 Dec 2026",
+ "votes": null,
+ "playlist_added": false
+}
