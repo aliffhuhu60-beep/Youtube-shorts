@@ -34,4 +34,4 @@ if len(sys.argv)>2:
         for e,a,b in segs:
             for j in range(a,b):
                 src=f'/tmp/wide/series-{s}/ep0{e}/frames/{j:05d}.jpg'; assert os.path.getsize(src)>3000,src; os.symlink(src,f'{fd}/{k:06d}.jpg'); k+=1
-    subprocess.run(f'ffmpeg -v error -y -framerate 30 -i {d}/f/%06d.jpg -i {d}/a.wav -map 0:v -map 1:a -c:v libx264 -preset veryfast -crf 20 -maxrate 12M -bufsize 24M -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart {d}/tmp.mp4 && mv {d}/tmp.mp4 {d}/final.mp4',shell=True,check=True)
+    subprocess.run(f'ffmpeg -v error -y -framerate 30 -i {d}/f/%06d.jpg -i {d}/a.wav -map 0:v -map 1:a -c:v libx264 -preset veryfast -crf 20 -maxrate 9M -bufsize 18M -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart {d}/tmp.mp4 && mv {d}/tmp.mp4 {d}/final.mp4',shell=True,check=True)
