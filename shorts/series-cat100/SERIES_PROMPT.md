@@ -19,6 +19,7 @@ Arahan ini HANYA untuk siri 100 Days: Cat Apocalypse di channel Wondrift. Jangan
 3. GAYA VISUAL (3D mulai Day 23, arahan Aliff 24 Dis 2026; Day 1-22 ialah kartun 2D lama)
 - 3D sebenar (three.js, folder v3d/): kucing berbulu tebal, mata berkilat besar, manusia dan Shambler seperti boneka tanah liat/felt. Jangan kembali ke cats.js / world.js (arkib Day 1-22).
 - Watak HANYA melalui v3d/cats3d.js (kucing) dan v3d/people3d.js (woman, shambler, man). Set HANYA melalui v3d/sets3d.js; set baharu ditambah di situ. HUD, tajuk, sari kata, kad dan babak Subscribe dari v3d/ep3d.js.
+- Kucing ada garis luar gelap yang jelas (inkHull dalam cats3d.js); garis mata, mulut dan misai mesti nampak. Leher, bahu dan siku zombie sentiasa bersambung dengan badan.
 - Identiti watak kekal: colander Biscuit, telinga koyak + bandana merah Sage, bulu ungu gelap + beg oren Pickles, loceng emas + kolar biru Bean.
 - Pencahayaan sinematik: satu sumber hangat (matahari terbenam, mentol, tingkap) lawan isian biru/ungu, rim light oren, bayang lembut, depth of field, bloom, vignette. Elak bulu putih terlebih dedah.
 - Watak sentiasa hidup: berkelip, bernafas, ekor dan telinga bergerak. 24 fps.
@@ -44,7 +45,8 @@ Arahan ini HANYA untuk siri 100 Days: Cat Apocalypse di channel Wondrift. Jangan
 - Satu baris skrip = satu shot.
 
 6. SUARA, BUNYI DAN SARI KATA
-- Narator: Kokoro af_heart (--lang en-us --speed 0.92). Nombor disebut sebagai perkataan dan dipaparkan sebagai digit ("spoken || caption"). Baris kad undian dan Subscribe tanpa sari kata ("|| -"). Jeda untuk kesan bunyi: "[pause 1.5] || -".
+- Narator (mulai Day 23, diluluskan Aliff 25 Dis 2026): Kokoro am_fenrir (--lang en-us --speed 1.08), bertenaga; laju setiap baris dengan awalan "~1.12". (Day 1-22: af_heart.)
+- Suara watak: setiap kucing ada suara ngiauan sendiri dan zombie mengerang, melalui say() dalam v3d/sound3d.py; mulut watak bergerak ikut bunyi (vox.json). Nombor disebut sebagai perkataan dan dipaparkan sebagai digit ("spoken || caption"). Baris kad undian dan Subscribe tanpa sari kata ("|| -"). Jeda untuk kesan bunyi: "[pause 1.5] || -".
 - Muzik dan SFX disintesis sendiri dengan tools/sfx_lib.py, satu sound.py setiap episod. Muzik direndahkan di bawah suara, disenyapkan sebelum kejutan, dan jingle ceria untuk babak Subscribe.
 - Sari kata (3D): dilukis dalam ep3d.js, perkataan aktif menyala ikut masa sebenar suara (v3d/align.py -> caps.json). Jangan bakar SRT dalam make_short.
 

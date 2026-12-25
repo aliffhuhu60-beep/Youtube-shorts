@@ -2,6 +2,9 @@
 
 > **TAHAN (Aliff, 25 Dis 2026):** Day 23, 24, 25 ditarik dari jadual untuk dibaiki. Selagi mana-mana `day23|24|25/upload.json` mempunyai
 > `status: REVISION_HOLD`, SEMUA tugasan berjadual (18:37 ET, 00:13 ET, 03:07 ET) mesti BERHENTI SENYAP: jangan terbitkan `old_video_id`, jangan hasilkan Day 26.
+> **DILULUSKAN Aliff 25 Dis:** sesi semakan (session_01LUdMFBSJLnECFfgwctiVSy) akan, sebaik kuota pulih 26 Dis 16:04 MYT dan tanpa bertanya lagi: (1) keluarkan jadual Day 24/25 lama,
+> (2) upload versi baharu private + `publishAt` dari `upload_meta.json` (27, 28, 29 Dis 05:00Z) + playlist, (3) sahkan dengan GET, (4) padam ketiga-tiga `old_video_id`,
+> (5) kemas kini upload.json, tracker dan buang nota TAHAN ini. Jika kuota habis di tengah jalan, sambung selepas set semula berikutnya. Tugasan lain jangan ambil alih.
 
 Series rules: `SERIES_PROMPT.md` (this series only). Branch: `claude/cool-goldberg-8xy8t5`.
 Channel: Wondrift (`UCO8v8jQ9nmlJ-igC-THuZdw`), playlist `PLZNG7U0wk7sY`.
@@ -30,7 +33,7 @@ Day 23, 24, 25 dibuat sekali gus atas arahan Aliff (tanpa undian) dan dijadualka
 4. QA: `node shorts/series-cat100/v3d/render.js $E/scene.html at 1.5,4,... $E/qa` (satu bingkai setiap shot/part), betulkan, kemudian render.
 5. Render (24 fps, ~1-2 s sebingkai; jalankan 2 proses serentak dengan julat berbeza di latar belakang): `node shorts/series-cat100/v3d/render.js $E/scene.html frames $E/frames 0 <ceil(jumlah saat*24)>`. Bingkai yang sudah ada dilangkau.
 6. Gabung (kekal 24 fps, jangan guna make_short): `ffmpeg -framerate 24 -i $E/frames/%05d.jpg -i $E/mix.mp3 -c:v libx264 -preset veryfast -crf 20 -maxrate 18M -bufsize 30M -pix_fmt yuv420p -r 24 -c:a aac -b:a 192k -shortest -movflags +faststart $E/final.mp4`.
-   **Semakan 25 Dis (Aliff):** suara narator baharu `--voice am_fenrir --speed 1.08` (menunggu kelulusan Aliff; menggantikan af_heart), garis dakwat pada kucing, leher/lengan zombie bersendi, suara watak.
+   **Semakan 25 Dis (Aliff):** suara narator baharu `--voice am_fenrir --speed 1.08` (diluluskan Aliff 25 Dis; menggantikan af_heart), garis dakwat pada kucing, leher/lengan zombie bersendi, suara watak.
    - Skrip: `~1.12+0.4 teks` = laju 1.12 + ruang 0.4 s untuk reaksi watak; `{af_nicole:0.95:ghost} teks {}` = suara watak dalam baris (fx ghost/mask/radio).
    - `sound.py`: `say('biscuit','yowl', baris, dt, dB)`; jenis: meow ask sad yowl trill growl strain sigh hiss purr nom; `woman`/`shambler`: groan roar scream hum. Ia menulis `vox.json`, dan mulut watak bergerak ikut bunyi. Jalankan sound.py SEBELUM render.
    - `nominal.txt` = tempoh asal baris yang dipakai koreografi shots.js; episod baharu tidak memerlukannya.
