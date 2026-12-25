@@ -1,0 +1,514 @@
+diff -ruN -x frames -x qa -x '*.mp4' -x __pycache__ /home/claude/youtube-shorts/shorts/series-one-wish/common.js series-one-wish/common.js
+--- /home/claude/youtube-shorts/shorts/series-one-wish/common.js	2026-12-09 21:08:54.921534145 +0800
++++ series-one-wish/common.js	2026-12-25 19:17:53.506906150 +0800
+@@ -3,11 +3,11 @@
+ // Gaya sama seperti Part 1–2 (rujuk SERIES_PROMPT.md). Hanya untuk siri One Wish.
+ const T = THREE, R = Rig, W = World;
+ const renderer = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+-renderer.setPixelRatio(1); renderer.setSize(1080, 1920);
++renderer.setPixelRatio(1); renderer.setSize(1920, 1080);
+ renderer.outputEncoding = T.sRGBEncoding; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.92;
+ renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+ document.body.insertBefore(renderer.domElement, document.body.firstChild);
+-const camera = new T.PerspectiveCamera(50, 1080 / 1920, 0.05, 300);
++const camera = new T.PerspectiveCamera(50, 1920 / 1080, 0.05, 300);
+ 
+ const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+ const ease = x => { x = clamp(x); return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
+@@ -45,9 +45,9 @@
+   const up = camera.up.clone(), right = f.clone().cross(up).normalize(); const u2 = right.clone().cross(f).normalize();
+   for (let i = 0; i < N; i++) { const [a, b, c, s] = dseed[i]; const depth = 0.4 + c * 3.2; const w = depth * 0.62;
+     const x = ((a * w + Math.sin(t * 0.3 + s) * 0.15 + t * 0.02) % w), y = (((b * w * 1.8 + t * 0.05 + Math.cos(t * 0.4 + s) * 0.1) % (w * 1.8)) + w * 1.8) % (w * 1.8) - w * 0.9;
+-    const p = camera.position.clone().addScaledVector(f, depth).addScaledVector(right, x).addScaledVector(u2, y); dpos.set([p.x, p.y, p.z], i * 3); }
++    const p = camera.position.clone().addScaledVector(f, depth).addScaledVector(right, x * 3).addScaledVector(u2, y); dpos.set([p.x, p.y, p.z], i * 3); }
+   dg.attributes.position.needsUpdate = true;
+-  for (let i = 0; i < 18; i++) { const [a, b, c, s] = dseed[i]; const depth = 1.2 + c * 2; const p = camera.position.clone().addScaledVector(f, depth).addScaledVector(right, a * depth * 0.55 + Math.sin(t * 0.2 + s) * 0.1).addScaledVector(u2, b * depth * 0.9); bpos.set([p.x, p.y, p.z], i * 3); }
++  for (let i = 0; i < 18; i++) { const [a, b, c, s] = dseed[i]; const depth = 1.2 + c * 2; const p = camera.position.clone().addScaledVector(f, depth).addScaledVector(right, a * depth * 1.7 + Math.sin(t * 0.2 + s) * 0.1).addScaledVector(u2, b * depth * 0.9); bpos.set([p.x, p.y, p.z], i * 3); }
+   bg.attributes.position.needsUpdate = true;
+ }
+ 
+@@ -80,7 +80,7 @@
+   const key = new T.DirectionalLight('#fff1d6', 0.9); key.position.set(-3, 4, 5); s.add(key); s.userData.key = key;
+   s.add(paper); s.userData.paper = paper; return s;
+ }
+-function paperCam(lt, d, t, push = 0.2) { const k = lt / d; cam(V(Math.sin(t * 0.5) * 0.02, Math.sin(t * 0.7) * 0.01, lerp(1.75, 1.75 - push, ease(k))), V(0, 0, 0), 42, { shake: 0.003, t }); }
++function paperCam(lt, d, t, push = 0.2) { const k = lt / d; cam(V(Math.sin(t * 0.5) * 0.02, Math.sin(t * 0.7) * 0.01, lerp(2.05, 2.05 - push, ease(k))), V(0, -0.13, 0), 42, { shake: 0.003, t }); }
+ // classic hook: dive down the well with swirling wish papers
+ function diveShot(s, lt, d, t, o = {}) {
+   const k = lt / d; s.userData.hand.visible = false;
+diff -ruN -x frames -x qa -x '*.mp4' -x __pycache__ /home/claude/youtube-shorts/shorts/series-one-wish/ep01/scene.html series-one-wish/ep01/scene.html
+--- /home/claude/youtube-shorts/shorts/series-one-wish/ep01/scene.html	2026-12-09 20:36:56.225219855 +0800
++++ series-one-wish/ep01/scene.html	2026-12-25 19:17:53.507867939 +0800
+@@ -2,7 +2,7 @@
+ <html><head><meta charset="utf-8">
+ <style>
+ @font-face { font-family: Nunito; font-weight: 900; src: url(../lib/nunito-latin-900-normal.woff2) format('woff2'); }
+-html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #000; font-family: Nunito; }
++html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #000; font-family: Nunito; }
+ canvas { position: absolute; left: 0; top: 0; }
+ #vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 46%, rgba(0,0,0,0) 52%, rgba(0,0,0,0.5) 100%); }
+ #warm { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light; background: linear-gradient(180deg, rgba(255,200,130,0.16), rgba(255,140,90,0.06)); }
+@@ -21,7 +21,7 @@
+ </style></head>
+ <body>
+ <div id="vig"></div><div id="warm"></div>
+-<div id="title">ONE WISH · <b>PART 1</b></div>
++<div id="title">ONE WISH · <b>THE FULL STORY</b></div>
+ <div id="cap"></div>
+ <div id="flash"></div>
+ <div id="end"><div id="note"><div class="a">ONE WISH</div><div class="b">PART 2</div><div class="c">next: 9 hours left</div><div id="stamp">SUBSCRIBE</div></div></div>
+@@ -31,11 +31,11 @@
+ <script>
+ const T = THREE, R = Rig, W = World;
+ const renderer = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+-renderer.setPixelRatio(1); renderer.setSize(1080, 1920);
++renderer.setPixelRatio(1); renderer.setSize(1920, 1080);
+ renderer.outputEncoding = T.sRGBEncoding; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.92;
+ renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+ document.body.insertBefore(renderer.domElement, document.body.firstChild);
+-const camera = new T.PerspectiveCamera(50, 1080 / 1920, 0.05, 300);
++const camera = new T.PerspectiveCamera(50, 1920 / 1080, 0.05, 300);
+ 
+ const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+ const ease = x => { x = clamp(x); return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
+@@ -72,9 +72,9 @@
+   const up = camera.up.clone(), right = f.clone().cross(up).normalize(); const u2 = right.clone().cross(f).normalize();
+   for (let i = 0; i < N; i++) { const [a, b, c, s] = dseed[i]; const depth = 0.4 + c * 3.2; const w = depth * 0.62;
+     const x = ((a * w + Math.sin(t * 0.3 + s) * 0.15 + t * 0.02) % w), y = (((b * w * 1.8 + t * 0.05 + Math.cos(t * 0.4 + s) * 0.1) % (w * 1.8)) + w * 1.8) % (w * 1.8) - w * 0.9;
+-    const p = camera.position.clone().addScaledVector(f, depth).addScaledVector(right, x).addScaledVector(u2, y); dpos.set([p.x, p.y, p.z], i * 3); }
++    const p = camera.position.clone().addScaledVector(f, depth).addScaledVector(right, x * 3).addScaledVector(u2, y); dpos.set([p.x, p.y, p.z], i * 3); }
+   dg.attributes.position.needsUpdate = true;
+-  for (let i = 0; i < 18; i++) { const [a, b, c, s] = dseed[i]; const depth = 1.2 + c * 2; const p = camera.position.clone().addScaledVector(f, depth).addScaledVector(right, a * depth * 0.55 + Math.sin(t * 0.2 + s) * 0.1).addScaledVector(u2, b * depth * 0.9); bpos.set([p.x, p.y, p.z], i * 3); }
++  for (let i = 0; i < 18; i++) { const [a, b, c, s] = dseed[i]; const depth = 1.2 + c * 2; const p = camera.position.clone().addScaledVector(f, depth).addScaledVector(right, a * depth * 1.7 + Math.sin(t * 0.2 + s) * 0.1).addScaledVector(u2, b * depth * 0.9); bpos.set([p.x, p.y, p.z], i * 3); }
+   bg.attributes.position.needsUpdate = true;
+ }
+ 
+@@ -292,4 +292,4 @@
+ };
+ window.TOTAL = () => TOTAL;
+ </script>
+-</body></html>
++<style>#cap{top:880px!important;font-size:88px!important}#stamp{top:112%!important}#title{top:60px!important}</style></body></html>
+diff -ruN -x frames -x qa -x '*.mp4' -x __pycache__ /home/claude/youtube-shorts/shorts/series-one-wish/ep02/scene.html series-one-wish/ep02/scene.html
+--- /home/claude/youtube-shorts/shorts/series-one-wish/ep02/scene.html	2026-12-09 20:36:56.293219859 +0800
++++ series-one-wish/ep02/scene.html	2026-12-25 19:17:53.508082379 +0800
+@@ -2,7 +2,7 @@
+ <html><head><meta charset="utf-8">
+ <style>
+ @font-face { font-family: Nunito; font-weight: 900; src: url(../lib/nunito-latin-900-normal.woff2) format('woff2'); }
+-html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #000; font-family: Nunito; }
++html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #000; font-family: Nunito; }
+ canvas { position: absolute; left: 0; top: 0; }
+ #vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 46%, rgba(0,0,0,0) 52%, rgba(0,0,0,0.5) 100%); }
+ #warm { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light; background: linear-gradient(180deg, rgba(255,200,130,0.16), rgba(255,140,90,0.06)); }
+@@ -33,11 +33,11 @@
+ <script>
+ const T = THREE, R = Rig, W = World;
+ const renderer = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+-renderer.setPixelRatio(1); renderer.setSize(1080, 1920);
++renderer.setPixelRatio(1); renderer.setSize(1920, 1080);
+ renderer.outputEncoding = T.sRGBEncoding; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.92;
+ renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+ document.body.insertBefore(renderer.domElement, document.body.firstChild);
+-const camera = new T.PerspectiveCamera(50, 1080 / 1920, 0.05, 300);
++const camera = new T.PerspectiveCamera(50, 1920 / 1080, 0.05, 300);
+ 
+ const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+ const ease = x => { x = clamp(x); return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
+@@ -74,9 +74,9 @@
+   const up = camera.up.clone(), right = f.clone().cross(up).normalize(); const u2 = right.clone().cross(f).normalize();
+   for (let i = 0; i < N; i++) { const [a, b, c, s] = dseed[i]; const depth = 0.4 + c * 3.2; const w = depth * 0.62;
+     const x = ((a * w + Math.sin(t * 0.3 + s) * 0.15 + t * 0.02) % w), y = (((b * w * 1.8 + t * 0.05 + Math.cos(t * 0.4 + s) * 0.1) % (w * 1.8)) + w * 1.8) % (w * 1.8) - w * 0.9;
+-    const p = camera.position.clone().addScaledVector(f, depth).addScaledVector(right, x).addScaledVector(u2, y); dpos.set([p.x, p.y, p.z], i * 3); }
++    const p = camera.position.clone().addScaledVector(f, depth).addScaledVector(right, x * 3).addScaledVector(u2, y); dpos.set([p.x, p.y, p.z], i * 3); }
+   dg.attributes.position.needsUpdate = true;
+-  for (let i = 0; i < 18; i++) { const [a, b, c, s] = dseed[i]; const depth = 1.2 + c * 2; const p = camera.position.clone().addScaledVector(f, depth).addScaledVector(right, a * depth * 0.55 + Math.sin(t * 0.2 + s) * 0.1).addScaledVector(u2, b * depth * 0.9); bpos.set([p.x, p.y, p.z], i * 3); }
++  for (let i = 0; i < 18; i++) { const [a, b, c, s] = dseed[i]; const depth = 1.2 + c * 2; const p = camera.position.clone().addScaledVector(f, depth).addScaledVector(right, a * depth * 1.7 + Math.sin(t * 0.2 + s) * 0.1).addScaledVector(u2, b * depth * 0.9); bpos.set([p.x, p.y, p.z], i * 3); }
+   bg.attributes.position.needsUpdate = true;
+ }
+ 
+@@ -278,4 +278,4 @@
+ };
+ window.TOTAL = () => TOTAL;
+ </script>
+-</body></html>
++<style>#cap{top:880px!important;font-size:88px!important}#stamp{top:112%!important}#title{top:60px!important}#title{display:none!important}</style></body></html>
+diff -ruN -x frames -x qa -x '*.mp4' -x __pycache__ /home/claude/youtube-shorts/shorts/series-one-wish/ep03/scene.html series-one-wish/ep03/scene.html
+--- /home/claude/youtube-shorts/shorts/series-one-wish/ep03/scene.html	2026-12-09 21:08:54.925333909 +0800
++++ series-one-wish/ep03/scene.html	2026-12-25 19:17:53.508229962 +0800
+@@ -2,7 +2,7 @@
+ <html><head><meta charset="utf-8">
+ <style>
+ @font-face { font-family: Nunito; font-weight: 900; src: url(../lib/nunito-latin-900-normal.woff2) format('woff2'); }
+-html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #000; font-family: Nunito; }
++html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #000; font-family: Nunito; }
+ canvas { position: absolute; left: 0; top: 0; }
+ #vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 46%, rgba(0,0,0,0) 52%, rgba(0,0,0,0.5) 100%); }
+ #warm { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light; background: linear-gradient(180deg, rgba(255,200,130,0.16), rgba(255,140,90,0.06)); }
+@@ -148,4 +148,4 @@
+ }
+ 
+ </script>
+-</body></html>
++<style>#cap{top:880px!important;font-size:88px!important}#stamp{top:112%!important}#title{top:60px!important}#title{display:none!important}</style></body></html>
+diff -ruN -x frames -x qa -x '*.mp4' -x __pycache__ /home/claude/youtube-shorts/shorts/series-one-wish/ep04/scene.html series-one-wish/ep04/scene.html
+--- /home/claude/youtube-shorts/shorts/series-one-wish/ep04/scene.html	2026-12-09 21:08:54.933333909 +0800
++++ series-one-wish/ep04/scene.html	2026-12-25 19:17:53.508364460 +0800
+@@ -2,7 +2,7 @@
+ <html><head><meta charset="utf-8">
+ <style>
+ @font-face { font-family: Nunito; font-weight: 900; src: url(../lib/nunito-latin-900-normal.woff2) format('woff2'); }
+-html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #000; font-family: Nunito; }
++html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #000; font-family: Nunito; }
+ canvas { position: absolute; left: 0; top: 0; }
+ #vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 46%, rgba(0,0,0,0) 52%, rgba(0,0,0,0.5) 100%); }
+ #warm { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light; background: linear-gradient(180deg, rgba(255,200,130,0.16), rgba(255,140,90,0.06)); }
+@@ -133,4 +133,4 @@
+ }
+ 
+ </script>
+-</body></html>
++<style>#cap{top:880px!important;font-size:88px!important}#stamp{top:112%!important}#title{top:60px!important}#title{display:none!important}</style></body></html>
+diff -ruN -x frames -x qa -x '*.mp4' -x __pycache__ /home/claude/youtube-shorts/shorts/series-one-wish/ep05/scene.html series-one-wish/ep05/scene.html
+--- /home/claude/youtube-shorts/shorts/series-one-wish/ep05/scene.html	2026-12-09 21:08:54.941333909 +0800
++++ series-one-wish/ep05/scene.html	2026-12-25 19:17:53.508522469 +0800
+@@ -2,7 +2,7 @@
+ <html><head><meta charset="utf-8">
+ <style>
+ @font-face { font-family: Nunito; font-weight: 900; src: url(../lib/nunito-latin-900-normal.woff2) format('woff2'); }
+-html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #000; font-family: Nunito; }
++html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #000; font-family: Nunito; }
+ canvas { position: absolute; left: 0; top: 0; }
+ #vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 46%, rgba(0,0,0,0) 52%, rgba(0,0,0,0.5) 100%); }
+ #warm { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light; background: linear-gradient(180deg, rgba(255,200,130,0.16), rgba(255,140,90,0.06)); }
+@@ -89,7 +89,7 @@
+       cam(V(lerp(-3, 1, k), lerp(11, 12.5, k), lerp(14, 15, k)), V(0, 0.8, 1.2), 42, { shake: 0.003, t }); return s; },
+     // 3 even the horse
+     (lt, d, t) => { const s = night(), u = s.userData, k = lt / d; crowd(s, t); const hp = u.horse.userData.head.getWorldPosition(new T.Vector3());
+-      u.folk[5].visible = false; cam(V(lerp(-4.6, -4.9, k), 2.4, lerp(5.6, 5.2, k)), hp, 44, { shake: 0.004, t }); return s; },
++      u.folk[5].visible = false; cam(V(lerp(-7.4, -7.0, k), 2.5, lerp(7.6, 7.2, k)), hp, 40, { shake: 0.004, t }); return s; },
+     // 4 Dalton brought snacks
+     (lt, d, t) => { const s = night(), u = s.userData, k = lt / d; crowd(s, t, { dalton: { expr: 'smile', armR: [-1.1, 0, 0.1] } }); const h = headPos(u.dalton);
+       cam(front(h, u.dalton.rotation.y, lerp(3.8, 3.4, k), -1.0, 0.1), h.clone().add(V(0.2, -0.5, 0)), 46, { shake: 0.004, t }); return s; },
+@@ -153,4 +153,4 @@
+ }
+ 
+ </script>
+-</body></html>
++<style>#cap{top:880px!important;font-size:88px!important}#stamp{top:112%!important}#title{top:60px!important}#title{display:none!important}</style></body></html>
+diff -ruN -x frames -x qa -x '*.mp4' -x __pycache__ /home/claude/youtube-shorts/shorts/series-one-wish/render.js series-one-wish/render.js
+--- /home/claude/youtube-shorts/shorts/series-one-wish/render.js	2026-12-09 21:08:54.945333910 +0800
++++ series-one-wish/render.js	2026-12-25 19:13:07.020366203 +0800
+@@ -11,7 +11,7 @@
+   const lines = fs.readFileSync(path.join(dir, 'script.txt'), 'utf8').split('\n').filter(l => l.trim());
+   const total = durations.reduce((a, b) => a + b, 0) + 2.2;
+   const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files'] });
+-  const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
++  const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
+   page.on('pageerror', e => { console.error('PAGE ERROR', e.message); process.exitCode = 2; });
+   page.on('console', m => { if (m.type() === 'error') console.error('console:', m.text()); });
+   await page.goto('file://' + path.join(dir, 'scene.html'));
+diff -ruN -x frames -x qa -x '*.mp4' -x __pycache__ /home/claude/youtube-shorts/shorts/series-one-wish/world.js series-one-wish/world.js
+--- /home/claude/youtube-shorts/shorts/series-one-wish/world.js	2026-12-09 20:36:56.306824050 +0800
++++ series-one-wish/world.js	2026-12-25 19:17:53.506327727 +0800
+@@ -33,7 +33,7 @@
+       g.fillStyle = bg; g.fillRect(0, 0, w, h);
+       g.strokeStyle = border; g.lineWidth = 14; g.strokeRect(7, 7, w - 14, h - 14);
+       g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle';
+-      lines.forEach((l, i) => { g.font = `900 ${l.s}px Nunito`; g.fillText(l.t, w / 2, h * (i + 1) / (lines.length + 1)); });
++      lines.forEach((l, i) => { g.font = `900 ${l.s}px Nunito`; const mw = g.measureText(l.t).width, lim = w * 0.88; if (mw > lim) g.font = `900 ${Math.floor(l.s * lim / mw)}px Nunito`; g.fillText(l.t, w / 2, h * (i + 1) / (lines.length + 1)); });
+     });
+   }
+ 
+@@ -174,7 +174,7 @@
+     const clock = new T.Group(); clock.position.set(0, 1.08, 0.05); ns.add(clock);
+     clock.add(mesh(sbox(0.62, 0.34, 0.26, 0.06), mat('#22252b'), 0, 0, 0));
+     const face = new T.Mesh(new T.PlaneGeometry(0.52, 0.24), new T.MeshBasicMaterial({ map: clockTex })); face.position.z = 0.135; clock.add(face);
+-    const drawClock = (txt) => { const g = clockCv.getContext('2d'); g.fillStyle = '#0b0c10'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#ff3b30'; g.font = '900 78px Nunito'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = '#ff3b30'; g.shadowBlur = 14; g.fillText(txt, 128, 68); clockTex.needsUpdate = true; };
++    const drawClock = (txt) => { const g = clockCv.getContext('2d'); g.fillStyle = '#0b0c10'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#ff3b30'; g.font = '900 78px Nunito'; { const mw = g.measureText(txt).width; if (mw > 226) g.font = `900 ${Math.floor(78 * 226 / mw)}px Nunito`; } g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = '#ff3b30'; g.shadowBlur = 14; g.fillText(txt, 128, 68); clockTex.needsUpdate = true; };
+     drawClock('7:58');
+     // desk with lamp (front-left)
+     const desk = new T.Group(); desk.position.set(-2.2, 0, 1.2); desk.rotation.y = Math.PI / 2; room.add(desk);
+diff -ruN -x frames -x qa -x '*.mp4' -x __pycache__ /home/claude/youtube-shorts/shorts/series-no-mirrors/engine.js series-no-mirrors/engine.js
+--- /home/claude/youtube-shorts/shorts/series-no-mirrors/engine.js	2026-12-20 13:30:19.545989604 +0800
++++ series-no-mirrors/engine.js	2026-12-25 19:13:07.024729068 +0800
+@@ -2,7 +2,7 @@
+ // camera helper, captions with highlighted words, title, name tags, black "phone mirror" beat, end card.
+ // Each epNN/scene.html defines window.EP = { build(S), shots: [fn(lt, d, t) -> scene] } and loads this file.
+ const T = THREE, R = Rig, W = World;
+-const WD = 1080, HT = 1920;
++const WD = 1920, HT = 1080;
+ const renderer = new T.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true, stencil: true });
+ renderer.setPixelRatio(1); renderer.setSize(WD, HT);
+ renderer.outputEncoding = T.LinearEncoding; renderer.toneMapping = T.NoToneMapping; // tone map + sRGB happen in the composite
+@@ -123,7 +123,7 @@
+   const f = new T.Vector3(); camera.getWorldDirection(f); const up = camera.up.clone(), right = f.clone().cross(up).normalize(), u2 = right.clone().cross(f).normalize();
+   for (let i = 0; i < N; i++) { const [a, b, c, s] = dseed[i]; const depth = 0.4 + c * 3.4, w = depth * 0.62;
+     const x = ((a * w + Math.sin(t * 0.3 + s) * 0.15 + t * 0.015) % w), y = (((b * w * 1.8 - t * 0.04 + Math.cos(t * 0.4 + s) * 0.1) % (w * 1.8)) + w * 1.8) % (w * 1.8) - w * 0.9;
+-    const p = camera.position.clone().addScaledVector(f, depth).addScaledVector(right, x).addScaledVector(u2, y); dpos.set([p.x, p.y, p.z], i * 3); }
++    const p = camera.position.clone().addScaledVector(f, depth).addScaledVector(right, x * 3).addScaledVector(u2, y); dpos.set([p.x, p.y, p.z], i * 3); }
+   dg.attributes.position.needsUpdate = true;
+ }
+ 
+diff -ruN -x frames -x qa -x '*.mp4' -x __pycache__ /home/claude/youtube-shorts/shorts/series-no-mirrors/ep01/scene.html series-no-mirrors/ep01/scene.html
+--- /home/claude/youtube-shorts/shorts/series-no-mirrors/ep01/scene.html	2026-12-15 22:21:43.051601939 +0800
++++ series-no-mirrors/ep01/scene.html	2026-12-25 19:13:07.025583814 +0800
+@@ -2,7 +2,7 @@
+ <html><head><meta charset="utf-8">
+ <style>
+ @font-face { font-family: Nunito; font-weight: 900; src: url(../lib/nunito-latin-900-normal.woff2) format('woff2'); }
+-html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #000; font-family: Nunito; }
++html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #000; font-family: Nunito; }
+ canvas { position: absolute; left: 0; top: 0; }
+ #flash { position: absolute; inset: 0; background: #eaf3ff; opacity: 0; }
+ #cap { position: absolute; left: 50%; top: 1230px; transform: translateX(-50%); text-align: center; font-weight: 900; font-size: 100px; color: #fff; white-space: nowrap;
+@@ -18,7 +18,7 @@
+ #stamp.on { border-color: #4fd38a; color: #4fd38a; }
+ </style></head>
+ <body>
+-<div id="title">NO MIRRORS ALLOWED · <b>PART 1</b></div>
++<div id="title">NO MIRRORS ALLOWED · <b>THE FULL STORY</b></div>
+ <div id="tag">ARLO · 12</div>
+ <div id="cap"></div>
+ <div id="flash"></div>
+@@ -321,4 +321,4 @@
+   return s;
+ });
+ </script>
+-</body></html>
++<style>#cap{top:905px!important;font-size:76px!important;-webkit-text-stroke-width:7px!important}#title{top:64px!important}#tag{top:150px!important}#end .b{font-size:120px!important}#end .c{font-size:42px!important}#stamp{top:900px!important;font-size:64px!important;border-width:8px!important}</style></body></html>
+diff -ruN -x frames -x qa -x '*.mp4' -x __pycache__ /home/claude/youtube-shorts/shorts/series-no-mirrors/ep02/scene.html series-no-mirrors/ep02/scene.html
+--- /home/claude/youtube-shorts/shorts/series-no-mirrors/ep02/scene.html	2026-12-18 15:16:13.845953260 +0800
++++ series-no-mirrors/ep02/scene.html	2026-12-25 19:13:07.025252836 +0800
+@@ -2,7 +2,7 @@
+ <html><head><meta charset="utf-8">
+ <style>
+ @font-face { font-family: Nunito; font-weight: 900; src: url(../lib/nunito-latin-900-normal.woff2) format('woff2'); }
+-html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #000; font-family: Nunito; }
++html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #000; font-family: Nunito; }
+ canvas { position: absolute; left: 0; top: 0; }
+ #flash { position: absolute; inset: 0; background: #eaf3ff; opacity: 0; }
+ #cap { position: absolute; left: 50%; top: 1230px; transform: translateX(-50%); text-align: center; font-weight: 900; font-size: 100px; color: #fff; white-space: nowrap;
+@@ -29,4 +29,4 @@
+ <script src="../engine.js"></script>
+ <script src="../common.js"></script>
+ <script src="shots.js"></script>
+-</body></html>
++<style>#cap{top:905px!important;font-size:76px!important;-webkit-text-stroke-width:7px!important}#title{top:64px!important}#tag{top:150px!important}#end .b{font-size:120px!important}#end .c{font-size:42px!important}#stamp{top:900px!important;font-size:64px!important;border-width:8px!important}#title{display:none!important}</style></body></html>
+diff -ruN -x frames -x qa -x '*.mp4' -x __pycache__ /home/claude/youtube-shorts/shorts/series-no-mirrors/ep03/scene.html series-no-mirrors/ep03/scene.html
+--- /home/claude/youtube-shorts/shorts/series-no-mirrors/ep03/scene.html	2026-12-18 15:16:13.846016585 +0800
++++ series-no-mirrors/ep03/scene.html	2026-12-25 19:13:07.024944252 +0800
+@@ -2,7 +2,7 @@
+ <html><head><meta charset="utf-8">
+ <style>
+ @font-face { font-family: Nunito; font-weight: 900; src: url(../lib/nunito-latin-900-normal.woff2) format('woff2'); }
+-html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #000; font-family: Nunito; }
++html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #000; font-family: Nunito; }
+ canvas { position: absolute; left: 0; top: 0; }
+ #flash { position: absolute; inset: 0; background: #eaf3ff; opacity: 0; }
+ #cap { position: absolute; left: 50%; top: 1230px; transform: translateX(-50%); text-align: center; font-weight: 900; font-size: 100px; color: #fff; white-space: nowrap;
+@@ -29,4 +29,4 @@
+ <script src="../engine.js"></script>
+ <script src="../common.js"></script>
+ <script src="shots.js"></script>
+-</body></html>
++<style>#cap{top:905px!important;font-size:76px!important;-webkit-text-stroke-width:7px!important}#title{top:64px!important}#tag{top:150px!important}#end .b{font-size:120px!important}#end .c{font-size:42px!important}#stamp{top:900px!important;font-size:64px!important;border-width:8px!important}#title{display:none!important}</style></body></html>
+diff -ruN -x frames -x qa -x '*.mp4' -x __pycache__ /home/claude/youtube-shorts/shorts/series-no-mirrors/ep04/scene.html series-no-mirrors/ep04/scene.html
+--- /home/claude/youtube-shorts/shorts/series-no-mirrors/ep04/scene.html	2026-12-20 13:29:38.713459125 +0800
++++ series-no-mirrors/ep04/scene.html	2026-12-25 19:13:07.025146425 +0800
+@@ -2,7 +2,7 @@
+ <html><head><meta charset="utf-8">
+ <style>
+ @font-face { font-family: Nunito; font-weight: 900; src: url(../lib/nunito-latin-900-normal.woff2) format('woff2'); }
+-html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #000; font-family: Nunito; }
++html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #000; font-family: Nunito; }
+ canvas { position: absolute; left: 0; top: 0; }
+ #flash { position: absolute; inset: 0; background: #eaf3ff; opacity: 0; }
+ #cap { position: absolute; left: 50%; top: 1230px; transform: translateX(-50%); text-align: center; font-weight: 900; font-size: 100px; color: #fff; white-space: nowrap;
+@@ -29,4 +29,4 @@
+ <script src="../engine.js"></script>
+ <script src="../common.js"></script>
+ <script src="shots.js"></script>
+-</body></html>
++<style>#cap{top:905px!important;font-size:76px!important;-webkit-text-stroke-width:7px!important}#title{top:64px!important}#tag{top:150px!important}#end .b{font-size:120px!important}#end .c{font-size:42px!important}#stamp{top:900px!important;font-size:64px!important;border-width:8px!important}#title{display:none!important}</style></body></html>
+diff -ruN -x frames -x qa -x '*.mp4' -x __pycache__ /home/claude/youtube-shorts/shorts/series-no-mirrors/ep05/scene.html series-no-mirrors/ep05/scene.html
+--- /home/claude/youtube-shorts/shorts/series-no-mirrors/ep05/scene.html	2026-12-20 13:33:44.117405296 +0800
++++ series-no-mirrors/ep05/scene.html	2026-12-25 19:17:53.507628002 +0800
+@@ -2,7 +2,7 @@
+ <html><head><meta charset="utf-8">
+ <style>
+ @font-face { font-family: Nunito; font-weight: 900; src: url(../lib/nunito-latin-900-normal.woff2) format('woff2'); }
+-html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #000; font-family: Nunito; }
++html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #000; font-family: Nunito; }
+ canvas { position: absolute; left: 0; top: 0; }
+ #flash { position: absolute; inset: 0; background: #eaf3ff; opacity: 0; }
+ #cap { position: absolute; left: 50%; top: 1230px; transform: translateX(-50%); text-align: center; font-weight: 900; font-size: 100px; color: #fff; white-space: nowrap;
+@@ -22,11 +22,11 @@
+ <div id="tag">MIDNIGHT</div>
+ <div id="cap"></div>
+ <div id="flash"></div>
+-<div id="end"><div class="a">NO MIRRORS ALLOWED</div><div class="b">THE END?</div><div class="c">Rewatch Part 1.<br>Did you spot Grandpa? 👀</div><div id="stamp">SUBSCRIBE</div></div>
++<div id="end"><div class="a">NO MIRRORS ALLOWED</div><div class="b">THE END?</div><div class="c">Watch it again.<br>Did you spot Grandpa? 👀</div><div id="stamp">SUBSCRIBE</div></div>
+ <script src="../lib/three.min.js"></script>
+ <script src="../rig.js"></script>
+ <script src="../world.js"></script>
+ <script src="../engine.js"></script>
+ <script src="../common.js"></script>
+ <script src="shots.js"></script>
+-</body></html>
++<style>#cap{top:905px!important;font-size:76px!important;-webkit-text-stroke-width:7px!important}#title{top:64px!important}#tag{top:150px!important}#end .b{font-size:120px!important}#end .c{font-size:42px!important}#stamp{top:900px!important;font-size:64px!important;border-width:8px!important}#title{display:none!important}</style></body></html>
+diff -ruN -x frames -x qa -x '*.mp4' -x __pycache__ /home/claude/youtube-shorts/shorts/series-no-mirrors/render.js series-no-mirrors/render.js
+--- /home/claude/youtube-shorts/shorts/series-no-mirrors/render.js	2026-12-15 21:55:13.740226245 +0800
++++ series-no-mirrors/render.js	2026-12-25 19:13:07.024075897 +0800
+@@ -13,7 +13,7 @@
+   const gaps = fs.readFileSync(path.join(dir, 'script.txt'), 'utf8').split('\n').filter(l => l.trim()).map(l => { const m = l.match(/gap=([\d.]+)/); return m ? Number(m[1]) : 0.15; });
+   meta.forEach((m, i) => { m.gap = gaps[i]; if (m.caption === '-') m.caption = ''; });
+   const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files'] });
+-  const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
++  const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
+   page.on('pageerror', e => { console.error('PAGE ERROR', e.message); process.exitCode = 2; });
+   page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') console.error('console:', m.text().slice(0, 300)); });
+   await page.goto('file://' + path.join(dir, 'scene.html'));
+diff -ruN -x frames -x qa -x '*.mp4' -x __pycache__ /home/claude/youtube-shorts/shorts/series-last-player/engine.js series-last-player/engine.js
+--- /home/claude/youtube-shorts/shorts/series-last-player/engine.js	2026-12-25 01:50:57.458915811 +0800
++++ series-last-player/engine.js	2026-12-25 19:13:07.031469716 +0800
+@@ -2,7 +2,7 @@
+ // camera helper, captions with highlighted words, title, name tags, black "chat message" beat, end card. Game HUD lives in hud.js.
+ // Each epNN/scene.html defines window.EP = { build(S), shots: [fn(lt, d, t) -> scene] } and loads this file.
+ const T = THREE, R = Rig, W = World;
+-const WD = 1080, HT = 1920;
++const WD = 1920, HT = 1080;
+ const renderer = new T.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true, stencil: true });
+ renderer.setPixelRatio(1); renderer.setSize(WD, HT);
+ renderer.outputEncoding = T.LinearEncoding; renderer.toneMapping = T.NoToneMapping; // tone map + sRGB happen in the composite
+@@ -123,7 +123,7 @@
+   const f = new T.Vector3(); camera.getWorldDirection(f); const up = camera.up.clone(), right = f.clone().cross(up).normalize(), u2 = right.clone().cross(f).normalize();
+   for (let i = 0; i < N; i++) { const [a, b, c, s] = dseed[i]; const depth = 0.4 + c * 3.4, w = depth * 0.62;
+     const x = ((a * w + Math.sin(t * 0.3 + s) * 0.15 + t * 0.015) % w), y = (((b * w * 1.8 - t * 0.04 + Math.cos(t * 0.4 + s) * 0.1) % (w * 1.8)) + w * 1.8) % (w * 1.8) - w * 0.9;
+-    const p = camera.position.clone().addScaledVector(f, depth).addScaledVector(right, x).addScaledVector(u2, y); dpos.set([p.x, p.y, p.z], i * 3); }
++    const p = camera.position.clone().addScaledVector(f, depth).addScaledVector(right, x * 3).addScaledVector(u2, y); dpos.set([p.x, p.y, p.z], i * 3); }
+   dg.attributes.position.needsUpdate = true;
+ }
+ 
+diff -ruN -x frames -x qa -x '*.mp4' -x __pycache__ /home/claude/youtube-shorts/shorts/series-last-player/ep01/scene.html series-last-player/ep01/scene.html
+--- /home/claude/youtube-shorts/shorts/series-last-player/ep01/scene.html	2026-12-24 21:03:59.261270147 +0800
++++ series-last-player/ep01/scene.html	2026-12-25 19:17:53.508869822 +0800
+@@ -2,7 +2,7 @@
+ <html><head><meta charset="utf-8">
+ <style>
+ @font-face { font-family: Nunito; font-weight: 900; src: url(../lib/nunito-latin-900-normal.woff2) format('woff2'); }
+-html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #000; font-family: Nunito; }
++html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #000; font-family: Nunito; }
+ canvas { position: absolute; left: 0; top: 0; }
+ #flash { position: absolute; inset: 0; background: #eaf3ff; opacity: 0; }
+ #cap { position: absolute; left: 50%; top: 1310px; transform: translateX(-50%); text-align: center; font-weight: 900; font-size: 100px; color: #fff; white-space: nowrap;
+@@ -18,7 +18,7 @@
+ #stamp.on { border-color: #4fd38a; color: #4fd38a; }
+ </style></head>
+ <body>
+-<div id="title">THE LAST PLAYER ONLINE · <b>PART 1</b></div>
++<div id="title">THE LAST PLAYER ONLINE · <b>THE FULL STORY</b></div>
+ <div id="tag"></div>
+ <div id="cap"></div>
+ <div id="flash"></div>
+@@ -30,4 +30,4 @@
+ <script src="../engine.js"></script>
+ <script src="../hud.js"></script>
+ <script src="shots.js"></script>
+-</body></html>
++<style>#cap{top:905px!important;font-size:76px!important;-webkit-text-stroke-width:7px!important}#title{top:150px!important}#tag{top:150px!important}#end .b{font-size:120px!important}#end .c{font-size:42px!important}#stamp{top:900px!important;font-size:64px!important;border-width:8px!important}#hPlayers{top:64px!important;left:64px!important}#hCount{top:260px!important;font-size:360px!important}#hMenu{top:380px!important}#hTip{top:80px!important;font-size:46px!important;max-width:1300px!important}#hChat{left:560px!important;top:470px!important}#hChat.pn{left:50%!important;top:90px!important;font-size:56px!important}#hChat .c{height:46px!important}</style></body></html>
+diff -ruN -x frames -x qa -x '*.mp4' -x __pycache__ /home/claude/youtube-shorts/shorts/series-last-player/ep02/scene.html series-last-player/ep02/scene.html
+--- /home/claude/youtube-shorts/shorts/series-last-player/ep02/scene.html	2026-12-25 01:21:25.186011528 +0800
++++ series-last-player/ep02/scene.html	2026-12-25 19:13:07.031946120 +0800
+@@ -2,7 +2,7 @@
+ <html><head><meta charset="utf-8">
+ <style>
+ @font-face { font-family: Nunito; font-weight: 900; src: url(../lib/nunito-latin-900-normal.woff2) format('woff2'); }
+-html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #000; font-family: Nunito; }
++html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #000; font-family: Nunito; }
+ canvas { position: absolute; left: 0; top: 0; }
+ #flash { position: absolute; inset: 0; background: #eaf3ff; opacity: 0; }
+ #cap { position: absolute; left: 50%; top: 1310px; transform: translateX(-50%); text-align: center; font-weight: 900; font-size: 100px; color: #fff; white-space: nowrap;
+@@ -33,4 +33,4 @@
+ <script src="../hud.js"></script>
+ <script src="../common.js"></script>
+ <script src="shots.js"></script>
+-</body></html>
++<style>#cap{top:905px!important;font-size:76px!important;-webkit-text-stroke-width:7px!important}#title{top:64px!important}#tag{top:150px!important}#end .b{font-size:120px!important}#end .c{font-size:42px!important}#stamp{top:900px!important;font-size:64px!important;border-width:8px!important}#hPlayers{top:64px!important;left:64px!important}#hCount{top:260px!important;font-size:360px!important}#hMenu{top:380px!important}#hTip{top:80px!important;font-size:46px!important;max-width:1300px!important}#hChat{left:560px!important;top:470px!important}#hChat.pn{left:50%!important;top:90px!important;font-size:56px!important}#hChat .c{height:46px!important}#title{display:none!important}</style></body></html>
+diff -ruN -x frames -x qa -x '*.mp4' -x __pycache__ /home/claude/youtube-shorts/shorts/series-last-player/ep03/scene.html series-last-player/ep03/scene.html
+--- /home/claude/youtube-shorts/shorts/series-last-player/ep03/scene.html	2026-12-25 01:21:25.186040175 +0800
++++ series-last-player/ep03/scene.html	2026-12-25 19:13:07.031716883 +0800
+@@ -2,7 +2,7 @@
+ <html><head><meta charset="utf-8">
+ <style>
+ @font-face { font-family: Nunito; font-weight: 900; src: url(../lib/nunito-latin-900-normal.woff2) format('woff2'); }
+-html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #000; font-family: Nunito; }
++html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #000; font-family: Nunito; }
+ canvas { position: absolute; left: 0; top: 0; }
+ #flash { position: absolute; inset: 0; background: #eaf3ff; opacity: 0; }
+ #cap { position: absolute; left: 50%; top: 1310px; transform: translateX(-50%); text-align: center; font-weight: 900; font-size: 100px; color: #fff; white-space: nowrap;
+@@ -33,4 +33,4 @@
+ <script src="../hud.js"></script>
+ <script src="../common.js"></script>
+ <script src="shots.js"></script>
+-</body></html>
++<style>#cap{top:905px!important;font-size:76px!important;-webkit-text-stroke-width:7px!important}#title{top:64px!important}#tag{top:150px!important}#end .b{font-size:120px!important}#end .c{font-size:42px!important}#stamp{top:900px!important;font-size:64px!important;border-width:8px!important}#hPlayers{top:64px!important;left:64px!important}#hCount{top:260px!important;font-size:360px!important}#hMenu{top:380px!important}#hTip{top:80px!important;font-size:46px!important;max-width:1300px!important}#hChat{left:560px!important;top:470px!important}#hChat.pn{left:50%!important;top:90px!important;font-size:56px!important}#hChat .c{height:46px!important}#title{display:none!important}</style></body></html>
+diff -ruN -x frames -x qa -x '*.mp4' -x __pycache__ /home/claude/youtube-shorts/shorts/series-last-player/ep04/scene.html series-last-player/ep04/scene.html
+--- /home/claude/youtube-shorts/shorts/series-last-player/ep04/scene.html	2026-12-25 01:21:25.186066273 +0800
++++ series-last-player/ep04/scene.html	2026-12-25 19:13:07.031834371 +0800
+@@ -2,7 +2,7 @@
+ <html><head><meta charset="utf-8">
+ <style>
+ @font-face { font-family: Nunito; font-weight: 900; src: url(../lib/nunito-latin-900-normal.woff2) format('woff2'); }
+-html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #000; font-family: Nunito; }
++html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #000; font-family: Nunito; }
+ canvas { position: absolute; left: 0; top: 0; }
+ #flash { position: absolute; inset: 0; background: #eaf3ff; opacity: 0; }
+ #cap { position: absolute; left: 50%; top: 1310px; transform: translateX(-50%); text-align: center; font-weight: 900; font-size: 100px; color: #fff; white-space: nowrap;
+@@ -33,4 +33,4 @@
+ <script src="../hud.js"></script>
+ <script src="../common.js"></script>
+ <script src="shots.js"></script>
+-</body></html>
++<style>#cap{top:905px!important;font-size:76px!important;-webkit-text-stroke-width:7px!important}#title{top:64px!important}#tag{top:150px!important}#end .b{font-size:120px!important}#end .c{font-size:42px!important}#stamp{top:900px!important;font-size:64px!important;border-width:8px!important}#hPlayers{top:64px!important;left:64px!important}#hCount{top:260px!important;font-size:360px!important}#hMenu{top:380px!important}#hTip{top:80px!important;font-size:46px!important;max-width:1300px!important}#hChat{left:560px!important;top:470px!important}#hChat.pn{left:50%!important;top:90px!important;font-size:56px!important}#hChat .c{height:46px!important}#title{display:none!important}</style></body></html>
+diff -ruN -x frames -x qa -x '*.mp4' -x __pycache__ /home/claude/youtube-shorts/shorts/series-last-player/ep05/scene.html series-last-player/ep05/scene.html
+--- /home/claude/youtube-shorts/shorts/series-last-player/ep05/scene.html	2026-12-25 01:21:25.186086661 +0800
++++ series-last-player/ep05/scene.html	2026-12-25 19:13:07.032454448 +0800
+@@ -2,7 +2,7 @@
+ <html><head><meta charset="utf-8">
+ <style>
+ @font-face { font-family: Nunito; font-weight: 900; src: url(../lib/nunito-latin-900-normal.woff2) format('woff2'); }
+-html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #000; font-family: Nunito; }
++html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #000; font-family: Nunito; }
+ canvas { position: absolute; left: 0; top: 0; }
+ #flash { position: absolute; inset: 0; background: #eaf3ff; opacity: 0; }
+ #cap { position: absolute; left: 50%; top: 1310px; transform: translateX(-50%); text-align: center; font-weight: 900; font-size: 100px; color: #fff; white-space: nowrap;
+@@ -33,4 +33,4 @@
+ <script src="../hud.js"></script>
+ <script src="../common.js"></script>
+ <script src="shots.js"></script>
+-</body></html>
++<style>#cap{top:905px!important;font-size:76px!important;-webkit-text-stroke-width:7px!important}#title{top:64px!important}#tag{top:150px!important}#end .b{font-size:120px!important}#end .c{font-size:42px!important}#stamp{top:900px!important;font-size:64px!important;border-width:8px!important}#hPlayers{top:64px!important;left:64px!important}#hCount{top:260px!important;font-size:360px!important}#hMenu{top:380px!important}#hTip{top:80px!important;font-size:46px!important;max-width:1300px!important}#hChat{left:560px!important;top:470px!important}#hChat.pn{left:50%!important;top:90px!important;font-size:56px!important}#hChat .c{height:46px!important}#title{display:none!important}</style></body></html>
+diff -ruN -x frames -x qa -x '*.mp4' -x __pycache__ /home/claude/youtube-shorts/shorts/series-last-player/hud.js series-last-player/hud.js
+--- /home/claude/youtube-shorts/shorts/series-last-player/hud.js	2026-12-25 01:36:15.516993015 +0800
++++ series-last-player/hud.js	2026-12-25 19:13:07.031169149 +0800
+@@ -29,6 +29,6 @@
+     // panel=true: in-scene chat box near the top; default: bare line on black
+     chat(name, msg, chars, blink, panel) { ch.classList.toggle('pn', !!panel); ch.children[0].textContent = name ? name + ': ' : ''; ch.children[1].textContent = msg.slice(0, Math.max(0, Math.floor(chars))); ch.children[2].style.visibility = blink ? 'visible' : 'hidden'; ch.style.opacity = 1; },
+     // name tag above a world point (call after cam())
+-    name(txt, p, k = 1) { const e = names[used++]; if (!e) return; camera.updateMatrixWorld(true); const v = p.clone().project(camera); if (v.z > 1 || Math.abs(v.x) > 1.1) return; e.textContent = txt; e.style.left = ((v.x + 1) * 540) + 'px'; e.style.top = ((1 - v.y) * 960) + 'px'; e.style.opacity = cl(k); },
++    name(txt, p, k = 1) { const e = names[used++]; if (!e) return; camera.updateMatrixWorld(true); const v = p.clone().project(camera); if (v.z > 1 || Math.abs(v.x) > 1.1) return; e.textContent = txt; e.style.left = ((v.x + 1) * 960) + 'px'; e.style.top = ((1 - v.y) * 540) + 'px'; e.style.opacity = cl(k); },
+   };
+ })();
+diff -ruN -x frames -x qa -x '*.mp4' -x __pycache__ /home/claude/youtube-shorts/shorts/series-last-player/render.js series-last-player/render.js
+--- /home/claude/youtube-shorts/shorts/series-last-player/render.js	2026-12-24 21:03:59.260491053 +0800
++++ series-last-player/render.js	2026-12-25 19:13:07.029142538 +0800
+@@ -14,7 +14,7 @@
+   meta.forEach((m, i) => { m.gap = gaps[i]; if (m.caption === '-') m.caption = ''; });
+   const wf = path.join(dir, 'words.json'); if (fs.existsSync(wf)) JSON.parse(fs.readFileSync(wf, 'utf8')).forEach((w, i) => { meta[i].times = w; });
+   const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files'] });
+-  const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
++  const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
+   page.on('pageerror', e => { console.error('PAGE ERROR', e.message); process.exitCode = 2; });
+   page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') console.error('console:', m.text().slice(0, 300)); });
+   await page.goto('file://' + path.join(dir, 'scene.html'));
