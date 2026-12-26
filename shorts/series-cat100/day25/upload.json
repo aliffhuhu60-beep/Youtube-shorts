@@ -1,13 +1,12 @@
 {
- "status": "REVISION_HOLD",
- "video_id": null,
- "old_video_id": "0Gk2RbDpKI4",
+ "video_id": "4xPje28SoFQ",
  "title": "Day 25/100: The Man In The Gas Mask 🐱🧟",
+ "uploaded_at": "2026-12-26T08:10:00Z",
  "privacy": "private",
  "publish_at": "2026-12-29T05:00:00Z",
- "publish_at_local": "2026-12-29 00:00 ET / 13:00 MYT (sasaran sahaja, BELUM dijadualkan)",
- "note": "Aliff 25 Dis: versi lama ditarik dari jadual untuk dibaiki. JANGAN terbitkan old_video_id.",
+ "publish_at_local": "2026-12-29 00:00 ET / 13:00 MYT",
  "decided": "no vote: 3-episode batch requested by Aliff 24 Dec 2026",
  "votes": null,
- "playlist_added": false
+ "playlist_added": true,
+ "replaces": "0Gk2RbDpKI4 (dipadam 26 Dis atas arahan Aliff)"
 }

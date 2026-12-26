@@ -1,10 +1,6 @@
 # Daily automation — 100 Days: Cat Apocalypse
 
-> **TAHAN (Aliff, 25 Dis 2026):** Day 23, 24, 25 ditarik dari jadual untuk dibaiki. Selagi mana-mana `day23|24|25/upload.json` mempunyai
-> `status: REVISION_HOLD`, SEMUA tugasan berjadual (18:37 ET, 00:13 ET, 03:07 ET) mesti BERHENTI SENYAP: jangan terbitkan `old_video_id`, jangan hasilkan Day 26.
-> **DILULUSKAN Aliff 25 Dis:** sesi semakan (session_01LUdMFBSJLnECFfgwctiVSy) akan, sebaik kuota pulih 26 Dis 16:04 MYT dan tanpa bertanya lagi: (1) keluarkan jadual Day 24/25 lama,
-> (2) upload versi baharu private + `publishAt` dari `upload_meta.json` (27, 28, 29 Dis 05:00Z) + playlist, (3) sahkan dengan GET, (4) padam ketiga-tiga `old_video_id`,
-> (5) kemas kini upload.json, tracker dan buang nota TAHAN ini. Jika kuota habis di tengah jalan, sambung selepas set semula berikutnya. Tugasan lain jangan ambil alih.
+> **26 Dis 2026:** versi baharu Day 23, 24, 25 dijadualkan 27, 28, 29 Dis 00:00 ET (versi lama dipadam atas arahan Aliff). Automasi biasa bersambung: undian Day 25 menentukan Day 26 (tugasan 18:37 ET pada 29 Dis).
 
 Series rules: `SERIES_PROMPT.md` (this series only). Branch: `claude/cool-goldberg-8xy8t5`.
 Channel: Wondrift (`UCO8v8jQ9nmlJ-igC-THuZdw`), playlist `PLZNG7U0wk7sY`.
@@ -26,7 +22,7 @@ Channel: Wondrift (`UCO8v8jQ9nmlJ-igC-THuZdw`), playlist `PLZNG7U0wk7sY`.
 > `selfDeclaredMadeForKids: false`. Playlist: `POST /playlistItems?part=snippet`.
 
 ## PENGELUARAN 3D (mulai Day 23, 24 Dis 2026) - MENGATASI langkah 6-9 di bawah
-Day 23, 24, 25 dibuat sekali gus atas arahan Aliff (tanpa undian) dan dijadualkan 26, 27, 28 Dis 00:00 ET. Undian seterusnya: kad A/B Day 25 -> Day 26.
+Day 23, 24, 25 dibuat sekali gus atas arahan Aliff (tanpa undian) dan dijadualkan 27, 28, 29 Dis 00:00 ET (versi semakan). Undian seterusnya: kad A/B Day 25 -> Day 26.
 1. `E=shorts/series-cat100/dayNN`. Salin `scene.html` dari day25 (tukar nombor) dan tulis `shots.js` baharu: satu entri `shots` bagi setiap baris skrip (`set`, `cam` keyframe `[k, x,y,z, tx,ty,tz, fov, roll]`, `act(s,t,lt,k,d)`, `parts` untuk potongan dalam satu baris, `fact: saat kad muncul`, `card`). Rujuk day25/shots.js untuk kad A/B, day23 untuk kad teori.
 2. Suara: `.venv/bin/python shorts/series-cat100/v3d/voice3d.py $E/script.txt --out $E --voice af_heart --lang en-us --speed 0.95` (baris `@am_onyx teks` = suara radio), kemudian `.venv/bin/python shorts/series-cat100/v3d/align.py $E` -> `caps.json`.
 3. Bunyi: `sound.py` guna `v3d/sound3d.py` (kelas Sound).
@@ -88,6 +84,6 @@ Selepas ia berjalan, tugasan 18:37 ET hari itu akan berhenti senyap (C<N+1> belu
 
 ## Staging fallback (sejak Day 6)
 vidIQ `vidiq_video_upload` (localFile) kini menolak sandbox cloud ("cannot reach vidIQ storage"). Laluan yang berjaya:
-1. Composio workbench: `requests.post(BACKEND_URL + "/api/v3/tool_router/internal/presigned_url", json={"operation": "upload"})` → `upload_url` + `key`.
+1. Composio workbench: `requests.post(os.environ.get("BACKEND_URL", "https://backend.composio.dev") + "/api/v3/tool_router/internal/presigned_url", json={"operation": "upload"})` → `upload_url` + `key`.
 2. Dari bekas ini: `curl -X PUT -H "Content-Type: video/mp4" --upload-file final.mp4 "<upload_url>"` (HTTP 200).
 3. `YOUTUBE_MULTIPART_UPLOAD_VIDEO` dengan `videoFile.s3key = <key>`.
