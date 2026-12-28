@@ -1,15 +1,15 @@
 # Daily automation — 100 Days: Cat Apocalypse
 
-> **26 Dis 2026:** versi baharu Day 23, 24, 25 dijadualkan 27, 28, 29 Dis 00:00 ET (versi lama dipadam atas arahan Aliff). Automasi biasa bersambung: undian Day 25 menentukan Day 26 (tugasan 18:37 ET pada 29 Dis).
+> **26 Dis 2026:** versi baharu Day 23, 24, 25 dijadualkan 27, 28, 29 Dis 00:00 ET (versi lama dipadam atas arahan Aliff). (Undian Day 25 dibatalkan 28 Dis: lihat nota di bawah.)
 
-> **28 Dis 2026: DAY 26, 27, 28 SUDAH DIBINA (atas arahan Aliff). Jangan tulis episod baharu untuk hari-hari ini.** Folder sudah ada skrip, shot, bunyi dan `upload_meta.json`; belum diupload (tiada `upload.json`).
-> Tugasan 18:37 ET (atau sandaran 03:07 ET) hanya perlu: tentukan versi → bina → semak → upload dan jadual seperti biasa → `upload.json` + tracker.
+> **28 Dis 2026: DAY 26, 27, 28 SUDAH DIBINA, TANPA UNDIAN (arahan Aliff: jalan cerita ditentukan sendiri).** Jangan kira undian Day 25, jangan tulis episod baharu untuk hari-hari ini, dan jangan guna lencana "YOU CHOSE" atau "NOBODY VOTED".
+> Folder sudah ada skrip, shot, bunyi dan `upload_meta.json`; belum diupload (tiada `upload.json`). Tugasan 18:37 ET (atau sandaran 03:07 ET) hanya perlu: bina → semak → upload dan jadual seperti biasa → `upload.json` (`decided: "no vote: Aliff 28 Dec 2026"`, `votes: null`) + tracker.
 > | Terbit 00:00 ET | Episod | Bina |
 > |---|---|---|
-> | 30 Dis 2026 | Day 26 | Kira undian Day 25, kemudian `python3 shorts/series-cat100/studio.py build 26 --variant A` (tinggal), `B` (lari) atau `N` (tiada undi atau seri; Biscuit memilih). Dalam deskripsi ganti `{RECAP}` dengan `recap_by_variant`. |
-> | 31 Dis 2026 | Day 27 | `studio.py build 27` (tiada undian: Day 26 ditutup dengan soalan teori) |
-> | 1 Jan 2027 | Day 28 | `studio.py build 28` (tiada undian: Day 27 ditutup dengan YES/NO, bukan undian cerita) |
-> Kad A/B Day 28 (A selamatkan dia (lelaki) / B selamatkan dia (wanita)) menentukan Day 29: kitaran biasa bersambung.
+> | 30 Dis 2026 | Day 26 | `python3 shorts/series-cat100/studio.py build 26` |
+> | 31 Dis 2026 | Day 27 | `studio.py build 27` |
+> | 1 Jan 2027 | Day 28 | `studio.py build 28` |
+> Ketiga-tiganya ditutup dengan soalan teori, bukan undian. **Day 29:** pilih sendiri siapa yang mendapat tempat dalam lif (tanpa lencana undian, tanpa mengira komen Day 28), dan tutup dengan kad A/B biasa supaya undian bersambung untuk Day 30, melainkan Aliff berkata sebaliknya.
 > Render penuh pada 2 teras mengambil kira-kira 10-15 minit; jalankan di latar belakang. Jika terputus, jalankan arahan yang sama semula.
 
 Series rules: `SERIES_PROMPT.md` (this series only). Branch: `claude/cool-goldberg-8xy8t5`.
@@ -35,7 +35,7 @@ Channel: Wondrift (`UCO8v8jQ9nmlJ-igC-THuZdw`), playlist `PLZNG7U0wk7sY`.
 Baca `STUDIO.md`. Ringkas: tulis `script.txt` → `studio.py voice NN` → `shots.js` (aksi diikat dengan `T('PERKATAAN')`, setiap aksi berbunyi ada `cues`) → `studio.py grid NN` → `sound.py` → `studio.py build NN` → `studio.py fix NN <saat>` jika perlu. `scene.html` disalin dari day26 (tukar nombor). `window.LEFT = 100 - hari` untuk papan kiraan.
 
 ## PENGELUARAN 3D LAMA (Day 23-25)
-Day 23, 24, 25 dibuat sekali gus atas arahan Aliff (tanpa undian) dan dijadualkan 27, 28, 29 Dis 00:00 ET (versi semakan). Undian seterusnya: kad A/B Day 25 -> Day 26.
+Day 23, 24, 25 dibuat sekali gus atas arahan Aliff (tanpa undian) dan dijadualkan 27, 28, 29 Dis 00:00 ET (versi semakan). 
 1. `E=shorts/series-cat100/dayNN`. Salin `scene.html` dari day25 (tukar nombor) dan tulis `shots.js` baharu: satu entri `shots` bagi setiap baris skrip (`set`, `cam` keyframe `[k, x,y,z, tx,ty,tz, fov, roll]`, `act(s,t,lt,k,d)`, `parts` untuk potongan dalam satu baris, `fact: saat kad muncul`, `card`). Rujuk day25/shots.js untuk kad A/B, day23 untuk kad teori.
 2. Suara: `.venv/bin/python shorts/series-cat100/v3d/voice3d.py $E/script.txt --out $E --voice af_heart --lang en-us --speed 0.95` (baris `@am_onyx teks` = suara radio), kemudian `.venv/bin/python shorts/series-cat100/v3d/align.py $E` -> `caps.json`.
 3. Bunyi: `sound.py` guna `v3d/sound3d.py` (kelas Sound).

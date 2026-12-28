@@ -51,7 +51,7 @@ Arahan ini HANYA untuk siri 100 Days: Cat Apocalypse di channel Wondrift. Jangan
 - Sari kata (3D): dilukis dalam ep3d.js, perkataan aktif menyala ikut masa sebenar suara (v3d/align.py -> caps.json). Jangan bakar SRT dalam make_short.
 
 7. UNDIAN DAN KESINAMBUNGAN
-- Episod tanpa undian (bila Aliff minta beberapa episod terus, contoh Day 23-25): ganti kad A/B dengan soalan teori (theory() dalam ep3d.js) dan jangan janji bahawa undian menentukan episod seterusnya. Episod terakhir kelompok guna kad A/B sebenar supaya undian bersambung.
+- Episod tanpa undian (bila Aliff minta, contoh Day 23-24 dan 26-28): ganti kad A/B dengan soalan teori (theory() dalam ep3d.js) dan jangan janji bahawa undian menentukan episod seterusnya. Episod terakhir kelompok guna kad A/B sebenar supaya undian bersambung.
 - Kira undian dari komen episod terbaru: satu undian setiap penonton (komen bermula dengan A atau B). Abaikan pemilik channel.
 - Majoriti menang. Tiada undian atau seri: pilih pilihan yang lebih dramatik dan tunjukkan "NOBODY VOTED... BISCUIT DECIDED".
 - Jika Aliff memilih secara langsung, ikut pilihannya dan tunjukkan "YOU CHOSE".
@@ -81,8 +81,8 @@ Lapisan rentak sahaja. Susunan format di bahagian 5 tetap sama; ini menetapkan m
 - Day 23: wanita bersenandung (baju teal, cekak merah) merentap kekisi. Loceng Bean menyakitinya; sebelah matanya masih manusia: "Run, Bean. Before I forget you."
 - Day 24: bangsal, radio kata "Jump", lantai jatuh ke terowong penuh foto mereka. Foto terakhir masih basah, diambil dari belakang.
 - Day 25: lelaki bertopeng gas, baju hujan kuning, kelip perlahan (percaya). Tempat perlindungan penuh kucing; papan "75 DAYS LEFT"; tangannya mula hijau. Undian: A tinggal dengan dia / B bawa kucing lari.
-- Day 26: tempat perlindungan dikunci. Tangan lelaki itu makin hijau, jadi dia merantai DIRINYA pada dinding. Bean baring di tangannya dan mendengkur: hijau itu berhenti lalu mengecil (sebab dia menyelamatkan ramai kucing). Tiga ketukan; mata hijau di celah pintu, bersenandung.
+- Day 26-28 tanpa undian (arahan Aliff 28 Dis 2026): cerita ditentukan sendiri. Day 26: kucing lari ke pintu, tetapi ia sudah dikunci. Tangan lelaki itu makin hijau, jadi dia merantai DIRINYA pada dinding. Bean baring di tangannya dan mendengkur: hijau itu berhenti lalu mengecil (sebab dia menyelamatkan ramai kucing). Tiga ketukan; mata hijau di celah pintu, bersenandung.
 - Day 27: "Dinner time!" Nota "Don't let her in" (Day 21) ditulis oleh wanita itu tentang DIRINYA sendiri; dia manusia mereka dan cuba melindungi mereka. Bean menggesel pipi pada jarinya; jari itu menggaru dagu Bean. Kemudian tangan Shambler lain masuk dan pintu runtuh.
-- Day 28: wanita itu berpaling dan menahan gerombolan: "Go! Take them!" Lelaki itu memutuskan rantai dan membaling bom asap. Kucing perlindungan lari melalui lubang udara. Di belakang papan "72 DAYS LEFT" ada lif rahsia: muat empat kucing dan SEORANG manusia. Undian: A selamatkan lelaki / B selamatkan wanita.
+- Day 28: wanita itu berpaling dan menahan gerombolan: "Go! Take them!" Lelaki itu memutuskan rantai dan membaling bom asap. Kucing perlindungan lari melalui lubang udara. Di belakang papan "72 DAYS LEFT" ada lif rahsia: muat empat kucing dan SEORANG manusia. Penutup: soalan teori "Who gets the last spot?" (tiada undian).
 - Peraturan dunia baharu: dengkuran kucing melambatkan jangkitan. Papan kiraan = 100 - hari.
 - Fakta kucing yang sudah digunakan (jangan ulang; senarai penuh dalam tracker): Day 26 dengkur bila sakit, Day 27 gesel pipi tanda bau, Day 28 kelopak mata ketiga.

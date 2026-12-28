@@ -113,7 +113,7 @@ mu(jingle(2.4), 12, .05, 1)
 # ---- effects, on the cues ----
 if S.has("wheel"): S.cue("wheel", wheel(), -2)
 if S.has("clunk"): S.cue("clunk", clunk(), 3)
-if S.has("run"): S.cue("run", paw, 2)
+if S.has("run"): S.cue("run", paw, 3.5)
 if S.has("bonk"): S.cue("bonk", bonk(), 3); S.act("biscuit", "yowl", "bonk", -3, .12, d=.6)
 
 S.cue("fizz", fizz(), -5); S.cue("heart", heart(), 1)
@@ -129,7 +129,7 @@ S.cue("purrs", many_purrs(), 4); S.cue("choir", warm(1.9, (261.6, 329.6, 392, 52
 S.act("biscuit", "yowl", "gasp", -5, d=.32); S.cue("gasp", bp(noise(.22), 900, 4500) * np.linspace(0, 1, int(.22 * SR)) ** 2 * .5, -8, -.14, soft=True)
 S.cue("knock", knock(), 0)
 h0 = S.cues("hum")[0]; hm = lullaby(float(S.s[12]) - h0 - .1); th = h0 + t_(len(hm) / SR)[:len(hm)]
-hm = hm * np.interp(th, [S.cues("card")[0] - .12, S.cues("card")[0], S.cues("pill")[0] + .35, S.cues("pill")[0] + .6], [1, .45, .45, 1])   # make room for the two pops
+hm = hm[:min(len(hm), len(th))]; th = th[:len(hm)]; hm = hm * np.interp(th, [S.cues("card")[0] - .12, S.cues("card")[0], S.cues("pill")[0] + .35, S.cues("pill")[0] + .6], [1, .45, .45, 1])   # make room for the two pops
 S.cue("hum", hm, -5)
 S.cue("card", boompop(52), 2); S.cue("pill", boompop(68), 2)
 S.cue("leap", leap(), -7); S.cue("press", click(), 0); S.cue("ding", bell(1.3, 2100), -6)

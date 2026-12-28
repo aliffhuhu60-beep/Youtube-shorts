@@ -1,6 +1,4 @@
-[A] ~1.1 Day twenty six! You chose: stay. So the man locked them in! || DAY 26. You chose: STAY. So the man LOCKED them in!
-[B] ~1.1 Day twenty six! You chose: run. But the man had locked them in! || DAY 26. You chose: RUN. But the man had LOCKED them in!
-[N] ~1.12 Day twenty six! No votes. So Biscuit ran! Into a locked door! || DAY 26. NO votes. So BISCUIT ran! Into a LOCKED door!
+~1.1 Day twenty six! They ran for the door! But the man had already locked it! || DAY 26. They RAN for the door! But the man had already LOCKED it!
 ~1.08+0.5 His arm was going green. Fast! And then he growled. || His arm was going GREEN. FAST! And then he GROWLED.
 ~1.12+0.7 He grabbed a chain! And locked himself to the wall! || He grabbed a CHAIN! And locked HIMSELF to the wall!
 {am_onyx:0.85:mask} Stay back, little ones. || "Stay BACK, little ones."

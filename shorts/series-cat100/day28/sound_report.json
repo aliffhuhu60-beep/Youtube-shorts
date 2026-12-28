@@ -2,7 +2,7 @@
 {
 "cue": "hit",
 "t": 0.02,
-"db": 0.2,
+"db": 0.3,
 "lift": 0.0,
 "ok": true
 },
@@ -93,7 +93,7 @@
 {
 "cue": "turn",
 "t": 3.84,
-"db": 7.9,
+"db": 8.2,
 "lift": 0.0,
 "ok": true
 },
@@ -149,21 +149,21 @@
 {
 "cue": "toss",
 "t": 10.46,
-"db": -5.5,
+"db": -6.1,
 "lift": 0.0,
 "ok": true
 },
 {
 "cue": "pop",
 "t": 11.18,
-"db": 3.5,
+"db": 3.6,
 "lift": 0.0,
 "ok": true
 },
 {
 "cue": "gas",
 "t": 11.22,
-"db": 0.4,
+"db": 0.3,
 "lift": 0.0,
 "ok": true
 },
@@ -247,7 +247,7 @@
 {
 "cue": "stampede",
 "t": 19.3,
-"db": -6.4,
+"db": -6.3,
 "lift": 0.0,
 "ok": true
 },
@@ -289,35 +289,35 @@
 {
 "cue": "leaps",
 "t": 20.9,
-"db": -4.1,
+"db": -4.2,
 "lift": 0.0,
 "ok": true
 },
 {
 "cue": "leaps",
 "t": 21.15,
-"db": -3.6,
+"db": -4.2,
 "lift": 0.0,
 "ok": true
 },
 {
 "cue": "leaps",
 "t": 21.4,
-"db": 1.7,
+"db": 2.0,
 "lift": 0.0,
 "ok": true
 },
 {
 "cue": "leaps",
 "t": 21.65,
-"db": -0.6,
+"db": -0.9,
 "lift": 0.0,
 "ok": true
 },
 {
 "cue": "leaps",
 "t": 21.9,
-"db": -6.4,
+"db": -6.3,
 "lift": 0.0,
 "ok": true
 },
@@ -415,48 +415,34 @@
 {
 "cue": "card",
 "t": 31.22,
-"db": -1.9,
-"lift": 0.0,
-"ok": true
-},
-{
-"cue": "pops",
-"t": 31.29,
-"db": -5.2,
-"lift": 0.0,
-"ok": true
-},
-{
-"cue": "pops",
-"t": 31.52,
-"db": -3.2,
+"db": -0.4,
 "lift": 0.0,
 "ok": true
 },
 {
 "cue": "pill",
-"t": 31.77,
-"db": -2.7,
-"lift": 0.0,
+"t": 31.59,
+"db": -5.5,
+"lift": 3.4,
 "ok": true
 },
 {
 "cue": "leap",
-"t": 34.02,
-"db": -5.2,
+"t": 33.73,
+"db": -5.0,
 "lift": 0.0,
 "ok": true
 },
 {
 "cue": "press",
-"t": 34.62,
-"db": 0.4,
+"t": 34.33,
+"db": 0.6,
 "lift": 0.0,
 "ok": true
 },
 {
 "cue": "ding",
-"t": 34.72,
+"t": 34.42,
 "db": -5.0,
 "lift": 0.0,
 "ok": true
