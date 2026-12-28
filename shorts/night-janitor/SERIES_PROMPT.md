@@ -9,9 +9,12 @@ Twist **tidak pernah disebut**. Petunjuk: tidak ingat bila mula bekerja · pelaw
 
 ## Gaya
 - 9:16, 1080×1920, 24 fps; pose watak 12 kali sesaat, kamera lancar.
-- **Watak kartun:** warna rata, garis tebal `#16202B`, satu bayang keras, rim light. **Latar:** dilukis semula dengan sapuan berus (`paint()`), tiada garis luar.
-- **Patung:** marmar bertekstur, garis nipis, bayang lembut. Tukar gaya kartun → marmar ialah twist visualnya (`ST` dalam `engine.js`). Bingkai akhir: mata kartun hidup dalam muka marmar.
-- **Anatomi (teguran Aliff):** lengan dan kaki guna `tube()` + `bones()`: panjang tulang tetap, siku sebenar, lengan mengecil ke pergelangan, tiada bulatan pada bahu (sendi bersambung dengan baju). Lengan yang dekat dengan kamera dilukis di depan badan, yang jauh di belakang. Tangan ada ibu jari dan jari; bila memegang barang, jari mesti membalut barang itu. Semak `node sheet.js` sebelum render.
+- **3D sebenar dengan rupa lukisan (teguran Aliff 28 Dis 2026):** semua watak, patung, dewan dan prop ialah model 3D three.js yang dibina dalam kod. Lorek dua tona, garis dakwat dikesan daripada penimbal ID + kedalaman (`toon3d.js`), jadi kamera boleh berpusing, melintas depan dan masuk bawah watak.
+- **Fail:** `toon3d.js` (enjin, rangka `Rig3`), `janitor3d.js`, `statues3d.js`, `set3d.js`, `stage3d.js` (cahaya, kesan, kamera), `fight3d.js` (11 syot lawan), `acting3d.js` / `_b` / `_c` (babak cerita). `S3[nama]` menggantikan syot 2D lama dalam `scene.js`.
+- **Patung:** marmar bertekstur, garis nipis, bayang lembut. Tukar gaya kartun → marmar (`setStone`) ialah twist visualnya. Bingkai akhir: mata kartun hidup dalam muka marmar.
+- **Anatomi:** panjang tulang tetap, sendi bersambung dengan baju, jari membalut barang yang dipegang, tapak kaki terkunci pada lantai semasa memijak.
+- **Kasut:** but kerja navy, muncung biru cerah, tali merah, kolar empuk, tapak getah krem beralur, hujung seluar berlipat. Semak `character-sheet.jpg` (`node test3d.js character-sheet.jpg sheet3d.js janitor3d.js`).
+- **Gerakan:** ancang → laju → hentam → ikut lajak → tenang. Kepala dan skaf lewat sedikit daripada badan. Tiada pegun mati: nafas, kelip, tolakan kamera perlahan. Pukulan datang ke arah lensa, bukan rata di sisi; sudut kamera bertukar setiap pukulan.
 - Penjaga: baju kerja hijau kebiruan, skaf merah, sarung tangan kuning, cermin mata bulat, rambut kerinting kelabu di sisi, anak kunci, mop.
 - Palet: malam hijau kebiruan · siang ambar · bilik stor coklat hangat · subuh krem pucat (babak paling cerah, sebelum pendedahan). Kuning/merah hanya untuk penjaga.
 - Impak: bintang putih 2 bingkai → jarum → serpihan batu.
