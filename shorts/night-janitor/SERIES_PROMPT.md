@@ -11,7 +11,7 @@ Twist **tidak pernah disebut**. Petunjuk: tidak ingat bila mula bekerja · pelaw
 - 9:16, 1080×1920, 24 fps; pose watak 12 kali sesaat, kamera lancar.
 - **Watak kartun:** warna rata, garis tebal `#16202B`, satu bayang keras, rim light. **Latar:** dilukis semula dengan sapuan berus (`paint()`), tiada garis luar.
 - **Patung:** marmar bertekstur, garis nipis, bayang lembut. Tukar gaya kartun → marmar ialah twist visualnya (`ST` dalam `engine.js`). Bingkai akhir: mata kartun hidup dalam muka marmar.
-- **Anatomi (teguran Aliff):** lengan dan kaki guna `tube()` + `bones()`: panjang tulang tetap, siku sebenar, lengan mengecil ke pergelangan, tiada bulatan pada bahu (sendi bersambung dengan baju). Tangan ada ibu jari dan jari; bila memegang barang, jari mesti membalut barang itu. Semak `node sheet.js` sebelum render.
+- **Anatomi (teguran Aliff):** lengan dan kaki guna `tube()` + `bones()`: panjang tulang tetap, siku sebenar, lengan mengecil ke pergelangan, tiada bulatan pada bahu (sendi bersambung dengan baju). Lengan yang dekat dengan kamera dilukis di depan badan, yang jauh di belakang. Tangan ada ibu jari dan jari; bila memegang barang, jari mesti membalut barang itu. Semak `node sheet.js` sebelum render.
 - Penjaga: baju kerja hijau kebiruan, skaf merah, sarung tangan kuning, cermin mata bulat, rambut kerinting kelabu di sisi, anak kunci, mop.
 - Palet: malam hijau kebiruan · siang ambar · bilik stor coklat hangat · subuh krem pucat (babak paling cerah, sebelum pendedahan). Kuning/merah hanya untuk penjaga.
 - Impak: bintang putih 2 bingkai → jarum → serpihan batu.

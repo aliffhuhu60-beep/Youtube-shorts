@@ -63,7 +63,7 @@ function janitor(c, p) {
     tube(c, a, e, wr, [66, 56, 48], J.suit, J.suit2, ol, sd, { wrap: p.back ? .9 : 1.15 }); const bend = Math.abs(Math.sin(fa - Math.atan2(e[1] - a[1], e[0] - a[0]))); if (bend > .55 && s > .5) { const ux = Math.cos(fa), uy = Math.sin(fa); line(c, `M${e[0] + ux * 10 - uy * 6 * sd},${e[1] + uy * 10 + ux * 6 * sd}q${ux * 12},${uy * 12} ${ux * 24 + uy * 5 * sd},${uy * 24 - ux * 5 * sd}`, ol * .6); }
     if (p.bare) shp(c, ell(h[0], h[1], 30, 32), J.skin, ol, [-8, -6, J.skin2]); else if (grip) { glove(c, h[0], h[1], ga + 1.5708, ol, 1); cuff(c, e, wr, 27, ol, -6); } else { glove(c, h[0], h[1], fa - Math.PI / 2, ol, 0, -sd, 1.1); cuff(c, e, h, 28, ol, -8); }
   };
-  const a1 = () => arm(sL, hL, p.eL === undefined ? 1 : p.eL, -1, M && M.g1 !== undefined), a2 = () => { if (p.gripR !== undefined) ga = p.gripR - Math.PI / 2; arm(sR, hR, p.eR === undefined ? -1 : p.eR, 1, p.gripR !== undefined || (M && M.g2 !== undefined)); }, farR = y < -.3, farL = y > .3;
+  const a1 = () => arm(sL, hL, p.eL === undefined ? 1 : p.eL, -1, M && M.g1 !== undefined), a2 = () => { if (p.gripR !== undefined) ga = p.gripR - Math.PI / 2; arm(sR, hR, p.eR === undefined ? -1 : p.eR, 1, p.gripR !== undefined || (M && M.g2 !== undefined)); }, farL = y < -.3, farR = y > .3;   // turning right brings the screen-left shoulder towards us
   if (farR) a2(); else if (farL) a1();
   leg([hip[0] - 40 * nw, hip[1] + 10], fL, p.kL === undefined ? .5 : p.kL, -1); leg([hip[0] + 40 * nw, hip[1] + 10], fR, p.kR === undefined ? -.5 : p.kR, 1);
   // torso: sloped shoulders -> chest -> belt -> hips, one clean contour
@@ -79,7 +79,7 @@ function janitor(c, p) {
   shp(c, P('M-34,70H34V136H-34Z'), J.skin2, ol); c.scale(.9, .9); head(c, Object.assign({ yaw: y, back: p.back }, p.face), ol / .9); c.restore();
   c.save(); c.translate(sh[0] + y * 12, sh[1] + 4); c.scale(nw, 1); if (!p.back) { shp(c, P('M-8,34L-34,84L0,72L16,92L20,38Z'), J.scarf, ol, [-7, -5, J.scarf2]); } shp(c, P('M-64,-12Q0,22 64,-12Q76,10 58,20Q0,52 -58,20Q-76,10 -64,-12Z'), J.scarf, ol, [-10, -8, J.scarf2]); if (!p.back) shp(c, ell(5, 34, 17, 14), J.scarf, ol); c.restore();
   if (M && !M.under) mop(c, M.x, M.y, M.a, ol, M);
-  if (M && !p.back) { if (!farL && M.g1 !== undefined) a1(); if (!farR && M.g2 !== undefined) a2(); }
+  if (M && !p.back) { if (!farL && M.g1 !== undefined) a1(); if (!farR && M.g2 !== undefined) a2(); const fist = h => glove(c, h[0], h[1], M.a + 1.5708, ol, 1); if (farL && M.g1 !== undefined) fist(hL); if (farR && M.g2 !== undefined) { fist(hR); if (M.g1 !== undefined) a1(); } }
   c.restore();
 }
 // ---------- statues: always marble, soft outline, blank eyes ----------
