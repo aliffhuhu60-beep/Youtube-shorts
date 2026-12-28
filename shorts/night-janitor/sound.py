@@ -65,7 +65,7 @@ mu(S["wait"] + .4, pad((880, 932.3), act - S["wait"] - .5, 3.0, .1, 2600), -27)
 # 4. the fight: 144 bpm ostinato, taiko, stabs; hard cut to black
 bt = 60 / 144; a0 = S["lens"]; nb = int((blk - .12 - a0) / (bt / 2)); full = S["stomp"] + .36
 for i in range(nb):
-    a = a0 + i * bt / 2; lift = 0 if a < S["clash"] else (1 if a < S["leap"] else 3); f = [A1, A1, C2, A1, G1, A1, E2, D2][i % 8] * 2 ** (lift / 12)
+    a = a0 + i * bt / 2; lift = 0 if a < S["duck"] else (1 if a < S["leap"] else 3); f = [A1, A1, C2, A1, G1, A1, E2, D2][i % 8] * 2 ** (lift / 12)
     x = lp(2 * ((f * 2 * t_(.2)) % 1) - 1, 1100 if a < full else 1900) * np.exp(-t_(.2) * 14); mu(a, x, -15 if a < full else -11, wet=.15)
     if a >= full:
         if i % 8 in (0, 3, 6): mu(a, taiko(), -7, wet=.4)
@@ -96,9 +96,12 @@ fx("wake", .16, stab((233, 247, 466, 494), .6), -9); fx("wake", .16, breath(.35)
 fx("torch", .05, click(), -6); [fx("torch", a, whoosh(.24), -17, p) for a, p in ((.2, -.2), (.82, .3), (1.32, .5))]; [fx("torch", a, heartbeat(), -8) for a in (.45, 1.1)]
 [fx("lens", a, heartbeat(), -5) for a in (0, .5, .9)]; fx("lens", 0, riser(1.2), -19); [fx("ring", a, box(n(-12), 1.2), -15, p, 1) or fx("ring", a, taiko(55), -9, p) for a, p in ((.7, 0), (.9, -.6), (1.05, .4), (1.2, .7))]
 fx("stomp", .12, whoosh(.26, False), -13); fx("stomp", .36, boom(1.6, 80), 1); fx("stomp", .36, stonehit(), -3); fx("stomp", .4, crackle(.5, 160), -12)
-for i, a in enumerate((.42, 1.0, 1.62)): fx("clash", a - .16, whoosh(.2), -11, -.3); fx("clash", a, stonehit(1, 90 + 30 * (i % 2)), -4 if i != 1 else -8, .2); fx("clash", a, clang(.7) if i == 1 else taiko(70), -13 if i == 1 else -4); fx("clash", a + .05, crackle(.4, 110), -16)
-fx("spill", .2, clang(.8), -13); fx("spill", .3, splash(), -10); fx("slide", 0, bp(noise(1.45), 400, 3500) * np.sin(np.pi * t_(1.45) / 1.45), -16, 0); fx("slide", .7, grind(.6), -14, .3); fx("slide", .1, keys(), -22)
-for i, a in enumerate((.62, 1.3)): fx("leap", a - .2, whoosh(.24), -10, -.2); fx("leap", a, stonehit(1.1, 110 - 25 * i), -5, .2); fx("leap", a, clang(.6) if i == 0 else boom(1.2, 85), -15 if i == 0 else -2); fx("leap", a + .04, crackle(.5, 120), -15)
+fx("duck", .06, grind(.3), -15, -.4); fx("duck", .3, whoosh(.34), -5, -.5); fx("duck", .42, swish(.35), -10, .4); fx("duck", .82, swish(.3), -14, .2); fx("duck", .86, keys(.3), -22)
+fx("clash", .22, whoosh(.24), -9, -.4); fx("clash", .42, stonehit(1, 120), -2, .3); fx("clash", .42, taiko(70), -4); fx("clash", .42, woodsnap(), -15); fx("clash", .45, crackle(.5, 130), -13, .4); fx("clash", .84, whoosh(.22, False), -9, .4); fx("clash", 1.0, boom(1.1, 88), -2); fx("clash", 1.0, clang(.6), -15); fx("clash", 1.02, bp(noise(.45), 600, 3800) * np.exp(-t_(.45) * 6), -15, -.4)
+fx("smash", .1, grind(.35), -14); fx("smash", .36, whoosh(.24, False), -7); fx("smash", .3, swish(.4), -13, -.5); fx("smash", .56, boom(1.8, 74), 1); fx("smash", .56, stonehit(1.2, 78), -2); fx("smash", .58, crackle(.7, 220), -9); fx("smash", .95, step(), -13, -.5)
+fx("spill", .16, swish(.2), -13); fx("spill", .28, clang(.8), -9); fx("spill", .28, step(), -8); fx("spill", .36, splash(), -8, .4)
+fx("slide", 0, bp(noise(1.35), 400, 3500) * np.sin(np.pi * t_(1.35) / 1.35) ** .7, -13); fx("slide", .45, whoosh(.35), -11); fx("slide", .1, keys(), -22); fx("slide", .95, grind(.4), -13, .2); fx("slide", 1.38, boom(1.5, 70), -1, .2); fx("slide", 1.38, stonehit(1.2, 84), -4, .2); fx("slide", 1.42, crackle(.5, 150), -13, .3)
+fx("leap", .0, whoosh(.5), -12, -.5); fx("leap", .2, swish(.5), -17); fx("leap", .92, whoosh(.24), -8, .3); fx("leap", 1.14, stonehit(1.1, 112), -3, -.1); fx("leap", 1.14, clang(.6), -15); fx("leap", 1.14, taiko(75), -5); fx("leap", 1.48, whoosh(.2, False), -8, -.3); fx("leap", 1.66, stonehit(1.1, 86), -2, .1); fx("leap", 1.66, boom(1.3, 84), -1); fx("leap", 1.7, crackle(.5, 130), -13); fx("leap", 1.72, whoosh(.45), -12, .5)
 [fx("top", a, whoosh(.3), -13 - (3 - i), (-1) ** i * .6) for i, a in enumerate((0, .42, .8, 1.12))]; fx("top", .1, grind(1.4), -12); [fx("top", a, taiko(58), -10) for a in (.2, .6, 1.0, 1.4)]
 fx("snap", .26, whoosh(.24, False), -10); fx("snap", .5, woodsnap(), -1); fx("snap", .5, stonehit(1.2, 80), -4); fx("snap", .5, boom(1.4, 78), -4); fx("grab", 0, riser(.97), -10); fx("grab", .1, whoosh(.8), -12); fx("grab", .93, boom(1.4, 50), -2)
 [fx("carry", a, stonehit(.5, 62), -17, p, .9) for a, p in ((.3, -.4), (1.22, .3), (2.15, -.2))]; fx("putback", .55, stonehit(.7, 70), -15, wet=.15); fx("putback", 1.5, swish(.3), -23, .3); fx("putback", 2.5, taiko(150, .4), -19, -.3); fx("putback", .2, grind(.35), -22)

@@ -15,6 +15,7 @@ const cam = (x, y, z, r = 0) => { CAM = { x, y, z, r }; };
 function hallRow(c, T, look, o = NS, noQ) { sta(c, 'scholar', { x: 178, y: 1400, s: .5, yaw: look }, o); sta(c, 'girl', { x: 330, y: 1318, s: .42, yaw: look }, o); if (!noQ) sta(c, 'queen', { x: 905, y: 1400, s: .5, yaw: -look }, o); }
 function plaque(c, o) { c.save(); c.translate(540, 900); shp(c, P('M-370,-230H370V230H-370Z'), '#A97F36', 12, [-26, -20, '#7D5A25']); const g = c.createLinearGradient(-360, -220, 360, 220); g.addColorStop(0, '#D9B25E'); g.addColorStop(.45, '#B4883C'); g.addColorStop(.55, '#E6C77A'); g.addColorStop(1, '#9A7030'); c.fillStyle = g; c.fillRect(-338, -198, 676, 396); for (const [x, y] of [[-300, -160], [300, -160], [-300, 160], [300, 160]]) { shp(c, ell(x, y, 16, 16), '#8A6529', 7); line(c, `M${x - 8},${y - 6}L${x + 8},${y + 6}`, 5); } c.textAlign = 'center'; c.textBaseline = 'middle'; const tx = (s, y, f) => { c.font = `800 ${f}px Outfit`; c.fillStyle = 'rgba(255,238,190,.7)'; c.fillText(s, 2, y + 4); c.fillStyle = '#3A2810'; c.fillText(s, 0, y); }; tx('THE NIGHT', -104, 88); tx('JANITOR', -8, 104); tx('MARBLE, 1924', 116, 62); c.restore(); }
 
+// Shots with an entry in S3 (acting3d.js, fight3d.js) are drawn there in real 3D; the 2D version below stays as a fallback.
 const SHOTS = [
   ['hook', 2.9, (c, t, T, d) => {
     cam(0, lerp(0, -10, io(t / d)), lerp(1.02, 1.1, io(t / d))); back0(c, 'night'); const yaw = key(T, [[.35, .8], [1.45, -.85]]);
@@ -124,32 +125,34 @@ const SHOTS = [
     const refl = (c, s) => { c.fillStyle = '#173B47'; const z = 1 + T * .5; c.save(); c.scale(z, z); for (const [x, h] of [[-24, 46], [0, 60], [24, 42]]) { c.beginPath(); c.moveTo(x - 10, 60); c.lineTo(x - 8, 60 - h); c.arc(x, 56 - h, 9, 3.1, 0); c.lineTo(x + 10, 60); c.fill(); c.fillStyle = '#F2FFFB'; c.fillRect(x - 6, 52 - h, 4, 3); c.fillRect(x + 2, 52 - h, 4, 3); c.fillStyle = '#173B47'; } c.restore(); };
     jan(c, { x: 540, y: 3330, s: 3.2, face: { glare: 1, refl, brow: 1.2, mouth: T > .5 ? 'grit' : 'flat', sweat: 1 } }, Object.assign({}, NJ, { mul: '#A9D0D2' }));
   }],
-  ['ring', 2.2, (c, t, T, d) => {
+  ['ring', 2.4, (c, t, T, d) => {
     cam(0, lerp(-60, 0, eo(t / d)), lerp(1.3, 1.0, eo(t / 1.4))); back0(c, 'rose', 1); const e = a => T > a ? (T - a < .1 ? .4 : 1) : 0;
     actor(c, c => { statue(c, 'scholar', { x: 215, y: 1500, s: .74, yaw: .5, eyes: e(.9), nobook: 1 }); statue(c, 'queen', { x: 850, y: 1500, s: .8, yaw: -.4, eyes: e(1.05), aR: [110, 170] }); statue(c, 'soldier', { x: 530, y: 1490, s: .82, eyes: e(.7) }); statue(c, 'girl', { x: 985, y: 1580, s: .7, yaw: -.4, eyes: e(1.2) }); }, Object.assign({ shadow: [1500, -.5, 0, .5] }, SIL)); jan(c, { x: 540, y: 1870, s: .7, back: 1, fL: [-100, 0], fR: [100, 0], crouch: 40, mop: { x: 30, y: -410, a: Math.PI + .9, g1: -90, g2: 60, dn: 330 } }, Object.assign({ shadow: [1850, -.3, 0, .5] }, SILJ)); dust(c, t, 30);
   }],
-  ['stomp', .9, (c, t, T, d) => {
+  ['stomp', 1.0, (c, t, T, d) => {
     const h = T < .25 ? lerp(-900, -760, T * 4) : -760 + 760 * ei((T - .25) * 9); cam(0, 0, 1.04); if (t > .36) shake(t, 26 * Math.exp(-(t - .36) * 7)); back0(c, 'low');
     if (t > .36) layer(c, 1, c => { const k = clamp((t - .36) * 10), R = RNG(6); c.lineCap = 'round'; for (let i = 0; i < 10; i++) { let a = i * .63, x = 560, y = 1640; c.strokeStyle = '#0A1D28'; c.lineWidth = 12 * (1 - i * .03); c.beginPath(); c.moveTo(x, y); for (let j = 0; j < 5 * k; j++) { a += (R() - .5) * .9; x += Math.cos(a) * 110; y += Math.sin(a) * 38; c.lineTo(x, y); } c.stroke(); } });
     actor(c, c => { ST = 1; limb(c, [520, h - 700], [545, h + 400], [560, h + 1420], 330, S0, S1, 8); shp(c, P(`M330,${h + 1640}V${h + 1400}Q560,${h + 1350} 760,${h + 1400}L840,${h + 1500}Q880,${h + 1560} 870,${h + 1640}Z`), S0, 8, [-40, -16, S1]); line(c, `M620,${h + 1636}V${h + 1570}M700,${h + 1636}V${h + 1570}M780,${h + 1636}V${h + 1580}`, 7, '#7F939B'); ST = 0; }, NS); if (t > .36) { impact(c, 560, 1630, Math.floor((t - .36) * 24) + 3, 360, 4, 16); }
   }],
-  ['clash', 2.2, (c, t, T, d) => {
+  ['duck', 1.2, null],
+  ['clash', 1.5, (c, t, T, d) => {
     const H1 = [.42, 1.0, 1.62], hit = H1.filter(a => t >= a).pop(), age = hit === undefined ? 99 : t - hit; cam(lerp(0, 40, t / d), 0, 1.02); if (age < .3) shake(t, 20 * Math.exp(-age * 10)); back0(c, 'rose', 1);
     const sw = key(T, [[0, 0], [.25, -.5], [.42, 1, ei], [.75, -.5], [1.0, 1, ei], [1.35, -.6], [1.62, 1, ei], [2.1, .7]]), n = T > .75 && T < 1.3, px = key(T, [[0, 760], [.42, 700], [.75, 740], [1, 670], [1.35, 730], [1.62, 650]]), jx = key(T, [[0, 300], [.42, 330], [1, 290], [1.62, 260], [2.1, 170]]);
     sta(c, 'soldier', { x: px, y: 1520, s: .95, rot: -.05 - sw * .06, yaw: -.8, eyes: 1, fL: [-150, 0], fR: [110, 0], aL: n ? [-90, 240] : [lerp(110, -210, clamp(sw)), lerp(-240, 60, clamp(sw))], eL: n ? 1 : 1, aR: n ? [lerp(40, -330, clamp(sw)), lerp(-240, 120, clamp(sw))] : [70, 230], eR: -1 }, SIL);
     const ma = n ? lerp(-2.4, -1.15, clamp(sw)) : lerp(-.5, -1.75, clamp(sw)); jan(c, { x: jx, y: 1540, s: .86, yaw: .85, fd: 1, lean: sw * .16, fL: [-150, 0], fR: [100, 0], crouch: 46, mop: { x: 150, y: -420, a: ma, g1: -100, g2: 50, dn: 300, up: 128, sw: -sw }, eL: -1, eR: -1, face: { lid: .2, bt: 1, mouth: 'grit' } }, SILJ);
     for (const a of H1) { const f = Math.floor((t - a) * 24); impact(c, lerp(520, 480, H1.indexOf(a) / 2), H1.indexOf(a) === 1 ? 930 : 1080, f, 300, H1.indexOf(a) + 2, 8); }
   }],
+  ['smash', 1.25, null],
   ['spill', .9, (c, t, T, d) => {
     cam(0, 0, 1.05); back0(c, 'low'); const k = seg(T, .16, .42), w = eo(seg(t, .3, .85)); if (w > 0) { c.save(); c.fillStyle = 'rgba(150,226,226,.85)'; c.strokeStyle = '#E4FFFA'; c.lineWidth = 9; c.beginPath(); const n = 26; for (let i = 0; i <= n; i++) { const a = i / n * 6.283, q = 1 + .12 * Math.sin(a * 5 + 1) + .06 * Math.sin(a * 9 + T * 12); c.lineTo(600 + Math.cos(a) * 640 * w * q + w * 120, 1640 + Math.sin(a) * 170 * w * q); } c.closePath(); c.fill(); c.stroke(); c.restore(); }
     actor(c, c => bucket(c, 440 + k * 90, 1650 + k * 10, 1.75, k * 1.45), NJ); jan(c, { x: 30 + k * 130, y: 1640, s: 2.9, yaw: .8, fd: 1, fL: [-60, 0], fR: [lerp(20, 130, k), lerp(0, -70, k), -.5 * k] }, NJ); if (t > .3) { const R = RNG(3); for (let i = 0; i < 16; i++) { const q = t - .3, x = 560 + (R() * 700) * q * 1.6, y = 1480 - R() * 900 * q + 1500 * q * q; c.fillStyle = '#D8FFFA'; c.beginPath(); c.arc(x, y, 6 + R() * 14, 0, 7); c.fill(); } }
   }],
-  ['slide', 1.5, (c, t, T, d) => {
+  ['slide', 1.8, (c, t, T, d) => {
     const k = t / d; cam(0, 0, 1.03); back0(c, 'rose', 1); lines(c, t); const slow = key(T, [[0, 0], [.5, .42], [.95, .56], [1.5, 1.1]]), x = lerp(-120, 1240, slow);
     actor(c, c => { statue(c, 'soldier', { x: 560, y: 1540, s: 1.18, eyes: 1, yaw: key(T, [[.4, -.9], [1.1, .9]]), tilt: .1, fL: [-230, 0], fR: [230, 0], aL: [-90 + Math.sin(T * 9) * 20, 360], aR: [60, 380], rot: Math.sin(T * 8) * .04 }); }, SIL); c.save(); c.globalCompositeOperation = 'screen'; c.fillStyle = 'rgba(170,236,232,.35)'; c.filter = 'blur(5px)'; c.beginPath(); c.ellipse(560, 1590, 620, 46, 0, 0, 7); c.fill(); c.restore();
     jan(c, { x, y: 1600, s: .82, yaw: .85, rot: -.95, fL: [40, -30, -.2], fR: [90, -60, -.2], fd: 1, kL: 1, kR: -1, aL: [-190, 60], aR: [40, -210], eL: -1, eR: -1, face: { lid: 0, mouth: 'o', brow: 1.4, pupil: 9 } }, SILJ); c.strokeStyle = 'rgba(228,255,250,.8)'; c.lineWidth = 6; const R = RNG(Math.floor(T * 12)); for (let i = 0; i < 9; i++) { c.beginPath(); c.arc(x - 60 - R() * 260, 1590 - R() * 110, 5 + R() * 12, 0, 7); c.stroke(); }
   }],
-  ['leap', 1.9, (c, t, T, d) => {
+  ['leap', 2.2, (c, t, T, d) => {
     const hs = [.62, 1.3], age = Math.min(...hs.map(a => t >= a ? t - a : 99)); cam(0, 0, lerp(1.25, 1.1, t / d), lerp(-.05, .06, t / d)); if (age < .3) shake(t, 22 * Math.exp(-age * 9)); back0(c, 'rose', 1);
     const x = key(T, [[0, 130], [.62, 420, eo], [.9, 390], [1.3, 520, ei], [1.9, 300]]), y = key(T, [[0, 1700], [.62, 1210, eo], [.9, 1170], [1.3, 1230, ei], [1.9, 1390]]), sp = key(T, [[0, .3], [.62, -.15], [.9, -.4], [1.3, .3, ei], [1.9, -.9]]), ma = key(T, [[0, -2.7], [.45, -2.9], [.62, -1.4, ei], [.95, -3.2], [1.3, -1.2, ei], [1.9, .4]]);
     sta(c, 'queen', { x: key(T, [[0, 860], [.62, 800], [1.3, 760], [1.9, 800]]), y: 1560, s: 1.02, yaw: -.8, eyes: 1, rot: key(T, [[0, .1], [.62, -.1], [.9, .06], [1.3, -.12], [1.9, 0]]), aR: key(T, [[0, [60, -220]], [.62, [-210, -90], ei], [.95, [60, -240]], [1.3, [-230, -60], ei], [1.9, [40, 160]]]), eR: 1 }, SIL);
@@ -162,7 +165,7 @@ const SHOTS = [
     jan(c, { x: 0, y: 0, s: .001 }, {}); actor(c, c => { c.save(); c.translate(540, 960); c.rotate(a); for (const q of [-1, 1]) tube(c, [4, q * 74], [72, q * 74], [112, q * 26], [50, 44, 38], J.suit, J.suit2, 8, -q); shp(c, P('M-34,-96Q-52,0 -34,96Q0,118 30,92Q44,0 30,-92Q0,-118 -34,-96Z'), J.suit, 9, [-8, -12, J.suit2]); torch(c, 150, 0, 0, 7); for (const q of [-1, 1]) shp(c, ell(122, q * 15, 22, 17), J.glove, 7, [-5, -4, J.glove2]);
       shp(c, P('M40,-15Q70,0 40,15Z'), J.skin, 7); shp(c, ell(0, 0, 50, 50), J.skin, 9, [-8, -8, J.skin2]); blobs(c, [[4, -46, 19], [-22, -42, 21], [-42, -22, 21], [-50, 0, 21], [-42, 22, 21], [-22, 42, 21], [4, 46, 19]], J.hair, J.hair2, 7); blobs(c, [[12, -8, 13], [8, 9, 12]], J.hair, J.hair2, 6); line(c, 'M45,-30Q56,-16 48,-4M45,30Q56,16 48,4', 8); c.restore(); }, NJ);
   }],
-  ['snap', 1.1, (c, t, T, d) => {
+  ['snap', 1.2, (c, t, T, d) => {
     const a = .5; cam(0, 0, lerp(1.0, 1.12, t / d)); if (t > a && t < a + .4) shake(t, 26 * Math.exp(-(t - a) * 9)); else shake(t, t < a ? 3 : 0); back0(c, 'dark'); lines(c, t, 'rgba(216,251,241,.18)', .5); const br = t > a, q = Math.max(0, T - a);
     actor(c, c => { ST = 1; const y = lerp(250, 640, ei(clamp(T / .25))); limb(c, [960, y - 700], [880, y - 380], [640, y], 250, S0, S1, 8); shp(c, P(`M380,${y - 40}Q560,${y - 160} 760,${y - 60}Q830,${y + 100} 720,${y + 210}H440Q330,${y + 90} 380,${y - 40}Z`), S0, 8, [-40, -20, S1]); line(c, `M460,${y + 200}V${y + 90}M550,${y + 204}V${y + 80}M640,${y + 200}V${y + 90}`, 8, '#7F939B'); ST = 0; }, NS);
     actor(c, c => { if (!br) mop(c, 540, 880, Math.PI / 2 - .06, 11, { up: 900, dn: 900, stick: 1, sw: 0 }); else for (const s of [-1, 1]) { c.save(); c.translate(540 + s * (60 + q * 260), 880 + q * q * 900 - q * 200); c.rotate(s * q * 1.8); limb(c, [0, 0], [s * 350, 0], [s * 760, 0], 30, '#C98F5A', '#9A6238', 11); shp(c, P(`M0,-18L${-s * 40},-6L${-s * 10},2L${-s * 52},14L0,18Z`), '#F0D2A0', 8); c.restore(); } }, NJ);
@@ -205,6 +208,6 @@ let PLQ, WORDS = []; const START = []; { let a = 0; for (const s of SHOTS) { STA
 window.setWords = w => { WORDS = w; };
 window.renderFrame = t => {
   const c = document.getElementById('c').getContext('2d'); let i = START.length - 1; while (i > 0 && t < START[i] - 1e-6) i--; const l = t - START[i], [n, d, fn] = SHOTS[i];
-  c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.filter = 'none'; ST = 0; fn(c, l, st12(l), d); c.setTransform(1, 0, 0, 1, 0, 0); c.filter = 'none'; c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+  c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.filter = 'none'; ST = 0; (S3[n] || fn)(c, l, st12(l), d); c.setTransform(1, 0, 0, 1, 0, 0); c.filter = 'none'; c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
   const dawn = ['morning', 'plaque2', 'kids2', 'end'].includes(n); finish(c, t, { vig: dawn ? .3 : .55 }); caption(c, WORDS.find(w => t >= w.a && t < w.b));
 };
