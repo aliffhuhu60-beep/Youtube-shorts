@@ -75,12 +75,12 @@ S3.push = (c, t, T, d) => {
   const hand = (side, y) => { const p = at(415 + D - 104, side), w = v3(p[0], y, p[1]); return w; };
   const J = at(root);
   g.jan.pose({ x: J[0], z: J[1], yaw, crouch: 70 + 34 * load - 22 * clamp(drive), bend: .62 + .14 * load - .06 * clamp(drive), pitch: .1 + .07 * clamp(drive), side: .05 * drive, twist: -.14 + .06 * drive, shrug: .3 + .6 * clamp(drive), breath: breathe(T * 2),
-    fL, fR, kL: [-.25, 0, 1], kR: [.3, 0, 1], wL: hand(62, 448), wR: hand(-66, 392), eL: [-.8, -.7, -.2], eR: [.8, -.7, -.2], dL: [.1, .85, -.45], dR: [-.1, .85, -.45], nL: [0, -.4, -1], nR: [0, -.4, -1],
-    head: { level: .45, yaw: -.5, pitch: .1 + .16 * clamp(drive), roll: -.08 + .05 * drive, y: -6 },
+    fL, fR, kL: [-.25, 0, 1], kR: [.3, 0, 1], wL: hand(62, 392), wR: hand(-66, 335), eL: [-.8, -.7, -.2], eR: [.8, -.7, -.2], dL: [.1, .85, -.45], dR: [-.1, .85, -.45], nL: [0, -.4, -1], nR: [0, -.4, -1],
+    head: { level: .5, yaw: -.78, pitch: .1 + .16 * clamp(drive), roll: -.08 + .05 * drive, y: -6 },
     face: { lid: blink(t, [.56], drive > .3 ? .72 : .4), mouth: 'grit', bt: .55, brow: -.25, sweat: 1 + (T * .6) % 1, lx: .7 }, tail: [0, -22 * drive], keys: -.5 * drive });
   bucketAt(-430, 330, .3, 0);
   const sh = i >= 0 && u > .22 && u < .36 ? 4 : 0;
-  camTo({ pos: [-170, 560, 2340], look: [10, 505, 0], fov: 39 }, { pos: [90, 600, 2160], look: [70, 500, 0], fov: 39 }, io(t / d), sh, t);
+  camTo({ pos: [-170, 560, 2340], look: [-20, 505, 0], fov: 39 }, { pos: [70, 600, 2160], look: [45, 500, 0], fov: 39 }, io(t / d), sh, t);
   draw3(c, g.S, { shadow: .4, lw: 6, focus: [0, 450, 0] });
   HV.forEach((h, k) => { const P = at(415 + slide(h + .2) + 40); puff3(c, [P[0], 0, P[1]], T - h - .2, 120, 6, 9 + k); });
   if (i >= 0 && u > .2) { const [x, y] = proj3([C[0] - 40, 780, C[1]]); crumbs(c, x, y, u - .2, 14, 9 + i); }

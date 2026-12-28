@@ -169,7 +169,7 @@ const { Soldier3, Queen3, Scholar3, Girl3 } = (() => {
     constructor(scene) {
       super(scene, { hip: 480, torso: 275, shW: 100, shY: 42, arm: [152, 140], leg: [228, 228], ankle: 40, hipW: 46 });
       const M = this.M, r = this.root, I = this.I = {}; for (const k of ['body', 'skin', 'gown', 'arm', 'hair', 'crown', 'sash']) I[k] = IDN++;
-      this.torso = sweep(r, M(I.body), 26, 28); this.bust = [-1, 1].map(() => ball(r, M(I.body), 0, 0, 0, 34, 32, 22)); this.neck = sweep(r, M(I.skin), 10, 16); this.sash = sweep(r, this.M2(I.sash), 6, 28); this.neckline = sweep(r, this.M2(I.sash), 32, 8);
+      this.torso = sweep(r, M(I.body), 26, 28); this.bust = [ball(r, M(I.body), 0, 0, 0, 62, 44, 20)]; this.neck = sweep(r, M(I.skin), 10, 16); this.sash = sweep(r, this.M2(I.sash), 6, 28); this.neckline = sweep(r, this.M2(I.sash), 32, 8);
       this.gown = sweep(r, M(I.gown), 30, 52);
       this.sides = ['L', 'R'].map((k, i) => { const sg = i ? 1 : -1; return { k, sg, arm: i ? sweep(r, M(I.arm), 36, 16) : null, puff: sweep(r, this.M2(I.sash), 8, 20), hand: i ? makeHand(r, M, sg, .82) : null, foot: makeFoot(r, M, .7, I.sash), band: i ? sweep(r, this.M2(I.sash), 4, 16) : null }; });
       this.stump = sweep(r, M(I.arm), 20, 20); this.breakFace = sweep(r, this.Md(IDN++), 4, 20);
@@ -183,7 +183,7 @@ const { Soldier3, Queen3, Scholar3, Girl3 } = (() => {
     pose(p = {}) {
       const o = this.solve(p), S = this.side, cq = o.chestQ;
       this.torso.set([this.sp(.04), ...o.spine.slice(1, -1), o.neck, this.sp(1, 0, 18, 0)], prof([[0, 66], [.22, 52], [.34, 54], [.6, 80], [.75, 92], [.84, 84], [.93, 46], [1, 26]]), prof([[0, 52], [.22, 42], [.34, 43], [.6, 58], [.75, 54], [.84, 46], [.93, 32], [1, 24]]), { side: s => S(s), exp: 2.3 });
-      this.bust.forEach((m, i) => m.position.copy(this.sp(.64, i ? 32 : -32, 0, 34)));
+      this.bust.forEach(m => { m.position.copy(this.sp(.64, 0, 0, 34)); m.quaternion.copy(cq); });
       const base = this.headAt(2, 108); this.neck.set([this.sp(.9), base.clone().add(v3(0, 30, 0).applyQuaternion(cq)), this.head.position.clone()], prof([[0, 34], [.4, 24], [1, 25]]), null, {});
       const P = []; for (let i = 0; i <= 32; i++) { const a = i / 32 * 6.28319, f = .84 - Math.max(0, Math.cos(a)) * .1; P.push(this.sp(f, Math.sin(a) * (f > .8 ? 86 : 90), 0, Math.cos(a) * (f > .8 ? 49 : 58))); } this.neckline.set(P, 6, 6, {});
       this.sash.set([this.sp(.22), this.sp(.34)], 62, 50, { side: S(.3), exp: 2.3 });

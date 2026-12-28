@@ -13,7 +13,7 @@ const MOODS = {
   dawn: { amb: '#FFF6E6', ambS: '#EDE2CF', key: [-.55, .65, .6], rimC: '#FFFFFF', rimA: .8, rd: [.8, .6], fogC: '#F4ECDC', fog: [2600, 7500], ink: '#2A3440', inkS: '#7A8588' },
 };
 function begin3(room, mood, o = {}) {
-  const g = cast(), m = Object.assign({}, MOODS[mood || 'night'], o); init3(); G3.amb.value.set(m.amb); G3.ambS.value.set(m.ambS); G3.key.value.set(...m.key).normalize(); G3.rimC.value.set(m.rimC); G3.rimA.value = m.rimA; G3.fogC.value.set(m.fogC); G3.fog.value.set(...m.fog); R3.pm.uniforms.rd.value.set(...m.rd); R3.pm.uniforms.ink.value.set(m.ink); R3.pm.uniforms.inkS.value.set(m.inkS);
+  const g = cast(), m = Object.assign({}, MOODS[mood || 'night'], o); init3(); G3.amb.value.set(m.amb); G3.ambS.value.set(m.ambS); G3.key.value.set(...m.key).normalize(); G3.rimC.value.set(m.rimC); G3.rimA.value = m.rimA; G3.fogC.value.set(m.fogC); G3.fog.value.set(...m.fog); G3.setMul.value.set(m.setMul || '#FFFFFF'); R3.pm.uniforms.rd.value.set(...m.rd); R3.pm.uniforms.ink.value.set(m.ink); R3.pm.uniforms.inkS.value.set(m.inkS);
   g.jan.R.root.visible = g.jan.mopG.visible = false; for (const k of ['sol', 'que', 'sch', 'girl']) if (g[k]) g[k].pose({ visible: false }); for (const k in g.extra) g.extra[k].visible = false; g.hall(room); return g;
 }
 // extra set pieces, created once by key:  prop('crack1', S => Crack3(S, {...})) ; anything with .group is hidden again by begin3

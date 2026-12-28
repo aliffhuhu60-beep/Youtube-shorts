@@ -68,7 +68,7 @@ S3.wake = (c, t, T, d) => {
   const g = begin3(null, 'night', { amb: '#A6CBCF', ambS: '#6F97A2', rimC: '#FFD694', rimA: .9, rd: [-.7, .7] }); bucketB(0, -20);
   const o = T > .16;                                   // 2 poses sinking, then the jolt with overshoot
   sitter(g, { T, bend: K(T, [[0, .3], [.08, .36], [.25, .0, eo], [.42, .12], [.6, .09]]), hp: K(T, [[0, .24], [.08, .34], [.25, -.17, eo], [.42, .0], [.6, -.04]]),
-    hr: K(T, [[.08, .17], [.25, -.05, eo], [.45, .02]]), hy: K(T, [[.08, -8], [.25, 30, eo], [.42, -4], [.6, 3]]), shrug: K(T, [[.08, -.1], [.25, 1.1, eo], [.6, .5]]), lift: K(T, [[.08, -6], [.25, 30, eo], [.42, 6], [.6, 10]]),
+    hr: K(T, [[.08, .17], [.25, -.05, eo], [.45, .02]]), hy: K(T, [[.08, -8], [.25, 9, eo], [.42, -5], [.6, 1]]), shrug: K(T, [[.08, -.1], [.25, 1.1, eo], [.6, .5]]), lift: K(T, [[.08, -6], [.25, 30, eo], [.42, 6], [.6, 10]]),
     lid: o ? 0 : 1, brow: o ? K(T, [[.16, 1.9], [.45, 1.4]]) : .15, mouth: 'o', pupil: o ? 8 : 15, mt: K(T - .08, [[.08, -.085], [.25, .09], [.42, -.02], [.6, .01]]) });
   camTo(faceCam(-.02, 1660, 28), faceCam(-.07, 1420, 28, 600), k, t > .2 && t < .42 ? 7 : 0, t); draw3(c, g.S, { lw: 7, focus: [0, 620, 90] });
   if (t > .66) { c.fillStyle = 'rgba(2,8,13,.96)'; c.fillRect(0, 0, W, H); }
@@ -76,8 +76,8 @@ S3.wake = (c, t, T, d) => {
 
 // ================= TORCH =================
 S3.torch = (c, t, T, d) => {
-  const P1 = [420, 335, -650], P2 = [-250, 335, -950];
-  const aimKs = [[0, [640, 30, -150]], [.12, [690, 10, -120]], [.42, [405, 375, -650], eo], [.55, P1], [.78, P1], [.86, [465, 350, -650]], [1.08, [-280, 375, -950], eo], [1.2, P2], [1.3, P2], [1.38, [-310, 350, -950]], [1.55, [300, 500, -650], eo], [1.7, [270, 480, -650]]];
+  const P1 = [380, 335, -450], P2 = [170, 335, -1350];
+  const aimKs = [[0, [640, 30, -150]], [.12, [690, 10, -120]], [.42, [365, 375, -450], eo], [.55, P1], [.78, P1], [.86, [425, 350, -450]], [1.08, [140, 375, -1350], eo], [1.2, P2], [1.3, P2], [1.38, [115, 350, -1350]], [1.55, [640, 520, -700], eo], [1.7, [610, 500, -700]]];
   const A = V(K(T, aimKs)), Ah = V(K(T - .08, aimKs)), X = -130, Z = 420, sh = v3(X + 86, 545, Z), dir = A.clone().sub(sh).normalize(), hand = sh.clone().addScaledVector(dir, 195).add(v3(26, -45, 0));
   const tdir = A.clone().sub(hand).normalize(), tip = hand.clone().addScaledVector(tdir, 78);
   const torchP = () => prop('B_torch', S => { const gr = new THREE.Group(); S.add(gr); const cyl = (m, r0, r1, h, y) => { const q = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, h, 18), m); q.position.y = y; gr.add(q); }; cyl(toon('#4A5260', '#2E3541'), 17, 17, 124, 0); cyl(toon('#F5BE3B', '#B88820'), 34, 19, 38, 80); cyl(toon('#FFF6CE', '#FFF6CE', { flat: 1 }), 29, 29, 6, 101); return { group: gr }; });
@@ -85,10 +85,10 @@ S3.torch = (c, t, T, d) => {
   const actorPose = g => g.jan.pose({ x: X, z: Z, yaw: PI, crouch: 14, bend: .1, side: .04 - hy * .08, twist: -hy * .3, breath: breathe(T) * 1.5,
     head: { yaw: -hy * .8 - .12, pitch: K(T - .1, [[0, .2], [.5, .0], [1.0, -.02], [1.3, .02], [1.6, -.06]]), roll: .06 }, wL: hand.toArray(), fistL: 1, eL: [-.9, -.5, -.3], hR: [30, -215, 40], fistR: 1,
     fL: { x: -92, z: 45, yaw: -.25 }, fR: { x: 82, z: -35, yaw: .3 }, tail: [hy * 25, -6], face: { lid: .3 } });
-  const cam = () => camTo({ pos: [230, 900, 2150], look: [20, 440, -250], fov: 36 }, { pos: [90, 860, 2000], look: [20, 450, -250], fov: 36 }, io(t / d));
+  const cam = () => camTo({ pos: [330, 930, 2250], look: [-15, 420, -350], fov: 36 }, { pos: [210, 880, 2070], look: [0, 430, -350], fov: 36 }, io(t / d));
   const pass = (mood, mul, extra) => {
     const g = begin3('night', mood, extra); dim(mul);
-    plinthB('t1', { x: P1[0], z: P1[2], w: 300, h: 290, d: 300, plaque: 'MARBLE, 1924' }); plinthB('t2', { x: P2[0], z: P2[2], w: 290, h: 290, d: 290 }); plinthB('t3', { x: 620, z: -1500, w: 280, h: 290, d: 280 });
+    plinthB('t1', { x: P1[0], z: P1[2], w: 300, h: 290, d: 300, plaque: 'MARBLE, 1924' }); plinthB('t2', { x: P2[0], z: P2[2], w: 290, h: 290, d: 290 }); plinthB('t3', { x: 700, z: -1500, w: 280, h: 290, d: 280 });
     cam(); draw3(c, g.S, { shadow: .3, lw: 5, focus: [100, 300, -500] }); white(); return g;
   };
   pass('torch', '#3A5662', { amb: '#4F7580', ambS: '#35545E' }); c.fillStyle = 'rgba(3,12,18,.34)'; c.fillRect(0, 0, W, H);
@@ -105,11 +105,13 @@ S3.lens = (c, t, T, d) => {
   plinthB('l1', { x: -420, z: -900, w: 300, h: 260, d: 300 });
   const refl = (c2) => { c2.fillStyle = '#173B47'; const z = 1 + T * .65 + ei(T / d) * .35; c2.save(); c2.scale(z, z); for (const [x, h, w] of [[-25, 44, 0], [1, 62, 1], [26, 40, 2]]) { const b = Math.sin(T * 9 + w * 2) * 2.5, hh = h + b; c2.fillStyle = '#173B47'; c2.beginPath(); c2.moveTo(x - 11, 62); c2.lineTo(x - 8, 60 - hh); c2.arc(x, 56 - hh, 10, 3.1, 0); c2.lineTo(x + 11, 62); c2.fill(); c2.fillStyle = '#F2FFFB'; if (T > .2 + w * .12) { c2.fillRect(x - 6, 52 - hh, 4, 3); c2.fillRect(x + 2, 52 - hh, 4, 3); } } c2.restore(); };
   const rec = K(T, [[0, 0], [.12, 0], [.24, -.3], [.46, 1.15, eo], [.66, .9], [.9, 1]]);    // lean in, then recoil
+  const cam = () => camTo({ pos: [70, 690, 1960], look: [0, 690, 60], fov: 23 }, { pos: [-15, 718, 1270], look: [0, 712, 60], fov: 23, roll: -.03 }, lerp(io(t / d) * .5, ei(t / d), .6), 2.2, t);
+  cam(); draw3(c, g.S, { lw: 4, focus: [-420, 400, -900], blur: 5 }); white(); c.fillStyle = `rgba(3,12,18,${.5 + .2 * io(t / d)})`; c.fillRect(0, 0, W, H);
+  const f = begin3(null, 'night', { amb: '#A9D0D2', ambS: '#6F97A2' });
   g.jan.pose({ x: 0, z: 0, crouch: 18 + rec * 10, bend: .1 - rec * .12, side: rec * .03, breath: breathe(T * 2.2) * 2.5, shrug: clamp(rec, 0, 1) * .9,
-    head: { pitch: .08 - rec * .1, roll: .03 + K(T - .08, [[.2, 0], [.6, .07]]), y: -rec * 6 }, hL: [-20, -150, 90], hR: [10, -120, 110], fistL: 1, fistR: 1, tail: [Math.sin(T * 14) * 4, rec * 14],
+    head: { pitch: .08 - rec * .1, roll: .03 + K(T - .08, [[.2, 0], [.6, .07]]), y: -rec * 6 }, hL: [-22, -215, 62], hR: [14, -205, 74], fistL: 1, fistR: 1, tail: [Math.sin(T * 14) * 4, rec * 14],
     face: { glare: 1, refl, rt: T, brow: K(T, [[0, .4], [.24, .1], [.46, 1.5]]), mouth: T > .5 ? 'grit' : T > .3 ? 'o' : 'flat', sweat: K(T, [[0, 1], [1.2, 1.7]]) } });
-  camTo({ pos: [70, 690, 1960], look: [0, 690, 60], fov: 23 }, { pos: [-15, 718, 1380], look: [0, 712, 60], fov: 23, roll: -.03 }, lerp(io(t / d) * .5, ei(t / d), .6), 2.2, t);
-  draw3(c, g.S, { lw: 7, focus: [0, 700, 100] }); white();
+  cam(); draw3(c, f.S, { lw: 7, focus: [0, 700, 100] });
   for (const sx of [-1, 1]) { const [x, y] = proj3([sx * 50, 726 - rec * 8, 130]); glow(c, x, y, 190, '#BFEDEE', .22); } dust(c, t, 20, '#DDF3EC', .35, 5);
 };
 
@@ -132,7 +134,7 @@ S3.carry = (c, t, T, d) => {
     fL: { x: -48, y: 0, z: 0, yaw: -.15 }, fR: { x: 46, y: 12, z: 16, yaw: .2 }, hL: [70, -150, 100], hR: [-62, -185, 100], eL: [-1, -.2, .1], eR: [1, -.2, .1],
     head: { pitch: .05 + give(T - .3, 0) * .05, roll: -.1 - give(T - .28, .27) * .04, yaw: .1 }, tail: [-90, 10 + Math.sin(T * 5.4) * 8], keys: -1.45 + Math.sin(T * 5.6) * .25,
     face: { lid: 1, mouth: T % 1.6 < .8 ? 'flat' : 'smile' } });
-  const gx = x + 420, gp = walker(T * 1.0, .6, 30); for (const k of ['fL', 'fR']) gp[k].x *= .4; gp.crouch *= .5; const gz = Z + 300;
+  const gx = x + 350, gp = walker(T * 1.0, .6, 30); for (const k of ['fL', 'fR']) gp[k].x *= .4; gp.crouch *= .5; const gz = Z + 300;
   const grip = [gx + 55, 285 - 6 * give(T - .08, .6), gz + 50];
   g.girl.pose(Object.assign(gp, { x: gx - 20, z: gz, s: 1.18, yaw: 1.05, bend: .04, wL: [grip[0] - 4, grip[1] - 35, grip[2] + 12], wR: [grip[0] + 6, grip[1] + 40, grip[2] - 4], fist: 1, head: { pitch: -.2, yaw: -.35, roll: .1 }, eyes: 1 }));
   const lag = K(T - .16, [[0, 0], [d, 0]]) + Math.sin((T - .16) * 5.4) * .06;
@@ -141,8 +143,10 @@ S3.carry = (c, t, T, d) => {
     fL: { x: -48, y: 0, z: 0, yaw: -.15 }, fR: { x: 46, y: 12, z: 16, yaw: .2 }, hL: [70, -150, 100], hR: [-62, -185, 100], eL: [-1, -.2, .1], eR: [1, -.2, .1],
     head: { pitch: .05 + give(T - .3, 0) * .05, roll: -.1 - give(T - .28, .27) * .04, yaw: .1 }, tail: [-90, 10 + Math.sin(T * 5.4) * 8], keys: -1.45 + Math.sin(T * 5.6) * .25,
     mop: { c: grip, d: [-.12 + lag * .4, 1, 0], sp: 'world', up: 170, dn: 260 }, face: { lid: 1, mouth: 'flat' } });
-  camTo({ pos: [-190, 300, 2420], look: [-60, 500, -600], fov: 41 }, { pos: [150, 340, 2240], look: [60, 505, -600], fov: 41 }, io(t / d));
-  draw3(c, g.S, { shadow: .36, lw: 6, focus: [0, 700, Z] }); white(); dust(c, t, 46);
+  const cam = () => camTo({ pos: [-190, 300, 2420], look: [-50, 640, -600], fov: 36.5 }, { pos: [140, 350, 2240], look: [55, 645, -600], fov: 36.5 }, io(t / d));
+  cam(); draw3(c, g.S, { shadow: .36, lw: 6, focus: [0, 700, Z] });
+  // foreground: a marble head and shoulder, out of focus, for depth
+  const f = begin3(null, 'night', { amb: '#3F626C', ambS: '#33525C' }); f.sch.pose({ x: -245, y: -600, z: 900, yaw: .7, side: .1, head: { pitch: -.1, yaw: .2 }, eyes: 0 }); cam(); draw3(c, f.S, { lw: 5, focus: [-245, 100, 900], blur: 6 }); white(); dust(c, t, 46);
 };
 
 // ================= PUTBACK =================
@@ -156,8 +160,8 @@ S3.putback = (c, t, T, d) => {
   const lx = K(T, [[1.0, 0], [1.16, 1], [1.55, 1], [1.72, -1], [2.2, -1], [2.45, 0]]), yaw = K(T - .12, [[1.0, 0], [1.08, -.08], [1.28, .34], [1.55, .29], [1.64, .34], [1.9, -.36], [2.0, -.31], [2.55, -.3], [2.85, 0]]);
   const give2 = K(T, [[2.95, 0], [3.05, -.1], [3.2, 1], [3.4, .8]]);
   // the mop: soldier offers it, he takes it
-  const mop0 = [-330, 560, -90], mop1 = [-128, H0 + 345, Z + 90];
-  const mc = K(T, [[0, mop0], [1.85, mop0], [2.0, [-355, 550, -90]], [2.45, [-116, H0 + 355, Z + 92]], [2.62, mop1]]);
+  const mop0 = [-292, 545, 0], mop1 = [-128, H0 + 345, Z + 90];
+  const mc = K(T, [[0, mop0], [1.85, mop0], [2.0, [-318, 532, 0]], [2.45, [-116, H0 + 355, Z + 92]], [2.62, mop1]]);
   const took = T >= 2.5, reach = io(seg(T, 2.08, 2.5));
   const jsh = [-90, H0 + 545 - give, Z], rest = [-120, H0 + 300 - give, Z + 30];
   const base = { x: 0, y: H0 + dy, z: Z, crouch: give, bend: .04 + give * .003 + K(T, [[1.4, 0], [1.8, .03]]), side: K(T - .08, [[1.0, .02], [1.35, .06], [1.95, -.06], [2.85, -.03]]), breath: breathe(T) * 1.6, shrug: give2 * .5,
@@ -170,12 +174,12 @@ S3.putback = (c, t, T, d) => {
   if (!took) delete base.mop.gL;
   g.jan.pose(base);
   // queen: fusses with his scarf, then the curl on top, with one hand
-  const knot = [52, H0 + 505, Z + 150], curl = [88, H0 + 790, Z + 120];
-  const qw = K(T, [[0, [250, 560, -40]], [.55, [262, 545, -30]], [.95, knot, eo], [1.05, [knot[0] + 26, knot[1] + 14, knot[2]]], [1.15, [knot[0] - 8, knot[1] - 4, knot[2]]], [1.27, [knot[0] + 24, knot[1] + 12, knot[2]]], [1.38, [knot[0] - 4, knot[1], knot[2]]], [1.62, curl], [1.74, [curl[0] + 22, curl[1] + 26, curl[2]]], [1.86, [curl[0] - 14, curl[1] - 12, curl[2]]], [2.05, [curl[0] + 10, curl[1] + 6, curl[2]]], [2.4, [215, 640, -30]], [3.0, [255, 560, -40]]]);
+  const knot = [84, H0 + 492, Z + 150], curl = [105, H0 + 805, Z + 110];
+  const qw = K(T, [[0, [250, 560, -40]], [.55, [262, 545, -30]], [.95, knot, eo], [1.05, [knot[0] + 26, knot[1] + 14, knot[2]]], [1.15, [knot[0] - 8, knot[1] - 4, knot[2]]], [1.27, [knot[0] + 24, knot[1] + 12, knot[2]]], [1.38, [knot[0] - 4, knot[1], knot[2]]], [1.5, [190, H0 + 640, Z + 170]], [1.64, curl], [1.74, [curl[0] + 22, curl[1] + 26, curl[2]]], [1.86, [curl[0] - 14, curl[1] - 12, curl[2]]], [2.05, [curl[0] + 10, curl[1] + 6, curl[2]]], [2.4, [215, 640, -30]], [3.0, [255, 560, -40]]]);
   g.que.pose({ x: 298, z: -175, s: .98, yaw: -1.0, bend: K(T - .1, [[.55, .04], [1.0, .19], [1.5, .16], [1.75, .12], [2.5, .03]]), side: .05, wR: qw, head: { pitch: K(T - .16, [[.6, .05], [1.0, .2], [1.75, -.04], [2.6, .08]]), yaw: .1, roll: K(T - .2, [[.8, -.06], [1.3, -.17], [2.0, .05], [2.8, -.1]]) }, sway: [0, -12], eyes: 1 });
   const sm = [mc[0] - 6, mc[1] + 105, mc[2] - 8], let_ = io(seg(T, 2.6, 2.95));
-  g.sol.pose({ x: -385, z: -230, s: .94, yaw: .85, bend: K(T - .1, [[1.85, .03], [2.05, -.02], [2.5, .14], [3.0, .03]]), side: -.04, crouch: K(T - .12, [[1.9, 4], [2.1, 26], [2.6, 14]]), wL: vmix(V(sm), v3(-420, 420, -110), let_).toArray(), fistL: T < 2.62 ? 1 : 0, hR: [20, -330, 40], eL: [-1, -.6, -.3], head: { pitch: .1, yaw: .2, roll: K(T - .2, [[2.4, 0], [2.9, .12]]) }, fL: { x: -105, z: 40 }, fR: { x: 100, z: -30 }, eyes: 1 });
-  camTo({ pos: [-260, 760, 2180], look: [-20, 560, -250], fov: 34 }, { pos: [90, 700, 1940], look: [-10, 570, -250], fov: 34 }, io(t / d));
+  g.sol.pose({ x: -405, z: -200, s: .94, yaw: .85, bend: K(T - .1, [[1.85, .03], [2.05, -.02], [2.5, .14], [3.0, .03]]), side: -.04, crouch: K(T - .12, [[1.9, 4], [2.1, 26], [2.6, 14]]), wL: vmix(V(sm), v3(-420, 420, -110), let_).toArray(), fistL: T < 2.62 ? 1 : 0, hR: [20, -330, 40], eL: [-1, -.6, -.3], head: { pitch: .1, yaw: .2, roll: K(T - .2, [[2.4, 0], [2.9, .12]]) }, fL: { x: -105, z: 40 }, fR: { x: 100, z: -30 }, eyes: 1 });
+  camTo({ pos: [-260, 760, 2180], look: [-30, 570, -250], fov: 36 }, { pos: [90, 700, 1960], look: [-20, 575, -250], fov: 36 }, io(t / d));
   draw3(c, g.S, { shadow: .38, lw: 6, focus: [0, 700, Z] }); shaft(c, 430, 150, 230, 620, -40, 1400, '#D8FBF1', .28); puff3(c, [0, H0, Z + 100], T - .42, 240, 10, 4); dust(c, t, 40);
 };
 
@@ -217,7 +221,7 @@ S3.morning = (c, t, T, d) => {
   draw3(c, g.S, { shadow: .24, lw: 5, focus: [0, 600, Z] }); G.jan.setStone(0);
   shaft(c, 300, 200, 100, 700, -40, 1500, '#FFF6DC', .3);
   // visitors: out of focus, close to the lens, walking past below his face; one stops to take the picture
-  const V0 = [[-90, 1760, 1.15, '#5D7480', 330, 0], [1210, 1800, 1.3, '#7A6A62', -360, 1.7], [1330, 1650, .85, '#6B7F72', -430, 3.1]];
+  const V0 = [[-90, 1720, 1.4, '#5D7480', 340, 0], [1230, 1760, 1.55, '#7A6A62', -360, 1.7], [1400, 1640, 1.05, '#6B7F72', -450, 3.1]];
   for (const [x0, y, s, col, run, ph] of V0) {
     const k = io(seg(t, 0, d)) * .4 + t / d * .6, x = x0 + run * k, a = T * 6.6 + ph, bb = Math.abs(Math.sin(a)) * 16, sway = Math.sin(a) * .035;
     c.save(); c.filter = 'blur(7px)'; c.translate(x, y - bb); c.rotate(sway); c.scale(s, s);
@@ -242,8 +246,8 @@ S3.end = (c, t, T, d) => {
   const cam = () => camTo(orbit([0, hy - 12, Z + 90], .2, hy - 40, 1720, 24), orbit([0, hy - 6, Z + 90], .05, hy - 10, 1430, 24), k, t > 1.8 && t < 1.95 ? 2.5 : 0, t);
   cam(); draw3(c, g.S, { lw: 5, focus: [0, hy, Z + 100] }); G.jan.setStone(0);
   if (t > 1.75) {                                       // tiny crack beside the eye, with a few crumbs
-    const [x, y] = proj3([104, hy - 16, Z + 98]), q = eo(seg(t, 1.75, 1.9)), pts = [[0, 0], [16, 22], [6, 46], [28, 70], [22, 98]];
-    c.save(); c.strokeStyle = '#43565E'; c.lineWidth = 5; c.lineCap = c.lineJoin = 'round'; c.beginPath(); c.moveTo(x, y); for (let i = 1; i < 5; i++) { const u = clamp(q * 4 - (i - 1)); if (u > 0) c.lineTo(x + lerp(pts[i - 1][0], pts[i][0], u), y + lerp(pts[i - 1][1], pts[i][1], u)); } c.stroke(); c.restore();
+    const [x, y] = proj3([66, hy - 50, Z + 128]), q = eo(seg(t, 1.75, 1.9)), pts = [[0, 0], [24, 30], [8, 64], [40, 98], [32, 138]];
+    c.save(); c.strokeStyle = '#43565E'; c.lineWidth = 6; c.lineCap = c.lineJoin = 'round'; c.beginPath(); c.moveTo(x, y); for (let i = 1; i < 5; i++) { const u = clamp(q * 4 - (i - 1)); if (u > 0) c.lineTo(x + lerp(pts[i - 1][0], pts[i][0], u), y + lerp(pts[i - 1][1], pts[i][1], u)); } c.stroke(); c.restore();
     crumbsB(c, x, y + 20, t - 1.78, 24, 14, '#8FA0A3');
   }
   if (t < .3) { c.fillStyle = `rgba(255,255,255,${clamp(.7 - t * 2.6)})`; c.fillRect(0, 0, W, H); }
