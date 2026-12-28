@@ -160,6 +160,7 @@ def main() -> None:
 
     wav = out / "voice.wav"
     sf.write(wav, np.concatenate(audio), sr)
+    CACHE.mkdir(parents=True, exist_ok=True); np.save(CACHE / f"raw-{out.resolve().name}.npy", np.concatenate(audio).astype(np.float32))  # for align.py: word times must not depend on the mastering of other lines
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(wav),
                     "-af", "highpass=f=75,equalizer=f=220:t=q:w=1:g=1.5,equalizer=f=3400:t=q:w=1:g=3,treble=g=2:f=8500,acompressor=threshold=-20dB:ratio=3:attack=6:release=90:makeup=4,loudnorm=I=-14:TP=-1.5", "-b:a", "192k", str(out / "voice.mp3")], check=True)
     wav.unlink()

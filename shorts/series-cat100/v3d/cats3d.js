@@ -54,7 +54,7 @@ function eyeMat(iris, lid, glow) {
         c*=.55+.45*smoothstep(.9,-.2,p.y); c*=lum; c+=ic*glow*ir*.5;
         float hl=smoothstep(.2,.15,length(p.xy-vec2(-.34,.4))), h2=smoothstep(.1,.06,length(p.xy-vec2(.32,-.3))); c+=vec3(1.7)*hl*max(lum,.5)+vec3(.5)*h2*lum;
         if(tl>0.){ float m=-p.x*sd+.16*p.y*p.y, k=1.-2.05*tl; float in3=smoothstep(k-.03,k+.03,m); vec3 mc=mix(vec3(.95,.72,.7),vec3(.82,.9,.95),smoothstep(-.1,.9,m-k))*lum*(.75+.25*sin(p.y*30.+m*9.)*.2); c=mix(c,mix(c*.8,mc,.52),in3); c+=vec3(.5)*smoothstep(.05,.0,abs(m-k))*step(.02,tl); } float e=p.y-tilt*p.x; float lt=smoothstep(up-.02,up+.02,e), lb=smoothstep(lo+.02,lo-.02,p.y); float ed=smoothstep(up-.16,up-.02,e);
-        c*=1.-.6*ed*(1.-lt); vec3 lc=lid*lum*(.3+.3*max(0.,normalize(n).y+.4)); lc*=mix(.25,1.,smoothstep(up+.0,up+.16,e)); lc*=.82+.3*fract(sin(dot(floor(p.xy*26.),vec2(12.98,78.2)))*43758.5); float cl=smoothstep(-.1,-.5,up), ln=smoothstep(.13,.08,abs(p.y+.3-.5*p.x*p.x))*smoothstep(.86,.78,abs(p.x)); lc=mix(lc,lid*lum*vec3(1.3,.95,.62)*(.72+.3*p.y)*(.86+.2*fract(sin(dot(floor(p.xy*30.),vec2(12.98,78.2)))*43758.5)),cl); lc=mix(lc,vec3(.02,.01,.02),cl*ln); c=mix(c,lc,max(max(lt,lb),cl));
+        c*=1.-.6*ed*(1.-lt); vec3 lc=lid*lum*(.3+.3*max(0.,normalize(n).y+.4)); lc*=mix(.25,1.,smoothstep(up+.0,up+.16,e)); lc*=.82+.3*fract(sin(dot(floor(p.xy*26.),vec2(12.98,78.2)))*43758.5); float cl=smoothstep(-.1,-.5,up), ln=smoothstep(.13,.08,abs(p.y+.3-.5*p.x*p.x))*smoothstep(.86,.78,abs(p.x)); lc=mix(lc,lid*lum*vec3(.92,.6,.37)*(.72+.3*p.y)*(.86+.2*fract(sin(dot(floor(p.xy*30.),vec2(12.98,78.2)))*43758.5)),cl); lc=mix(lc,vec3(.02,.01,.02),cl*ln); c=mix(c,lc,max(max(lt,lb),cl));
         gl_FragColor=vec4(c,1.); }`,
   });
 }
@@ -98,7 +98,7 @@ function tailGeo(n, c, seg = 18, rad = 10) { const g = new THREE.BufferGeometry(
   for (let i = 0; i <= seg; i++) for (let j = 0; j < rad; j++) { const t = i / seg; let h = c.base; if (n === 'biscuit' || n === 'sage') h = mixHex(c.base, c.dark, sstep(.2, .7, Math.sin(t * 30)) * .9); if (n === 'biscuit' && t > .88) h = c.light; if (n === 'bean' && t > .7) h = '#f4c9a0'; C.set(h); col.set([C.r, C.g, C.b], (i * rad + j) * 3); if (i < seg) { const a = i * rad + j, b = i * rad + (j + 1) % rad; idx.push(a, b, a + rad, b, b + rad, a + rad); } }
   for (const k of ['position', 'normal']) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(nv * 3), 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setIndex(idx); return g; }
 
-const blinkK = (t, j) => { const p = (t + j * 1.37) % (2.9 + j * .43); return p < .16 ? Math.sin(p / .16 * Math.PI) : 0; };
+const blinkK = (t, j) => { if (t < .6) return 0; const p = (t + j * 1.37) % (2.9 + j * .43); return p < .16 ? Math.sin(p / .16 * Math.PI) : 0; };
 class Cat3 {
   constructor(name, o = {}) {
     const c = this.c = CAT[o.as || name] || o.style, K = name, sh = o.shells || c.shells; this.name = name; this.o = o;

@@ -113,7 +113,7 @@ mu(jingle(2.4), 12, .05, 1)
 # ---- effects, on the cues ----
 if S.has("wheel"): S.cue("wheel", wheel(), -2)
 if S.has("clunk"): S.cue("clunk", clunk(), 3)
-if S.has("run"): S.cue("run", paw, -3)
+if S.has("run"): S.cue("run", paw, 2)
 if S.has("bonk"): S.cue("bonk", bonk(), 3); S.act("biscuit", "yowl", "bonk", -3, .12, d=.6)
 
 S.cue("fizz", fizz(), -5); S.cue("heart", heart(), 1)

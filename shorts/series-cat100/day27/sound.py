@@ -180,7 +180,7 @@ S.cue("rub", furrub(), -1); S.act("bean", "trill", "rub", -4, .12)
 P = S.cues("purr"); ends = P[1:] + [t_slap]
 S.cue("purr", lambda i: purring(float(ends[i] - P[i]) + (.3 if i < len(P) - 1 else .02), tone=2.2, seed=2 + i), 2)
 S.cue("still", dying(), -3)
-S.cue("scratch", scratch, -4)
+S.cue("scratch", scratch, -2)
 S.act("bean", "ask", "happy", -2, d=.4)
 S.cue("slap", tail(slap(), .55, 2800, 7000, .7), 3)
 S.act("shambler", "groan", "zgroan", 0, d=1.4, f=62)

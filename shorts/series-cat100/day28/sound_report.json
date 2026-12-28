@@ -2,397 +2,463 @@
 {
 "cue": "hit",
 "t": 0.02,
-"db": 0.4,
+"db": 0.2,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "horde",
 "t": 0.1,
 "db": -0.1,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "horde",
 "t": 2.03,
 "db": -2.7,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "horde",
 "t": 0.18,
 "db": -4.7,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "horde",
 "t": 2.11,
 "db": -6.5,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "horde",
 "t": 0.27,
 "db": -3.9,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "horde",
 "t": 2.2,
 "db": -4.6,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "steps",
 "t": 0.35,
-"db": -6.9,
+"db": -5.5,
+"lift": 1.4,
 "ok": true
 },
 {
 "cue": "steps",
 "t": 0.85,
-"db": -6.8,
+"db": -5.5,
+"lift": 1.3,
 "ok": true
 },
 {
 "cue": "steps",
 "t": 1.35,
 "db": 14.8,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "steps",
 "t": 1.85,
 "db": 0.7,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "steps",
 "t": 2.35,
 "db": -6.2,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "steps",
 "t": 2.85,
 "db": -5.0,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "turn",
 "t": 3.84,
 "db": 7.9,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "hold",
 "t": 4.81,
 "db": -6.4,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "strain",
 "t": 5.27,
 "db": -0.9,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "strain",
 "t": 5.37,
 "db": 3.2,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "push",
 "t": 7.17,
 "db": -5.9,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "push",
-"t": 8.03,
-"db": 14.4,
+"t": 8.07,
+"db": 18.3,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "snap",
 "t": 9.36,
 "db": -4.1,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "links",
 "t": 9.64,
 "db": -1.9,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "toss",
 "t": 10.46,
 "db": -5.5,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "pop",
-"t": 11.16,
-"db": 3.4,
+"t": 11.18,
+"db": 3.5,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "gas",
-"t": 11.2,
-"db": 0.5,
+"t": 11.22,
+"db": 0.4,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "fumble",
 "t": 12.56,
 "db": -3.3,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "fumble",
 "t": 12.84,
 "db": 1.7,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "fumble",
 "t": 13.16,
 "db": -0.1,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "eyes",
-"t": 13.76,
-"db": -3.3,
+"t": 13.74,
+"db": -2.4,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "eyes",
-"t": 13.86,
-"db": -5.3,
+"t": 13.84,
+"db": -5.0,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "eyes",
-"t": 13.96,
-"db": 2.7,
+"t": 13.94,
+"db": 2.1,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "eyes",
-"t": 14.06,
-"db": -5.8,
+"t": 14.04,
+"db": -5.4,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "lid",
 "t": 16.21,
 "db": -4.5,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "lid",
 "t": 17.62,
 "db": -2.5,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "stampede",
 "t": 18.3,
 "db": -4.6,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "stampede",
 "t": 18.8,
 "db": -5.0,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "stampede",
 "t": 19.3,
 "db": -6.4,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "stampede",
 "t": 19.8,
 "db": -5.6,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "stampede",
 "t": 20.3,
 "db": -1.1,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "mews",
 "t": 18.51,
 "db": 6.3,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "mews",
 "t": 18.95,
 "db": 6.4,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "mews",
 "t": 19.33,
 "db": 5.0,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "leaps",
 "t": 20.9,
 "db": -4.1,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "leaps",
 "t": 21.15,
 "db": -3.6,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "leaps",
 "t": 21.4,
 "db": 1.7,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "leaps",
 "t": 21.65,
 "db": -0.6,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "leaps",
 "t": 21.9,
 "db": -6.4,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "slide",
-"t": 23.27,
-"db": -5.8,
+"t": 23.23,
+"db": -5.0,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "liftding",
 "t": 23.73,
-"db": 0.0,
+"db": 0.1,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "hops",
 "t": 24.85,
 "db": -6.2,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "hops",
 "t": 25.07,
 "db": -1.8,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "hops",
 "t": 25.29,
 "db": -4.9,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "squish",
 "t": 26.46,
-"db": -6.6,
+"db": -5.5,
+"lift": 1.1,
 "ok": true
 },
 {
 "cue": "squish",
 "t": 26.58,
-"db": -1.0,
+"db": -1.7,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "thunk",
 "t": 27.12,
 "db": 0.8,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "sigh",
 "t": 27.62,
 "db": 23.2,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "reach",
-"t": 29.3,
-"db": -4.2,
+"t": 29.27,
+"db": -5.5,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "heart",
 "t": 28.75,
 "db": -5.5,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "heart",
-"t": 30.11,
-"db": -6.9,
+"t": 30.09,
+"db": -5.6,
+"lift": 1.9,
 "ok": true
 },
 {
 "cue": "closing",
-"t": 30.23,
-"db": -3.6,
+"t": 30.21,
+"db": -4.1,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "card",
 "t": 31.22,
 "db": -1.9,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "pops",
 "t": 31.29,
 "db": -5.2,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "pops",
 "t": 31.52,
 "db": -3.2,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "pill",
 "t": 31.77,
 "db": -2.7,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "leap",
 "t": 34.02,
 "db": -5.2,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "press",
 "t": 34.62,
 "db": 0.4,
+"lift": 0.0,
 "ok": true
 },
 {
 "cue": "ding",
 "t": 34.72,
 "db": -5.0,
+"lift": 0.0,
 "ok": true
 }
 ]

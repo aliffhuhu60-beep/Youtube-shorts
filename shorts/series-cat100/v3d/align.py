@@ -4,6 +4,10 @@ from pathlib import Path
 import numpy as np
 E = Path(sys.argv[1]); SR = 16000
 x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", str(E / "voice.mp3"), "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True).stdout, np.float32)
+RAW = Path(__file__).resolve().parents[3] / f".cache/cat100/voice/raw-{E.resolve().name}.npy"
+if RAW.exists():
+    r = np.load(RAW); n = int(len(r) / 24000 * SR)
+    if abs(n - len(x)) < SR * .3: x = (np.interp(np.arange(n) * 24000 / SR, np.arange(len(r)), r)).astype(np.float32); x = x / .5  # fixed gain, same for every vote version
 D = [float(v) for v in (E / "durations.txt").read_text().split(",")]; L = [l.strip() for l in (E / "script.txt").read_text().splitlines() if l.strip()]
 VAR = (E / "variant.txt").read_text().strip() if (E / "variant.txt").exists() else ""
 L = [re.sub(r"^\[[A-Z]\] ", "", l) for l in L if not re.match(r"\[[A-Z]\] ", l) or l.startswith(f"[{VAR}] ")]; assert len(L) == len(D), f"{len(L)} lines vs {len(D)} durations"

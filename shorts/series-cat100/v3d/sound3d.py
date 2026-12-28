@@ -98,15 +98,16 @@ class Sound:
     def write(s):
         v, r = sf.read(s.H / "voice.mp3"); v = v.mean(axis=1) if v.ndim > 1 else v; v = np.interp(np.arange(int(len(v) * SR / r)) / SR, np.arange(len(v)) / r, v); n = int(s.T * SR); V = np.zeros(n); V[:min(n, len(v))] = v[:n]
         M, F = s.m.buf[:n], s.f.buf[:n]; k = int(.15 * SR); e = np.convolve(np.abs(V), np.ones(k) / k, "same"); du = 1 - .6 * np.clip(e / (e.max() + 1e-9) * 4, 0, 1)
-        kf = 1 / (np.percentile(np.abs(F), 99.9) + 1e-9); F = F * kf; F = np.tanh(F) * (1 - .35 * np.clip(e / (e.max() + 1e-9) * 4, 0, 1))
-        C = np.tanh(s.v.buf[:n] * 1.1) * (1 - .3 * np.clip(e / (e.max() + 1e-9) * 4, 0, 1)); (s.H / "vox.json").write_text(json.dumps(sorted(s.vx, key=lambda q: q["t"])))
-        MM = M / (np.abs(M).max() + 1e-9) * .2 * du
-        if hasattr(s, "ct"):
-            miss = sorted({c["name"] for c in s.ct} - s.used)
-            if miss: raise SystemExit(f"these actions are on screen but have NO sound: {miss}")
-            rep, tot = [], V + C * .5 + MM + F * .42
-            for name, t, y, bus, soft in s.log:
-                a = int(t * SR); y = y[:max(0, n - a)] * (kf * .42 if bus == "f" else .55); y = y * (1 - (.35 if bus == "f" else .3) * np.clip(e[a:a + len(y)] / (e.max() + 1e-9) * 4, 0, 1)); q = audible(y, tot[a:a + len(y)] - y) if len(y) > 400 else -99; rep.append({"cue": name, "t": round(t, 2), "db": round(float(q), 1), "ok": bool(soft or q > -7)})
-            (s.H / "sound_report.json").write_text(json.dumps(rep, indent=0)); w = [f"{r['cue']}@{r['t']}s ({r['db']} dB)" for r in rep if not r["ok"]]; print(f"{len(rep)} synced sounds, {len(w)} hard to hear" + (": " + ", ".join(w) if w else ""))
+        kf = 1 / (np.percentile(np.abs(F), 99.9) + 1e-9); F0 = F * kf; C0 = s.v.buf[:n].copy(); q0 = np.clip(e / (e.max() + 1e-9) * 4, 0, 1); (s.H / "vox.json").write_text(json.dumps(sorted(s.vx, key=lambda q: q["t"]))); MM = M / (np.abs(M).max() + 1e-9) * .2 * du
+        if hasattr(s, "ct") and (miss := sorted({c["name"] for c in s.ct} - s.used)): raise SystemExit(f"these actions are on screen but have NO sound: {miss}")
+        L = getattr(s, "log", []); up = [0.0] * len(L)
+        for turn in range(5):  # measure every synced sound in the finished mix; lift the masked ones a little (at most 8 dB) and measure again
+            F, C = np.tanh(F0) * (1 - .35 * q0), np.tanh(C0 * 1.1) * (1 - .3 * q0); tot, rep = V + C * .5 + MM + F * .42, []
+            for i, (name, t, y, bus, soft) in enumerate(L):
+                a = int(t * SR); y = y[:max(0, n - a)] * 10 ** (up[i] / 20); z = y * (kf * .42 if bus == "f" else .55) * (1 - (.35 if bus == "f" else .3) * q0[a:a + len(y)]); d = float(audible(z, tot[a:a + len(z)] - z)) if len(z) > 400 else -99.
+                rep.append({"cue": name, "t": round(t, 2), "db": round(d, 1), "lift": round(up[i], 1), "ok": bool(soft or d > -7)})
+                if not soft and -20 < d < -6.5 and up[i] < 8 and turn < 4: g = min(8 - up[i], -5.5 - d); (F0 if bus == "f" else C0)[a:a + len(y)] += y * (10 ** (g / 20) - 1) * (kf if bus == "f" else 1); up[i] += g
+            if all(r["ok"] for r in rep): break
+        if L: (s.H / "sound_report.json").write_text(json.dumps(rep, indent=0)); w = [f"{r['cue']}@{r['t']}s ({r['db']} dB)" for r in rep if not r["ok"]]; print(f"{len(rep)} synced sounds, {sum(u > 0 for u in up)} lifted, {len(w)} hard to hear" + (": " + ", ".join(w) if w else ""))
         x = np.tanh((V + C * .5 + MM + F * .42) * 1.1) * .9; fo = int(.25 * SR); x[-fo:] *= np.linspace(1, 0, fo)
         sf.write(s.H / "mix.wav", x.astype(np.float32), SR); subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(s.H / "mix.wav"), "-af", "loudnorm=I=-14:TP=-1.5", "-ar", "48000", "-b:a", "192k", str(s.H / "mix.mp3")], check=True); (s.H / "mix.wav").unlink(); print("mix", s.H.name, round(s.T, 2))
