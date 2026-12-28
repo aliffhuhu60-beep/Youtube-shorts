@@ -4,6 +4,7 @@
 
 > **28 Dis 2026: DAY 26, 27, 28 SUDAH DIBINA, TANPA UNDIAN (arahan Aliff: jalan cerita ditentukan sendiri).** Jangan kira undian Day 25, jangan tulis episod baharu untuk hari-hari ini, dan jangan guna lencana "YOU CHOSE" atau "NOBODY VOTED".
 > Folder sudah ada skrip, shot, bunyi dan `upload_meta.json`; belum diupload (tiada `upload.json`). Tugasan 18:37 ET (atau sandaran 03:07 ET) hanya perlu: bina → semak → upload dan jadual seperti biasa → `upload.json` (`decided: "no vote: Aliff 28 Dec 2026"`, `votes: null`) + tracker.
+> **Upload:** atas permintaan Aliff, ketiga-tiganya akan diupload dan dijadualkan sekali gus pada 29 Dis 16:12 MYT (03:12 ET) sebaik kuota pulih, oleh sesi yang membinanya. Jika `upload.json` episod sudah wujud, berhenti senyap; jika belum pada 18:37 ET, tugasan harian mengambil alih seperti jadual di bawah.
 > | Terbit 00:00 ET | Episod | Bina |
 > |---|---|---|
 > | 30 Dis 2026 | Day 26 | `python3 shorts/series-cat100/studio.py build 26` |
