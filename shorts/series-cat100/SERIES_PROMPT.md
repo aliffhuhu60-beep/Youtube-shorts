@@ -59,6 +59,7 @@ Arahan ini HANYA untuk siri 100 Days: Cat Apocalypse di channel Wondrift. Jangan
 
 8. PENGELUARAN DAN UPLOAD
 - Setiap episod dalam shorts/series-cat100/dayNN/: script.txt, sound.py, scene.html, voice.mp3, subs.srt, durations.txt, mix.mp3, final.mp4.
+- Mulai Day 26 semua langkah melalui studio.py (lihat STUDIO.md): sari kata ikut masa sebutan sebenar, setiap aksi di skrin mesti ada bunyi (cues), dan hanya bingkai yang berubah dilukis semula.
 - QA: render satu bingkai setiap shot dalam grid sebelum render penuh. Semak watak dalam bingkai, tiada pertindihan dengan HUD atau sari kata, tiada watak berganda, tiada ralat.
 - Tajuk: "Day X/100: <hook> 🐱🧟". Kategori Film & Animation (1). Public. Masukkan ke playlist PLZNG7U0wk7sY. Deskripsi: imbas undian, soalan A/B, fakta kucing, kredit "AI voice · original animation, music & sound", hashtag #shorts #cats #zombieapocalypse #100days #catapocalypse #animation #wondrift.
 - Masa terbit: 00:00 tengah malam waktu New York setiap hari (audiens sasaran luar negara; arahan Aliff 9 Dis 2026).
@@ -76,7 +77,12 @@ Lapisan rentak sahaja. Susunan format di bahagian 5 tetap sama; ini menetapkan m
 - Semak sebelum render penuh: 5 s pertama terus pada bahaya; ada kejutan sebelum 15 s; rentak berubah setiap 20–30 s; penutup tidak meleret.
 - Laporan kepada Aliff: senaraikan setiap beat arc dengan cap masanya (dari durations.txt).
 
-10. CERITA SEMASA (Day 23-25)
+10. CERITA SEMASA (Day 23-28)
 - Day 23: wanita bersenandung (baju teal, cekak merah) merentap kekisi. Loceng Bean menyakitinya; sebelah matanya masih manusia: "Run, Bean. Before I forget you."
 - Day 24: bangsal, radio kata "Jump", lantai jatuh ke terowong penuh foto mereka. Foto terakhir masih basah, diambil dari belakang.
 - Day 25: lelaki bertopeng gas, baju hujan kuning, kelip perlahan (percaya). Tempat perlindungan penuh kucing; papan "75 DAYS LEFT"; tangannya mula hijau. Undian: A tinggal dengan dia / B bawa kucing lari.
+- Day 26: tempat perlindungan dikunci. Tangan lelaki itu makin hijau, jadi dia merantai DIRINYA pada dinding. Bean baring di tangannya dan mendengkur: hijau itu berhenti lalu mengecil (sebab dia menyelamatkan ramai kucing). Tiga ketukan; mata hijau di celah pintu, bersenandung.
+- Day 27: "Dinner time!" Nota "Don't let her in" (Day 21) ditulis oleh wanita itu tentang DIRINYA sendiri; dia manusia mereka dan cuba melindungi mereka. Bean menggesel pipi pada jarinya; jari itu menggaru dagu Bean. Kemudian tangan Shambler lain masuk dan pintu runtuh.
+- Day 28: wanita itu berpaling dan menahan gerombolan: "Go! Take them!" Lelaki itu memutuskan rantai dan membaling bom asap. Kucing perlindungan lari melalui lubang udara. Di belakang papan "72 DAYS LEFT" ada lif rahsia: muat empat kucing dan SEORANG manusia. Undian: A selamatkan lelaki / B selamatkan wanita.
+- Peraturan dunia baharu: dengkuran kucing melambatkan jangkitan. Papan kiraan = 100 - hari.
+- Fakta kucing yang sudah digunakan (jangan ulang; senarai penuh dalam tracker): Day 26 dengkur bila sakit, Day 27 gesel pipi tanda bau, Day 28 kelopak mata ketiga.

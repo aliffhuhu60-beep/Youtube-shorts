@@ -9,3 +9,5 @@ models/
 .claude/settings.local.json
 .venv-voxcpm/
 **/frames/
+.cache/
+shorts/**/draft.mp4

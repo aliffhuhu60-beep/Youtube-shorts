@@ -61,8 +61,31 @@ def zombie(kind="groan", d=1.4, f=88, seed=1):
     if kind == "roar": return sing(d, [(0, f * 1.3), (.15, f * 2.3), (.6, f * 2.0), (1, f)], [(0, "o"), (.15, "a"), (.8, "a"), (1, "o")], F=MANF, amp=((0, 0), (.06, 1), (.7, .9), (1, 0)), rough=.8, am=33, breath=.4, jit=.06, tilt=.3, seed=seed)
     if kind == "scream": return sing(d, [(0, 430), (.1, 880), (.55, 800), (.8, 690), (1, 380)], [(0, "a"), (.7, "a"), (1, "o")], F=MANF, amp=((0, 0), (.04, 1), (.75, .85), (1, 0)), rough=.55, am=71, breath=.3, jit=.03, tilt=.25, seed=seed)
     if kind == "hum": return np.concatenate([sing(.5, [(0, q), (1, q)], [(0, "m"), (1, "m")], F=MANF, amp=((0, 0), (.2, 1), (.8, .8), (1, 0)), breath=.1, seed=seed) for q in (330, 294, 262)])
+def audible(x, bed, floor=-7.0):
+    """Best band-by-band level of sound x against everything else playing at the same moment (dB). Below floor = masked."""
+    n = min(len(x), int(.6 * SR), len(bed)); w = np.hanning(n); X, B = np.abs(np.fft.rfft(x[:n] * w)) ** 2, np.abs(np.fft.rfft(bed[:n] * w)) ** 2; f = np.fft.rfftfreq(n, 1 / SR); b = []
+    for lo in (90, 180, 355, 710, 1400, 2800, 5600):
+        q = (f >= lo) * (f < lo * 2); b.append(10 * np.log10((X[q].sum() + 1e-9) / (B[q].sum() + 1e-9)) if X[q].sum() > X.sum() * .04 else -99)
+    return max(b)
 class Sound:
     def __init__(s, here): s.H = Path(here); s.d = [float(x) for x in (s.H / "durations.txt").read_text().split(",")]; s.s = np.concatenate([[0], np.cumsum(s.d)]); s.T = sum(s.d) + .4; s.m = Mix(s.T); s.f = Mix(s.T); s.v = Mix(s.T); s.vx = []; p = s.H / "nominal.txt"; N = [float(x) for x in p.read_text().split(",")] if p.exists() else s.d; s.k = [a / b for a, b in zip(s.d, N)] + [1]; g = s.H / "segs.json"; s.vx = [{"who": {"af_nicole": "woman"}.get(q["voice"], "?"), "t": q["t"], "d": q["d"]} for q in (json.loads(g.read_text()) if g.exists() else [])]
+    def cues(s, name):
+        """Times of a cue declared in shots.js (cues.json, written by studio.py)."""
+        if not hasattr(s, "ct"): s.ct = json.loads((s.H / "cues.json").read_text()); s.used = set(); s.log = []
+        t = [c["t"] for c in s.ct if c["name"] == name]
+        if not t: raise SystemExit(f"sound.py asks for cue '{name}', but shots.js does not declare it. Declared: {sorted({c['name'] for c in s.ct})}")
+        s.used.add(name); return t
+    def has(s, name):
+        """True when this version of the episode has the cue (vote variants can differ)."""
+        return any(c["name"] == name for c in json.loads((s.H / "cues.json").read_text()))
+    def cue(s, name, x, g=0.0, dt=0.0, soft=False):
+        """Put a sound on every moment of a cue. x: a sound, or a function(i) that makes a fresh one each time. soft = background texture, not checked for audibility."""
+        for i, t in enumerate(s.cues(name)): y = x(i) if callable(x) else x; s.f.add(y, max(0, t + dt), g); s.log.append((name, max(0, t + dt), y * 10 ** (g / 20), "f", soft))
+    def act(s, who, kind, name, g=0.0, dt=0.0, **k):
+        """A character voice on every moment of a cue (moves its mouth too)."""
+        for i, t in enumerate(s.cues(name)):
+            x = zombie(kind, **{"seed": i + 1, **k}) if who.startswith(("woman", "shambler")) else cat_voice(who, kind, **{"seed": i + 1, **k}); s.v.add(x, t + dt, g); s.log.append((name, t + dt, x * 10 ** (g / 20), "v", False))
+            if kind not in ("purr", "hum", "growl", "trill"): s.vx.append({"who": who, "t": round(t + dt, 3), "d": round(len(x) / SR, 3)})
     def at(s, i, dt=0.0): return s.s[i] + dt * s.k[i]  # dt in the shot's nominal seconds
     def say(s, who, kind, i, dt=0.0, g=0.0, **k):
         """A character makes a sound; vox.json makes its mouth move with it."""
@@ -75,7 +98,15 @@ class Sound:
     def write(s):
         v, r = sf.read(s.H / "voice.mp3"); v = v.mean(axis=1) if v.ndim > 1 else v; v = np.interp(np.arange(int(len(v) * SR / r)) / SR, np.arange(len(v)) / r, v); n = int(s.T * SR); V = np.zeros(n); V[:min(n, len(v))] = v[:n]
         M, F = s.m.buf[:n], s.f.buf[:n]; k = int(.15 * SR); e = np.convolve(np.abs(V), np.ones(k) / k, "same"); du = 1 - .6 * np.clip(e / (e.max() + 1e-9) * 4, 0, 1)
-        F = F / (np.percentile(np.abs(F), 99.9) + 1e-9); F = np.tanh(F) * (1 - .35 * np.clip(e / (e.max() + 1e-9) * 4, 0, 1))
+        kf = 1 / (np.percentile(np.abs(F), 99.9) + 1e-9); F = F * kf; F = np.tanh(F) * (1 - .35 * np.clip(e / (e.max() + 1e-9) * 4, 0, 1))
         C = np.tanh(s.v.buf[:n] * 1.1) * (1 - .3 * np.clip(e / (e.max() + 1e-9) * 4, 0, 1)); (s.H / "vox.json").write_text(json.dumps(sorted(s.vx, key=lambda q: q["t"])))
-        x = np.tanh((V + C * .5 + M / (np.abs(M).max() + 1e-9) * .2 * du + F * .42) * 1.1) * .9; fo = int(.25 * SR); x[-fo:] *= np.linspace(1, 0, fo)
+        MM = M / (np.abs(M).max() + 1e-9) * .2 * du
+        if hasattr(s, "ct"):
+            miss = sorted({c["name"] for c in s.ct} - s.used)
+            if miss: raise SystemExit(f"these actions are on screen but have NO sound: {miss}")
+            rep, tot = [], V + C * .5 + MM + F * .42
+            for name, t, y, bus, soft in s.log:
+                a = int(t * SR); y = y[:max(0, n - a)] * (kf * .42 if bus == "f" else .55); y = y * (1 - (.35 if bus == "f" else .3) * np.clip(e[a:a + len(y)] / (e.max() + 1e-9) * 4, 0, 1)); q = audible(y, tot[a:a + len(y)] - y) if len(y) > 400 else -99; rep.append({"cue": name, "t": round(t, 2), "db": round(float(q), 1), "ok": bool(soft or q > -7)})
+            (s.H / "sound_report.json").write_text(json.dumps(rep, indent=0)); w = [f"{r['cue']}@{r['t']}s ({r['db']} dB)" for r in rep if not r["ok"]]; print(f"{len(rep)} synced sounds, {len(w)} hard to hear" + (": " + ", ".join(w) if w else ""))
+        x = np.tanh((V + C * .5 + MM + F * .42) * 1.1) * .9; fo = int(.25 * SR); x[-fo:] *= np.linspace(1, 0, fo)
         sf.write(s.H / "mix.wav", x.astype(np.float32), SR); subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(s.H / "mix.wav"), "-af", "loudnorm=I=-14:TP=-1.5", "-ar", "48000", "-b:a", "192k", str(s.H / "mix.mp3")], check=True); (s.H / "mix.wav").unlink(); print("mix", s.H.name, round(s.T, 2))

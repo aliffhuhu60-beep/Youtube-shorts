@@ -1,0 +1,230 @@
+[
+{
+"cue": "wheel",
+"t": 1.66,
+"db": -6.1,
+"ok": true
+},
+{
+"cue": "clunk",
+"t": 2.26,
+"db": -5.8,
+"ok": true
+},
+{
+"cue": "fizz",
+"t": 3.78,
+"db": -6.1,
+"ok": true
+},
+{
+"cue": "heart",
+"t": 3.69,
+"db": -6.7,
+"ok": true
+},
+{
+"cue": "heart",
+"t": 4.54,
+"db": -2.4,
+"ok": true
+},
+{
+"cue": "growl",
+"t": 5.55,
+"db": 4.2,
+"ok": true
+},
+{
+"cue": "swish",
+"t": 7.05,
+"db": 5.2,
+"ok": true
+},
+{
+"cue": "chain",
+"t": 7.3,
+"db": -1.6,
+"ok": true
+},
+{
+"cue": "shackle",
+"t": 8.27,
+"db": -0.1,
+"ok": true
+},
+{
+"cue": "kneel",
+"t": 8.72,
+"db": 6.1,
+"ok": true
+},
+{
+"cue": "rattle",
+"t": 10.49,
+"db": 23.9,
+"ok": true
+},
+{
+"cue": "shuffle",
+"t": 12.78,
+"db": -2.0,
+"ok": true
+},
+{
+"cue": "shuffle",
+"t": 13.04,
+"db": -3.1,
+"ok": true
+},
+{
+"cue": "shuffle",
+"t": 13.07,
+"db": -1.6,
+"ok": true
+},
+{
+"cue": "bell",
+"t": 14.36,
+"db": 0.8,
+"ok": true
+},
+{
+"cue": "ask",
+"t": 14.57,
+"db": 23.7,
+"ok": true
+},
+{
+"cue": "hop",
+"t": 15.72,
+"db": 2.3,
+"ok": true
+},
+{
+"cue": "settle",
+"t": 16.18,
+"db": -2.9,
+"ok": true
+},
+{
+"cue": "purr",
+"t": 17.27,
+"db": -3.3,
+"ok": true
+},
+{
+"cue": "purr",
+"t": 18.04,
+"db": 2.0,
+"ok": true
+},
+{
+"cue": "purr",
+"t": 19.79,
+"db": -3.5,
+"ok": true
+},
+{
+"cue": "purr",
+"t": 21.54,
+"db": -4.2,
+"ok": true
+},
+{
+"cue": "purr",
+"t": 23.38,
+"db": -6.5,
+"ok": true
+},
+{
+"cue": "stop",
+"t": 24.77,
+"db": -2.4,
+"ok": true
+},
+{
+"cue": "magic",
+"t": 25.64,
+"db": 9.0,
+"ok": true
+},
+{
+"cue": "purrs",
+"t": 26.77,
+"db": -6.7,
+"ok": true
+},
+{
+"cue": "choir",
+"t": 28.0,
+"db": 1.4,
+"ok": true
+},
+{
+"cue": "gasp",
+"t": 29.52,
+"db": 6.1,
+"ok": true
+},
+{
+"cue": "gasp",
+"t": 29.38,
+"db": -10.6,
+"ok": true
+},
+{
+"cue": "knock",
+"t": 31.45,
+"db": 30.8,
+"ok": true
+},
+{
+"cue": "knock",
+"t": 31.95,
+"db": 30.8,
+"ok": true
+},
+{
+"cue": "knock",
+"t": 32.45,
+"db": 30.8,
+"ok": true
+},
+{
+"cue": "hum",
+"t": 33.46,
+"db": -3.5,
+"ok": true
+},
+{
+"cue": "card",
+"t": 35.38,
+"db": 3.2,
+"ok": true
+},
+{
+"cue": "pill",
+"t": 35.75,
+"db": 10.6,
+"ok": true
+},
+{
+"cue": "leap",
+"t": 37.43,
+"db": -1.8,
+"ok": true
+},
+{
+"cue": "press",
+"t": 38.03,
+"db": 6.4,
+"ok": true
+},
+{
+"cue": "ding",
+"t": 38.13,
+"db": -5.8,
+"ok": true
+}
+]

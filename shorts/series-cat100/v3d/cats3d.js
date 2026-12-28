@@ -45,16 +45,16 @@ const shad = (m) => { m.castShadow = m.receiveShadow = true; return m; };
 
 function eyeMat(iris, lid, glow) {
   return new THREE.ShaderMaterial({
-    uniforms: { a: { value: new THREE.Color(iris[0]) }, b: { value: new THREE.Color(iris[1]) }, lid: { value: new THREE.Color(lid) }, look: { value: new THREE.Vector2() }, pup: { value: .4 }, up: { value: 1 }, lo: { value: -1 }, tilt: { value: 0 }, lum: EYEL, ph: { value: .62 }, glow: { value: glow || 0 } },
+    uniforms: { a: { value: new THREE.Color(iris[0]) }, b: { value: new THREE.Color(iris[1]) }, lid: { value: new THREE.Color(lid) }, look: { value: new THREE.Vector2() }, pup: { value: .4 }, up: { value: 1 }, lo: { value: -1 }, tilt: { value: 0 }, lum: EYEL, ph: { value: .62 }, glow: { value: glow || 0 }, tl: { value: 0 }, sd: { value: 1 } },
     vertexShader: 'varying vec3 p; varying vec3 n; varying vec3 w; void main(){ p=normalize(position); n=normalize(normalMatrix*normal); vec4 q=modelViewMatrix*vec4(position,1.); w=q.xyz; gl_Position=projectionMatrix*q; }',
-    fragmentShader: `uniform vec3 a,b,lid; uniform vec2 look; uniform float ph,pup,up,lo,tilt,lum,glow; varying vec3 p,n,w;
+    fragmentShader: `uniform vec3 a,b,lid; uniform vec2 look; uniform float ph,pup,up,lo,tilt,lum,glow,tl,sd; varying vec3 p,n,w;
       void main(){ vec2 q=p.xy-look*.3; float r=length(q); vec3 c=vec3(.03,.02,.035);
         float ir=smoothstep(.93,.87,r); vec3 ic=mix(b,a,smoothstep(.15,-.55,q.y+.1*sin(atan(q.y,q.x)*22.)*r)); ic*=mix(.35,1.,smoothstep(.92,.66,r)); c=mix(c,ic,ir);
         float pd=length(vec2(q.x/max(pup,.05),q.y/ph)); c=mix(vec3(.012,.008,.02),c,smoothstep(.9,1.02,pd));
         c*=.55+.45*smoothstep(.9,-.2,p.y); c*=lum; c+=ic*glow*ir*.5;
         float hl=smoothstep(.2,.15,length(p.xy-vec2(-.34,.4))), h2=smoothstep(.1,.06,length(p.xy-vec2(.32,-.3))); c+=vec3(1.7)*hl*max(lum,.5)+vec3(.5)*h2*lum;
-        float e=p.y-tilt*p.x; float lt=smoothstep(up-.02,up+.02,e), lb=smoothstep(lo+.02,lo-.02,p.y); float ed=smoothstep(up-.16,up-.02,e);
-        c*=1.-.6*ed*(1.-lt); vec3 lc=lid*lum*(.3+.3*max(0.,normalize(n).y+.4)); lc*=mix(.25,1.,smoothstep(up+.0,up+.16,e)); lc*=.82+.3*fract(sin(dot(floor(p.xy*26.),vec2(12.98,78.2)))*43758.5); float cl=smoothstep(-.1,-.5,up), ln=smoothstep(.1,.05,abs(p.y+.42-.34*p.x*p.x))*smoothstep(.95,.85,abs(p.x)); lc=mix(lc,vec3(.02,.01,.02),cl*ln); c=mix(c,lc,max(max(lt,lb),cl));
+        if(tl>0.){ float m=-p.x*sd+.16*p.y*p.y, k=1.-2.05*tl; float in3=smoothstep(k-.03,k+.03,m); vec3 mc=mix(vec3(.95,.72,.7),vec3(.82,.9,.95),smoothstep(-.1,.9,m-k))*lum*(.75+.25*sin(p.y*30.+m*9.)*.2); c=mix(c,mix(c*.8,mc,.52),in3); c+=vec3(.5)*smoothstep(.05,.0,abs(m-k))*step(.02,tl); } float e=p.y-tilt*p.x; float lt=smoothstep(up-.02,up+.02,e), lb=smoothstep(lo+.02,lo-.02,p.y); float ed=smoothstep(up-.16,up-.02,e);
+        c*=1.-.6*ed*(1.-lt); vec3 lc=lid*lum*(.3+.3*max(0.,normalize(n).y+.4)); lc*=mix(.25,1.,smoothstep(up+.0,up+.16,e)); lc*=.82+.3*fract(sin(dot(floor(p.xy*26.),vec2(12.98,78.2)))*43758.5); float cl=smoothstep(-.1,-.5,up), ln=smoothstep(.13,.08,abs(p.y+.3-.5*p.x*p.x))*smoothstep(.86,.78,abs(p.x)); lc=mix(lc,lid*lum*vec3(1.3,.95,.62)*(.72+.3*p.y)*(.86+.2*fract(sin(dot(floor(p.xy*30.),vec2(12.98,78.2)))*43758.5)),cl); lc=mix(lc,vec3(.02,.01,.02),cl*ln); c=mix(c,lc,max(max(lt,lb),cl));
         gl_FragColor=vec4(c,1.); }`,
   });
 }
@@ -165,7 +165,7 @@ class Cat3 {
     // face
     const F = { neutral: [.72, -.95, 0, .38], happy: [1.02, -.5, 0, .5], scared: [1.1, -1.1, -.12, .24], determined: [.42, -.8, .42, .3], angry: [.3, -.7, .6, .2], sad: [.55, -.95, -.4, .5], wide: [1.2, -1.2, 0, .72], closed: [-.6, -.75, 0, .4] }[face] || [.72, -.95, 0, .38];
     const bl = Math.max(p.blink ?? (p.freeze ? 0 : blinkK(t, ph)), 0);
-    this.eyes.forEach((e, i) => { const s = i ? 1 : -1, u = e.material.uniforms; u.up.value = F[0] + (-.55 - F[0]) * bl; u.lo.value = F[1] + (-.62 - F[1]) * bl * .8; u.tilt.value = F[2] * s; u.pup.value = p.pup ?? F[3]; u.look.value.set((p.look?.[0] || 0) - s * .1 + .1 * Math.sin(tt * .7 + ph), p.look?.[1] || 0); u.glow.value = p.eyeGlow || 0; });
+    this.eyes.forEach((e, i) => { const s = i ? 1 : -1, u = e.material.uniforms; u.up.value = F[0] + (-.55 - F[0]) * bl; u.lo.value = F[1] + (-.62 - F[1]) * bl * .8; u.tilt.value = F[2] * s; u.pup.value = p.pup ?? F[3]; u.look.value.set((p.look?.[0] || 0) - s * .1 + .1 * Math.sin(tt * .7 + ph), p.look?.[1] || 0); u.glow.value = p.eyeGlow || 0; u.tl.value = p.lid3 || 0; u.sd.value = s; });
     const eb = this.earBase || .2, fl = p.ear ?? (face === 'scared' ? .55 : face === 'angry' ? .9 : 0), tw = Math.pow(Math.max(0, Math.sin(tt * .83 + ph * 3)), 24) * .3;
     this.ears.forEach((e, i) => { const s = i ? 1 : -1, y = p.earY ? p.earY[i] : 0; e.rotation.set(-.12 - fl * .35, s * (.22 + fl * .5) + y, -s * (eb + fl * .85 + (i ? tw : 0)), 'YXZ'); });
     const mth = p.mouth || (face === 'scared' || face === 'wide' ? 'open' : face === 'determined' || face === 'angry' || face === 'sad' ? 'flat' : 'smile');
