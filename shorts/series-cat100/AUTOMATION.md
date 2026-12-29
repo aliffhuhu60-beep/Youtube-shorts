@@ -2,15 +2,8 @@
 
 > **26 Dis 2026:** versi baharu Day 23, 24, 25 dijadualkan 27, 28, 29 Dis 00:00 ET (versi lama dipadam atas arahan Aliff). (Undian Day 25 dibatalkan 28 Dis: lihat nota di bawah.)
 
-> **28 Dis 2026: DAY 26, 27, 28 SUDAH DIBINA, TANPA UNDIAN (arahan Aliff: jalan cerita ditentukan sendiri).** Jangan kira undian Day 25, jangan tulis episod baharu untuk hari-hari ini, dan jangan guna lencana "YOU CHOSE" atau "NOBODY VOTED".
-> Folder sudah ada skrip, shot, bunyi dan `upload_meta.json`; belum diupload (tiada `upload.json`). Tugasan 18:37 ET (atau sandaran 03:07 ET) hanya perlu: bina → semak → upload dan jadual seperti biasa → `upload.json` (`decided: "no vote: Aliff 28 Dec 2026"`, `votes: null`) + tracker.
-> **Upload:** atas permintaan Aliff, ketiga-tiganya akan diupload dan dijadualkan sekali gus pada 29 Dis 16:12 MYT (03:12 ET) sebaik kuota pulih, oleh sesi yang membinanya. Jika `upload.json` episod sudah wujud, berhenti senyap; jika belum pada 18:37 ET, tugasan harian mengambil alih seperti jadual di bawah.
-> | Terbit 00:00 ET | Episod | Bina |
-> |---|---|---|
-> | 30 Dis 2026 | Day 26 | `python3 shorts/series-cat100/studio.py build 26` |
-> | 31 Dis 2026 | Day 27 | `studio.py build 27` |
-> | 1 Jan 2027 | Day 28 | `studio.py build 28` |
-> Ketiga-tiganya ditutup dengan soalan teori, bukan undian. **Day 29:** pilih sendiri siapa yang mendapat tempat dalam lif (tanpa lencana undian, tanpa mengira komen Day 28), dan tutup dengan kad A/B biasa supaya undian bersambung untuk Day 30, melainkan Aliff berkata sebaliknya.
+> **29 Dis 2026: DAY 26, 27, 28 SUDAH DIUPLOAD DAN DIJADUALKAN** (30 Dis, 31 Dis, 1 Jan 00:00 ET; ID dalam `upload.json`). Tanpa undian, atas arahan Aliff: jalan cerita ditentukan sendiri. Tugasan 18:37 ET berhenti senyap sehingga Day 28 public.
+> **Day 29 (tugasan 18:37 ET pada 1 Jan 2027):** pilih sendiri siapa yang mendapat tempat dalam lif (tanpa lencana undian, tanpa mengira komen Day 28), dan tutup dengan kad A/B biasa supaya undian bersambung untuk Day 30, melainkan Aliff berkata sebaliknya.
 > Render penuh pada 2 teras mengambil kira-kira 10-15 minit; jalankan di latar belakang. Jika terputus, jalankan arahan yang sama semula.
 
 Series rules: `SERIES_PROMPT.md` (this series only). Branch: `claude/cool-goldberg-8xy8t5`.
