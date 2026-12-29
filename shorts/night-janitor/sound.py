@@ -111,11 +111,11 @@ fx("morning", 0, crowd[:int(2.75 * SR)] * env(int(2.75 * SR), .6, .3), -22, wet=
 fx("plaque2", .02, boom(2.0, 62), -1); fx("plaque2", .4, bell(1.8, 2093), -31, wet=1.2); fx("kids2", 1.25, shutter(), -5); fx("kids2", 1.26, bell(1.4, 3100), -32)
 fx("end", 1.72, grind(.26), -11); fx("end", 1.75, crackle(.5, 90), -15); fx("end", 1.75, boom(1.2, 58), -5); fx("end", 3.0, drop(), -9, wet=1.4)
 # ========== VOICE ==========
-PLACE = [("hook", .12), ("face", .1), ("mop", .0), ("kids", .15), ("phone", .1), ("nice1", .3), ("lunch", .35), ("shrug", .35), ("hand", .2), ("window", .35), ("empty", .3), ("plaque", .95), ("tonight", .15), ("carry", .75), ("putback", 1.0), ("morning", .45), ("kids2", .2), ("end", .55)]
+PLACE = [("hook", .12), ("face", .1), ("mop", .0), ("kids", .15), ("phone", .1), ("nice1", .3), ("lunch", .35), ("shrug", .35), ("hand", .2), ("window", .35), ("empty", .3), ("plaque", .5), ("tonight", .15), ("carry", .75), ("putback", 1.0), ("morning", .45), ("kids2", .2), ("end", .55)]
 lines = [l.strip() for l in (HERE / "script.txt").read_text().splitlines() if l.strip()]; al = json.loads((LD / "align.json").read_text()); words = []; prev = 0; SPAN = []
 for i, (sh, o) in enumerate(PLACE):
     w, sr = sf.read(LD / f"line{i:02}.wav"); w = w if w.ndim == 1 else w.mean(1); a, b = al[i]["trim"]; w = w[int(a * sr):int(b * sr)]; w = resample_poly(w, SR, sr) if sr != SR else w
-    w = sosfilt(butter(2, 75, "highpass", fs=SR, output="sos"), w); act_ = np.abs(w) > .1 * np.abs(w).max(); w = w * (10 ** (-15.5 / 20) / np.sqrt(np.mean(w[act_] ** 2))); w *= env(len(w), .005, .03)
+    w = sosfilt(butter(2, 75, "highpass", fs=SR, output="sos"), w); ev = np.sqrt(np.convolve(w ** 2, np.ones(1440) / 1440, 'same')) + 1e-6; tg = np.percentile(ev, 85); w = w * np.clip(tg / ev, .5, 2.4) ** .5; act_ = np.abs(w) > .1 * np.abs(w).max(); w = w * (10 ** (-13.6 / 20) / np.sqrt(np.mean(w[act_] ** 2))); w *= env(len(w), .005, .03)
     at = S[sh] + o
     if at < prev + .12: print(f"line {i} pushed {prev + .12 - at:.2f}s"); at = prev + .12
     prev = at + len(w) / SR; add("voice", w, at, 0, wet=.10); SPAN.append((at, prev)); W = lines[i].split()
@@ -127,12 +127,12 @@ m = int(2.6 * SR); tt = np.arange(m) / SR; ir = np.stack([lp(R.standard_normal(m
 hpw = butter(2, 170, 'highpass', fs=SR, output='sos')
 wet = np.stack([fftconvolve(sosfilt(hpw, bus["wet"][:, k]), ir[:, k])[:N] for k in (0, 1)], 1) * .5
 v = np.abs(bus["voice"]).max(1); e = np.convolve(v[::480], np.ones(24) / 24, "same"); g = np.interp(np.arange(N), np.arange(len(e)) * 480, np.clip(e / .05, 0, 1)); g = np.convolve(g[::480], np.ones(12) / 12, "same"); g = np.interp(np.arange(N), np.arange(len(g)) * 480, g)
-duck = (10 ** (-11 * g / 20))[:, None]; cutm = np.ones(N); a, b = int((blk - .01) * SR), int((S["carry"] - .15) * SR); cutm[a:b] = .0; cutw = np.ones(N); cutw[a:b] = np.linspace(1, .0, b - a) ** 3; ea = int((S["end"] + 2.75) * SR); cutm[ea:] = 0
-x = bus["music"] * duck * cutm[:, None] + bus["sfx"] * (10 ** (-6 * g / 20))[:, None] + wet * duck * cutw[:, None] + bus["voice"]
+duck = (10 ** (-15 * g / 20))[:, None]; cutm = np.ones(N); a, b = int((blk - .01) * SR), int((S["carry"] - .15) * SR); cutm[a:b] = .0; cutw = np.ones(N); cutw[a:b] = np.linspace(1, .0, b - a) ** 3; ea = int((S["end"] + 2.75) * SR); cutm[ea:] = 0
+x = bus["music"] * duck * cutm[:, None] + bus["sfx"] * (10 ** (-9 * g / 20))[:, None] + wet * duck * cutw[:, None] + bus["voice"]
 x += .55 * sosfilt(butter(1, 3200, "highpass", fs=SR, output="sos"), x, axis=0)                      # a little air
 x = sosfilt(butter(2, 34, "highpass", fs=SR, output="sos"), x, axis=0); x = x - .35 * sosfilt(butter(1, 90, "lowpass", fs=SR, output="sos"), x, axis=0)
 # slow levelling (keeps the reveals, tames the 11 LU range), frozen during the black cut
 k_ = sosfilt(butter(2, 140, "highpass", fs=SR, output="sos"), x.mean(1)); h = 4800; q = np.array([np.sqrt(np.mean(k_[j:j + 5 * h] ** 2)) for j in range(0, N, h)]); lv = 20 * np.log10(q + 1e-6); gn = np.clip((-18.5 - lv) * .5, -5, 5.5); gn[int((blk - .1) * 10):int((S["carry"] + .1) * 10)] = 0; gn = np.convolve(np.pad(gn, 4, "edge"), np.hanning(9) / np.hanning(9).sum(), "valid"); x *= 10 ** (np.interp(np.arange(N), np.arange(len(gn)) * h + h // 2, gn) / 20)[:, None]
 x *= 10 ** (-1.5 / 20); x = np.tanh(x * 1.1); x = x[:int(TOTAL * SR)]; x[-int(.08 * SR):] *= np.linspace(1, 0, int(.08 * SR))[:, None]; x *= .84 / np.abs(x).max(); sf.write(OUT / "mix.wav", x, SR); print("mix", len(x) / SR)
-bed = bus["music"] * duck * cutm[:, None] + bus["sfx"] * (10 ** (-6 * g / 20))[:, None] + wet * duck * cutw[:, None]; kf = lambda y: sosfilt(butter(2, 140, "highpass", fs=SR, output="sos"), y.mean(1)); vb, bb = kf(bus["voice"]), kf(bed)
+bed = bus["music"] * duck * cutm[:, None] + bus["sfx"] * (10 ** (-9 * g / 20))[:, None] + wet * duck * cutw[:, None]; kf = lambda y: sosfilt(butter(2, 140, "highpass", fs=SR, output="sos"), y.mean(1)); vb, bb = kf(bus["voice"]), kf(bed)
 rm = lambda y: 20 * np.log10(np.sqrt(np.mean(y ** 2)) + 1e-9); print("voice minus bed (dB, above 140 Hz):", " ".join(f"{rm(vb[int(p * SR):int(z * SR)]) - rm(bb[int(p * SR):int(z * SR)]):.0f}" for p, z in SPAN))

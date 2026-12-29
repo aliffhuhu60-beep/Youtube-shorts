@@ -20,13 +20,13 @@ Twist **tidak pernah disebut**. Petunjuk: tidak ingat bila mula bekerja · pelaw
 - Impak: bintang putih 2 bingkai → jarum → serpihan batu.
 
 ## Audio
-- Narator: suara rekaan VoxCPM2 (Apache-2.0) daripada huraian teks: "Elderly British night watchman, low husky voice, weary, gentle, quiet, unhurried". Bukan klon orang sebenar. Rujukan tetap: `voice_ref.wav`.
-- Suara 5–10 dB di atas muzik (>140 Hz); LRA ~6.5.
+- Narator (teguran Aliff: jangan robotik, mesti bernada): Chatterbox TTS (MIT) membaca **satu petikan penuh** sekali gus supaya nadanya bersambung, kemudian dipotong ikut baris. Lima versi lakonan setiap petikan; pilih yang perkataannya tepat, lengkung nadanya paling luas (sasaran 3 semiton ke atas; versi pertama hanya ~1) dan paling hampir dengan suara rujukan. `voice_ref.wav` ialah suara rekaan daripada huraian teks (VoxCPM2, Apache-2.0), bukan klon orang sebenar.
+- Suara 7–15 dB di atas muzik (>140 Hz); LRA ~6.5.
 - Muzik (`sound.py`, disintesis): dron A minor + lagu kotak muzik 8 nota → petikan → senyap pada retak tangan → jam → 144 bpm taiko/ostinato → **senyap penuh** → lagu yang sama dalam nada hangat → pagi, nota akhir hilang.
 - Hentakan bes hanya untuk pendedahan. Master -14 LUFS.
 - Sari kata: satu perkataan, Outfit 800, perkataan akhir ayat emas `#FFCB47`.
 
 ## Bina semula
-1. `python voice.py lines voice_ref.wav <kerja>/lines` (venv dengan voxcpm, torch 2.8) → `python align.py <kerja>/lines`
+1. `python voice.py takes <kerja>/takes` (venv dengan chatterbox-tts) → `python voice.py cut <kerja>/takes <kerja>/lines` → `python align.py <kerja>/lines`
 2. `node render.js json <kerja>` → `python sound.py <kerja>/lines <kerja>` (menulis `mix.wav` dan `words.json`)
 3. `node render.js qa <kerja>/qa` → `node render.js frames <kerja>/frames [mula] [akhir]` (selari) → ffmpeg

@@ -23,7 +23,7 @@ const SHOTS = [
     const m = Math.sin(T * 5.2), stop = seg(T, 1.7, 1.9), a = lerp(.16 * m, .1, stop); jan(c, { x: 345, y: 1690, s: .98, lean: .03 * m * (1 - stop), yaw: .1, tilt: .03 * m * (1 - stop), face: { lid: .5, mouth: 'sad', ly: key(T, [[1.7, .7], [1.9, 0]]), lx: key(T, [[1.8, 0], [2.05, 1]]), brow: key(T, [[1.9, 0], [2.1, .5]]) }, mop: { x: -150, y: -400, a: a + .1, g1: 70, g2: -70, dn: 270, up: 190, sw: -m * (1 - stop) } }, Object.assign({ shadow: [1690, .28, -.6, .45] }, NJ));
     dust(c, t); fg(c, c => { c.fillRect(-190, -200, 170, 2400); });
   }],
-  ['face', 2.2, (c, t, T, d) => {
+  ['face', 2.45, (c, t, T, d) => {
     cam(0, 0, lerp(1, 1.06, t / d)); back0(c, 'night', .7, 9); actor(c, c => statue(c, 'queen', { x: 850, y: 2260, s: 1.75, yaw: -.9, tilt: -.1, open: 1 }), Object.assign({ blur: 7 }, NS));
     jan(c, { x: 400, y: 2900, s: 2.55, yaw: key(T, [[.3, .25], [.55, 0]]), tilt: .02, face: { lid: blink(T, [.35, 1.45], key(T, [[.35, .3], [.6, .52]])), mouth: 'flat', lx: key(T, [[.3, 1], [.55, 0]]), brow: -.2 } }); dust(c, t, 26, '#DDF3EC', .4, 8);
   }],
@@ -79,11 +79,11 @@ const SHOTS = [
   ['window', 1.8, (c, t, T, d) => {
     cam(lerp(-16, 16, t / d), 0, 1.03); back0(c, 'window'); shaft(c, 240, 600, 60, 900, 1300, 1950, '#BFEDE6', .3); jan(c, { x: 830, y: 2420, s: 1.75, yaw: -.9, face: { lid: blink(T, [.9], .55), mouth: 'flat', lx: -.4 } }, Object.assign({}, NJ, { rim: [8, 2, '#D8FBF1', .9] })); dust(c, 1.0, 18);
   }],
-  ['empty', 2.0, (c, t, T, d) => {
+  ['empty', 3.05, (c, t, T, d) => {
     cam(0, lerp(40, 0, io(t / d)), lerp(1.12, 1.04, t / d)); back0(c, 'night'); shaft(c, 430, 150, 280, 520, -40, 1500, '#D8FBF1', .5); actor(c, c => plinth(c, 540, 1230, 380, 300, 1, 1), Object.assign({ shadow: [1530, .25, -.4, .4] }, NS)); dust(c, t, 40);
     jan(c, { x: 1010, y: 2160, s: 1.5, back: 1, tilt: -.06 }, Object.assign({}, NJ, { mul: '#5B8791' })); sta(c, 'scholar', { x: 60, y: 1720, s: .95, yaw: .9, tilt: .05 }, Object.assign({}, NS, { mul: '#5C8A94' }));
   }],
-  ['plaque', 3.0, (c, t, T, d) => {
+  ['plaque', 3.5, (c, t, T, d) => {
     cam(0, 0, lerp(1.0, 1.08, io(t / d))); back0(c, 'slab'); layer(c, 1, c => {
       plaque(c); const w = seg(T, .35, 1.15); const [D, x] = PLQ || (PLQ = (() => { const [D, x] = mk(760, 480), R = RNG(4); x.fillStyle = '#8E9C98'; x.fillRect(0, 0, 760, 480); for (let i = 0; i < 2600; i++) { x.fillStyle = `rgba(${R() > .5 ? '196,206,198' : '104,122,122'},.28)`; x.beginPath(); x.arc(R() * 760, R() * 480, 3 + R() * 16, 0, 7); x.fill(); } return [D, x]; })());
       const [E, y] = mk(760, 480); y.drawImage(D, 0, 0); y.globalCompositeOperation = 'destination-out'; y.lineCap = 'round'; y.lineWidth = 104; y.filter = 'blur(5px)'; if (w > 0) { y.beginPath(); y.moveTo(100, 356); y.quadraticCurveTo(100 + 270 * w, 366, 100 + 560 * w, 352); y.stroke(); } c.globalAlpha = .985; c.drawImage(E, 160, 660); c.globalAlpha = 1;
