@@ -1,0 +1,5 @@
+{
+  "PIM":    {"ref": "PIM.wav",    "source": "Kokoro-82M v1.0 (Apache-2.0) synthetic voice af_jessica, speed 1.05"},
+  "CRUMB":  {"ref": "CRUMB.wav",  "source": "Kokoro-82M v1.0 style blend 50% bm_george + 50% bm_fable, speed 1.15"},
+  "VESPER": {"ref": "VESPER.wav", "source": "Kokoro-82M v1.0 style blend 75% bf_emma + 25% af_nicole, speed 0.85"}
+}

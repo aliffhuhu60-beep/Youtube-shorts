@@ -1,0 +1,200 @@
+[
+ {
+  "who": "PIM",
+  "text": "This is the worst spell in the world. And I only get to use it once.",
+  "direction": "wry, to a friend",
+  "out": "/home/claude/youtube-shorts/shorts/series-five-spells/ep01/lines/00.wav",
+  "seed": 5000,
+  "parts": [
+   "This is the worst spell in the world.",
+   "And I only get to use it once."
+  ],
+  "pause": 0.3
+ },
+ {
+  "who": "PIM",
+  "text": "Every spell works once. Say it, and it's gone. For everyone. Forever.",
+  "direction": "simply, a secret",
+  "out": "/home/claude/youtube-shorts/shorts/series-five-spells/ep01/lines/01.wav"
+ },
+ {
+  "who": "PIM",
+  "text": "Somebody used up flying. To reach a shelf.",
+  "direction": "dry, amused",
+  "out": "/home/claude/youtube-shorts/shorts/series-five-spells/ep01/lines/02.wav"
+ },
+ {
+  "who": "PIM",
+  "text": "I'm Pim. I sweep up the ash.",
+  "direction": "warm",
+  "out": "/home/claude/youtube-shorts/shorts/series-five-spells/ep01/lines/03.wav"
+ },
+ {
+  "who": "PIM",
+  "text": "Tonight, one of the books was breathing.",
+  "direction": "quieter, curious",
+  "out": "/home/claude/youtube-shorts/shorts/series-five-spells/ep01/lines/04.wav",
+  "seed": 4007,
+  "tts_text": "Tonight... one of the books was breathing."
+ },
+ {
+  "who": "CRUMB",
+  "text": "Please don't drop me.",
+  "direction": "terrified whisper",
+  "out": "/home/claude/youtube-shorts/shorts/series-five-spells/ep01/lines/05.wav",
+  "tts_text": "[gasp] Please don't drop me."
+ },
+ {
+  "who": "PIM",
+  "text": "You can talk?",
+  "direction": "startled",
+  "out": "/home/claude/youtube-shorts/shorts/series-five-spells/ep01/lines/06.wav",
+  "tts_text": "[gasp] You can talk?"
+ },
+ {
+  "who": "CRUMB",
+  "text": "I can scream, too. Would you like to hear it?",
+  "direction": "offended, nervous",
+  "out": "/home/claude/youtube-shorts/shorts/series-five-spells/ep01/lines/07.wav"
+ },
+ {
+  "who": "PIM",
+  "text": "That's Crumb. He's got the last five spells nobody's locked up.",
+  "direction": "hushed wonder",
+  "out": "/home/claude/youtube-shorts/shorts/series-five-spells/ep01/lines/08.wav"
+ },
+ {
+  "who": "PIM",
+  "text": "That's when the roof came off.",
+  "direction": "flat, deadpan",
+  "out": "/home/claude/youtube-shorts/shorts/series-five-spells/ep01/lines/09.wav",
+  "seed": 9008,
+  "tts_text": "That's when... the roof came off."
+ },
+ {
+  "who": "CRUMB",
+  "text": "Now I'm going to scream.",
+  "direction": "tiny voice",
+  "out": "/home/claude/youtube-shorts/shorts/series-five-spells/ep01/lines/10.wav"
+ },
+ {
+  "who": "PIM",
+  "text": "A stone dragon. And standing on its head, Lady Vesper.",
+  "direction": "tense",
+  "out": "/home/claude/youtube-shorts/shorts/series-five-spells/ep01/lines/11.wav"
+ },
+ {
+  "who": "VESPER",
+  "text": "The book, please.",
+  "direction": "calm, polite, tired",
+  "out": "/home/claude/youtube-shorts/shorts/series-five-spells/ep01/lines/12.wav",
+  "seed": 12007,
+  "tts_text": "The book... please."
+ },
+ {
+  "who": "PIM",
+  "text": "She's got a thousand spells. She's never used one. Not one.",
+  "direction": "fast, low",
+  "out": "/home/claude/youtube-shorts/shorts/series-five-spells/ep01/lines/13.wav"
+ },
+ {
+  "who": "VESPER",
+  "text": "Put it down, little one. Please. Don't read it.",
+  "direction": "gentle, almost pleading",
+  "out": "/home/claude/youtube-shorts/shorts/series-five-spells/ep01/lines/14.wav"
+ },
+ {
+  "who": "PIM",
+  "text": "So I opened the first page.",
+  "direction": "breathless",
+  "out": "/home/claude/youtube-shorts/shorts/series-five-spells/ep01/lines/15.wav",
+  "seed": 15008,
+  "tts_text": "So... I opened the first page."
+ },
+ {
+  "who": "CRUMB",
+  "text": "Not that one!",
+  "direction": "panicking",
+  "out": "/home/claude/youtube-shorts/shorts/series-five-spells/ep01/lines/16.wav"
+ },
+ {
+  "who": "PIM",
+  "text": "Why? What does it do?",
+  "direction": "urgent",
+  "out": "/home/claude/youtube-shorts/shorts/series-five-spells/ep01/lines/17.wav"
+ },
+ {
+  "who": "CRUMB",
+  "text": "It makes... toast.",
+  "direction": "ashamed",
+  "out": "/home/claude/youtube-shorts/shorts/series-five-spells/ep01/lines/18.wav"
+ },
+ {
+  "who": "PIM",
+  "text": "The dragon breathed in. So... toast.",
+  "direction": "steadying himself",
+  "out": "/home/claude/youtube-shorts/shorts/series-five-spells/ep01/lines/19.wav"
+ },
+ {
+  "who": "PIM",
+  "text": "Nobody told me how big.",
+  "direction": "stunned",
+  "out": "/home/claude/youtube-shorts/shorts/series-five-spells/ep01/lines/20.wav"
+ },
+ {
+  "who": "CRUMB",
+  "text": "It is very good toast, actually.",
+  "direction": "proud, small",
+  "out": "/home/claude/youtube-shorts/shorts/series-five-spells/ep01/lines/21.wav",
+  "seed": 21007,
+  "tts_text": "It is very good toast, actually."
+ },
+ {
+  "who": "PIM",
+  "text": "The dragon got butter in its eyes. And we ran.",
+  "direction": "laughing, out of breath",
+  "out": "/home/claude/youtube-shorts/shorts/series-five-spells/ep01/lines/22.wav",
+  "seed": 22007,
+  "tts_text": "[laugh] The dragon got butter in its eyes... and we ran."
+ },
+ {
+  "who": "PIM",
+  "text": "Behind us, the page burned away. Four left.",
+  "direction": "quieter",
+  "out": "/home/claude/youtube-shorts/shorts/series-five-spells/ep01/lines/23.wav"
+ },
+ {
+  "who": "PIM",
+  "text": "But she could have stopped me. Easily.",
+  "direction": "puzzled, slow",
+  "out": "/home/claude/youtube-shorts/shorts/series-five-spells/ep01/lines/24.wav",
+  "seed": 24008,
+  "tts_text": "But she could have stopped me. Easily."
+ },
+ {
+  "who": "PIM",
+  "text": "And she wasn't looking at the book. She was looking at my hand.",
+  "direction": "quiet",
+  "out": "/home/claude/youtube-shorts/shorts/series-five-spells/ep01/lines/25.wav",
+  "seed": 7501,
+  "parts": [
+   "And she wasn't looking at the book.",
+   "She was looking at my hand."
+  ],
+  "pause": 0.5
+ },
+ {
+  "who": "PIM",
+  "text": "Crumb? Why is my finger ash?",
+  "direction": "small",
+  "out": "/home/claude/youtube-shorts/shorts/series-five-spells/ep01/lines/26.wav"
+ },
+ {
+  "who": "CRUMB",
+  "text": "Sweeper's ash. Obviously. Keep running.",
+  "direction": "too quickly",
+  "out": "/home/claude/youtube-shorts/shorts/series-five-spells/ep01/lines/27.wav",
+  "seed": 7701,
+  "tts_text": "Sweeper's ash! Obviously, keep running!"
+ }
+]

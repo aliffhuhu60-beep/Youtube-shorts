@@ -66,3 +66,10 @@ Kemudian digabung jadi video panjang ~16 minit.
 - Nada suara asal, jeda sebenar, kelajuan bercakap biasa. Tiada suara dipercepatkan untuk muat.
 - Kesan bunyi daripada **rakaman sebenar CC0** (`tools/sfx_cc0`). Bunyi sintesis hanya untuk sihir, dilapis atas rakaman sebenar.
 - Setiap tempat ada bunyi latar sendiri (angin, api, kertas). Kurang bunyi, lebih jelas. Senyap sebelum detik besar.
+
+### Enjin suara (draf 1, menunggu kelulusan Aliff)
+Chatterbox Turbo (MIT), CPU, ~4x masa sebenar: `voice/say.py` + rujukan suara sintetik sendiri `voice/voices/` (tiada orang sebenar diklon). Pasang: `pip install chatterbox-tts` (torch CPU). Enjin tidak membaca arahan lakonan; kawal dengan tanda baca, tag `[gasp] [laugh] [sigh]`, dan pilih pengambilan terbaik. Adunan: `python3 mix.py epNN` (`cues.py` setiap episod). Semak dengan transkripsi adunan akhir.
+VoxCPM2 terlalu perlahan di sini (15–23x).
+
+## Status
+2 Jan 2027: cerita, watak dan draf bunyi Ep 1 siap. **Belum render animasi**; suara menentukan masa setiap syot, jadi tunggu Aliff luluskan suara.
