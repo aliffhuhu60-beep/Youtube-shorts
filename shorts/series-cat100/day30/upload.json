@@ -1,5 +1,11 @@
 {
- "status": "PENDING_UPLOAD",
+ "video_id": "hWdaWglZpbI",
  "title": "Day 30/100: The Light Growled Back 🐱🧟",
- "note": "2 Jan 2027: a live session uploads Day 29-31 itself after the quota reset (03:00 ET). Scheduled runs: stop silently."
+ "uploaded_at": "2027-01-02T08:01:30Z",
+ "privacy": "private",
+ "publish_at": "2027-01-04T05:00:00Z",
+ "publish_at_local": "2027-01-04 00:00 ET / 13:00 MYT",
+ "decided": "story decided by us: votes ended (Aliff 2 Jan 2027)",
+ "votes": null,
+ "playlist_added": true
 }

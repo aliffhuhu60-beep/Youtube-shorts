@@ -11,7 +11,7 @@
 
 > **29 Dis 2026: DAY 26, 27, 28 SUDAH DIUPLOAD DAN DIJADUALKAN** (30 Dis, 31 Dis, 1 Jan 00:00 ET; ID dalam `upload.json`). Tanpa undian, atas arahan Aliff: jalan cerita ditentukan sendiri. Tugasan 18:37 ET berhenti senyap sehingga Day 28 public.
 > **Day 29 (tugasan 18:37 ET pada 1 Jan 2027):** pilih sendiri siapa yang mendapat tempat dalam lif (tanpa lencana undian, tanpa mengira komen Day 28), dan tutup dengan kad A/B biasa supaya undian bersambung untuk Day 30, melainkan Aliff berkata sebaliknya.
-> **1 Jan 2027 18:37 ET: Day 29 SUDAH SIAP tetapi BELUM DIUPLOAD** (`quotaExceeded` pada semua panggilan YouTube; tiada video dibuat). Skrip, `shots.js`, `sound.py` dan `durations.txt`/`caps.json` dalam `day29/` ialah versi yang diluluskan QA. Sandaran 03:07 ET: **jangan tulis semula cerita**; jalankan `python3 shorts/series-cat100/studio.py build 29` (~10 min, bekas baharu) dan upload `day29/final.mp4` mengikut langkah biasa (tajuk "Day 29/100: She Threw Him Into The Lift 🐱🧟", deskripsi dalam `day29/upload_meta.json`), kemudian tulis `upload.json` + baris C29.
+> (Selesai) Day 29, 30, 31 sudah diupload dan dijadualkan 3, 4, 5 Jan 2027 00:00 ET. Slot 2 Jan kosong (kuota habis). Tugasan 18:37 ET berhenti senyap sehingga Day 31 public, kemudian menghasilkan Day 32-34.
 > Render penuh pada 2 teras mengambil kira-kira 10-15 minit; jalankan di latar belakang. Jika terputus, jalankan arahan yang sama semula.
 
 Series rules: `SERIES_PROMPT.md` (this series only). Branch: `claude/cool-goldberg-8xy8t5`.
