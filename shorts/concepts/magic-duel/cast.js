@@ -5,18 +5,34 @@
   const gem = (c, e = c, k = 0.5) => mat(c, { roughness: 0.15, emissive: e, emissiveIntensity: k, flatShading: true });
   const C = {};
   // ---------- 1. FIVE SPELLS LEFT ----------
-  C.pim = () => makeAvatar({ id: 'pim', hd: true, skin: '#c98a62', iris: '#3d8fd0', hair: '#d9662b', brow: '#9a3f18', hairStyle: 'puff', freckles: true, top: '#4b2f9a', rib: '#f0b93a', bottom: '#2a2150', shoe: '#b5623a', boots: true, robe: '#4b2f9a', leg: 0.86, w: 0.9, headS: 1.16,
+  C.pim = () => makeAvatar({ id: 'pim', hd: true, skin: '#c98a62', iris: '#3d8fd0', hair: '#d9662b', brow: '#9a3f18', hairStyle: 'puff', freckles: true, top: '#5a3aa8', rib: '#f0b93a', bottom: '#3a3058', shoe: '#b5623a', boots: true, leg: 0.9, w: 0.9, headS: 1.16, // the ash sweeper: rolled sleeves, bare hands always visible
     extra(b) {
-      const r = cloth('#4b2f9a'), d = cloth('#35207a'), g = mat('#f0b93a', gold);
-      b.fores.forEach((f, i) => { const s = i ? 1 : -1; put(f, tbox(0.4, 0.44, 0.74, 0.84, 0.62, 0.1, 5), r, [s * 0.04, -0.3, 0.02]); put(f, tbox(0.75, 0.85, 0.78, 0.88, 0.09, 0.03), g, [s * 0.04, -0.58, 0.02]); });
-      put(b.chest, torus(0.44, 0.17, PI * 2, 10, 24), cloth('#f2a93b'), [0, b.TH, 0], [PI / 2, 0, 0], [1.05, 0.9, 1]); const e = grp(b.chest, 0.3, b.TH - 0.05, b.D / 2 + 0.12); put(e, sbox(0.27, 0.72, 0.09, 0.04), cloth('#f2a93b'), [0, -0.3, 0], [0, 0, 0.12]); [-0.46, -0.58].forEach(y => put(e, sbox(0.29, 0.05, 0.1, 0.02), cloth('#fff1cf'), [0.05, y, 0], [0, 0, 0.12]));
-      // bandolier of spell vials: five still lit, the rest empty
-      const bd = grp(b.chest, 0, 0.48, b.D / 2 + 0.06); bd.rotation.z = 0.62; put(bd, sbox(1.2, 0.15, 0.06, 0.025), mat('#7a4a2c'), [0, 0, 0]);
-      for (let i = 0; i < 6; i++) { const x = -0.46 + i * 0.185, lit = i < 5; put(bd, sbox(0.1, 0.25, 0.1, 0.04), lit ? glow(['#ffcf5a', '#5ad7ff', '#ff7ab8', '#7dffa0', '#c79bff'][i], 2.0) : mat('#5b5470'), [x, 0.02, 0.06]); put(bd, sbox(0.07, 0.06, 0.07, 0.02), mat('#d9b98a'), [x, 0.17, 0.06]); }
-      // drooping star hood worn back, and patches
-      put(b.hips, sbox(0.3, 0.3, 0.05, 0.02), cloth('#8a5fd6'), [-0.3, -0.42, 0.44], [-0.28, 0, 0.1]); put(b.hips, flat(starPts(0.12, 0.05), 0.04), g, [0.3, -0.5, 0.47], [-0.28, 0, 0.2]);
-      const h = grp(b.head, 0, 0.5, -0.12); h.rotation.x = -0.22; b.u.sway.push(h); put(h, torus(0.56, 0.12, PI * 2, 10, 24), d, [0, 0.06, 0], [PI / 2, 0, 0]); put(h, horn([[0, 0, 0, 0.6], [0, 0.42, -0.05, 0.46], [-0.16, 0.78, -0.1, 0.3], [-0.56, 0.9, -0.1, 0.17], [-0.86, 0.6, -0.06, 0.08]], 14, 14), r); put(h, flat(starPts(0.2, 0.09), 0.07), glow('#ffd870', 1.8), [-0.9, 0.42, -0.04]);
-      [[0.3, 0.3, 0.47], [-0.22, 0.42, 0.44], [0.02, 0.62, 0.36]].forEach(([x, y, z]) => put(h, flat(starPts(0.085, 0.035), 0.05), g, [x, y, z], [-0.25, 0, x]));
+      const r = cloth('#5a3aa8'), d = cloth('#41278a'), g = mat('#f0b93a', gold), lea = mat('#7a4a2c'), ash = mat('#8f8a9c', { roughness: 1 });
+      b.fores.forEach(f => put(f, tbox(0.42, 0.42, 0.4, 0.4, 0.2, 0.07, 5), d, [0, -0.03, 0]));
+      put(b.hips, tbox(0.98, 0.7, 1.24, 0.95, 0.66, 0.08, 5), r, [0, -0.24, 0]); put(b.hips, tbox(1.25, 0.96, 1.27, 0.98, 0.07, 0.02), g, [0, -0.56, 0]); put(b.hips, sbox(0.3, 0.28, 0.05, 0.02), cloth('#9a76e0'), [-0.32, -0.34, 0.46], [-0.18, 0, 0.1]); put(b.hips, sbox(0.24, 0.22, 0.05, 0.02), cloth('#e88a5a'), [0.36, -0.4, 0.47], [-0.18, 0, -0.14]);
+      put(b.chest, torus(0.44, 0.16, PI * 2, 10, 24), cloth('#f2a93b'), [0, b.TH, 0], [PI / 2, 0, 0], [1.05, 0.9, 1]); const e = grp(b.chest, 0.28, b.TH - 0.05, b.D / 2 + 0.1); put(e, sbox(0.25, 0.6, 0.09, 0.04), cloth('#f2a93b'), [0, -0.25, 0], [0, 0, 0.12]); [-0.38, -0.48].forEach(y => put(e, sbox(0.27, 0.05, 0.1, 0.02), cloth('#fff1cf'), [0.05, y, 0], [0, 0, 0.12]));
+      put(b.chest, sbox(1.15, 0.1, 0.05, 0.02), lea, [0, 0.45, b.D / 2 + 0.04], [0, 0, -0.66]);
+      const br = grp(b.chest, 0.28, 0.75, -b.D / 2 - 0.16); br.rotation.z = -0.55; b.u.sway.push(br); put(br, cyl(0.05, 0.05, 2.1, 8), mat('#c98f54'), [0, 0, 0]); put(br, tbox(0.3, 0.16, 0.62, 0.26, 0.5, 0.06), mat('#e2b96a', { roughness: 1 }), [0, -1.2, 0]); put(br, sbox(0.36, 0.1, 0.22, 0.03), cloth('#c0453a'), [0, -0.95, 0]); // broom
+      const pan = grp(b.hips, -0.6, -0.12, 0.05); pan.rotation.z = 0.12; put(pan, sbox(0.1, 0.42, 0.44, 0.03), mat('#9fb0c4', { metalness: 0.5, roughness: 0.35 }), [0, -0.1, 0]); put(pan, cyl(0.035, 0.035, 0.3, 8), lea, [0, 0.24, 0]);
+      const h = grp(b.head, 0, -0.38, -0.5); put(h, torus(0.5, 0.17, PI * 1.1, 10, 20), d, [0, 0.02, 0.1], [PI / 2, 0, PI - 0.15], [1.1, 0.9, 1]); // hood down
+      [[0.3, 0.62, 0.3, 0.06], [-0.2, 0.7, 0.24, 0.045]].forEach(([x, y, z, q]) => put(b.head, ball(q), ash, [x, y, z])); put(b.head, sbox(0.17, 0.05, 0.02, 0.01), ash, [-0.3, -0.2, 0.54], [0, 0, 0.3]); // ash smudge
+    } });
+  C.bex = () => makeAvatar({ id: 'bex', hd: true, skin: '#e8b088', iris: '#3f9a5a', hair: '#4a3a66', brow: '#2b2240', lashes: true, hairStyle: 'wavy', top: '#2f8f78', rib: '#f7e3b0', bottom: '#8a5a34', shoe: '#5a3320', boots: true, w: 0.92, headS: 1.14, // post girl, glider coat, no magic
+    extra(b) {
+      const lea = mat('#8a5228'), br = mat('#d99a3c', gold), W = ['#e8604a', '#f0b93a', '#3fa7c4', '#f7e3b0', '#d9779f'];
+      put(b.head, sbox(1.18, 0.16, 1.16, 0.06), lea, [0, 0.46, 0]); [-1, 1].forEach(s => { put(b.head, torus(0.2, 0.06, PI * 2, 8, 22), br, [s * 0.25, 0.5, 0.68]); put(b.head, cyl(0.18, 0.18, 0.05, 22), mat('#9fe8ff', { roughness: 0.05, emissive: '#2a8fb0', emissiveIntensity: 0.5 }), [s * 0.25, 0.5, 0.67], [PI / 2, 0, 0]); });
+      put(b.head, horn([[0.3, 0.1, -0.5, 0.15], [0.55, -0.2, -0.6, 0.15], [0.66, -0.6, -0.5, 0.11], [0.7, -0.85, -0.4, 0.02]], 9, 12), mat('#4a3a66')); put(b.head, sbox(0.2, 0.09, 0.2, 0.03), cloth('#e8604a'), [0.65, -0.56, -0.5]);
+      b.arms.forEach((a, i) => { const s = i ? 1 : -1; for (let k = 0; k < 4; k++) put(a, sbox(0.07, 0.46, 0.62 - k * 0.06, 0.02), cloth(W[(k + i) % 5]), [-s * (0.2 - k * 0.01), -0.2 - k * 0.24, -0.34], [0.25, 0, 0]); }); // folded patchwork wings under the sleeves
+      for (let k = 0; k < 5; k++) put(b.hips, tbox(0.25, 0.1, 0.3, 0.12, 0.75, 0.03), cloth(W[k]), [-0.46 + k * 0.23, -0.28, -0.42], [0.16, 0, 0]);
+      const bag = grp(b.hips, 0.55, -0.1, 0.18); b.u.sway.push(bag); put(bag, sbox(0.3, 0.44, 0.6, 0.08), lea); put(bag, sbox(0.33, 0.2, 0.62, 0.05), mat('#a8683a'), [0, 0.14, 0]); put(bag, sbox(0.04, 0.3, 0.36, 0.01), mat('#fff6de'), [0.0, 0.32, -0.05], [0, 0, 0.1]); put(b.chest, sbox(0.1, 1.35, 0.05, 0.02), lea, [0, 0.42, b.D / 2 + 0.03], [0, 0, 0.72]); put(b.head, sbox(0.2, 0.07, 0.03, 0.015), cloth('#fff1cf'), [0.3, -0.16, 0.55], [0, 0, 0.35]);
+    } });
+  C.quill = () => makeAvatar({ id: 'quill', hd: true, skin: '#f0c4a4', iris: '#6a5a8a', hair: '#e6e2ee', brow: '#d5d0e0', hairStyle: 'none', beard: '#e6e2ee', top: '#7a3348', rib: '#f0d9a0', bottom: '#4a3a3a', shoe: '#33262a', robe: '#7a3348', w: 1.5, d: 1.5, leg: 0.95, torso: 1.12, armW: 1.15, headS: 1.14, // the kind head librarian
+    extra(b) {
+      const br = mat('#d99a3c', gold), W = mat('#e6e2ee', { roughness: 0.95 }), ap = cloth('#efe3c8'), ink = mat('#2a2450', { roughness: 0.3 });
+      put(b.chest, sbox(b.W * 0.62, 0.95, 0.07, 0.03), ap, [0, 0.38, b.D / 2 + 0.03]); [[-0.2, 0.3, 0.1], [0.22, 0.12, 0.13], [0.05, 0.62, 0.06]].forEach(([x, y, r]) => put(b.chest, ball(r), ink, [x, y, b.D / 2 + 0.065], null, [1, 1.1, 0.15]));
+      [-1, 1].forEach(s => { put(b.head, torus(0.17, 0.028, PI * 2, 8, 24), br, [s * 0.25, -0.02, 0.58]); put(b.head, ball(0.2), W, [s * 0.56, 0.2, -0.05], null, [0.8, 1.1, 1.5]); put(b.head, ball(0.15), W, [s * 0.58, 0.02, -0.12], null, [0.8, 1, 1.3]); }); put(b.head, sbox(0.16, 0.03, 0.03, 0.01), br, [0, -0.01, 0.6]);
+      put(b.head, cyl(0.42, 0.5, 0.2, 22), cloth('#7a3348'), [0, 0.6, -0.02]); put(b.head, horn([[0.3, 0.55, 0.25, 0.03], [0.48, 1.0, 0.1, 0.1], [0.7, 1.4, -0.05, 0.02]], 8, 10), mat('#3fa7c4')); // feather behind the cap
+      const j = grp(b.hands[1], 0, -0.12, 0.1); b.u.jar = j; put(j, torus(0.2, 0.03, PI * 2, 6, 20), br, [0, -0.02, 0], [0, PI / 2, 0]); put(j, cyl(0.24, 0.24, 0.1, 18), br, [0, -0.27, 0]); put(j, cyl(0.27, 0.27, 0.56, 20), std({ color: '#cfe9ff', transparent: true, opacity: 0.3, roughness: 0.05, depthWrite: false }), [0, -0.58, 0]); put(j, cyl(0.24, 0.24, 0.24, 18), mat('#9a93ac', { emissive: '#ff9a4a', emissiveIntensity: 0.35, roughness: 1 }), [0, -0.72, 0]); [[0.1, -0.5, 0.1], [-0.08, -0.42, 0.12], [0.02, -0.55, -0.1]].forEach(p => put(j, ball(0.035), glow('#ffb35a', 2), p)); put(j, cyl(0.28, 0.28, 0.07, 18), br, [0, -0.88, 0]);
     } });
   C.crumb = (o = {}) => { // a frightened spell book that can talk
     const g = new T.Group(), I = grp(g); g.userData.head = I; const lea = mat('#128a8c', { roughness: 0.55 }), dk = mat('#0b5a63', { roughness: 0.6 }), G = mat('#f0b93a', gold), pg = mat('#fff1d2', { roughness: 0.9 });
@@ -30,7 +46,7 @@
     const f = new T.Mesh(new T.PlaneGeometry(1.4, 1.5), std({ map: ctex(cv), transparent: true, roughness: 0.6 })); f.position.set(0.08, 0.06, 0.412); I.add(f);
     [-1, 1].forEach(s => { const w = grp(I, s * 0.86, 0.3, 0); w.rotation.z = s * (o.flap === undefined ? 0.45 : o.flap); for (let i = 0; i < 4; i++) put(w, tbox(0.06, 0.03, 0.3, 0.03, 0.95 - i * 0.14, 0.012), pg, [s * (0.42 - i * 0.05), 0.12 - i * 0.2, -0.02 * i], [0, s * -0.3, -s * (1.25 + i * 0.22)]); });
     const t = grp(I, 0.3, -0.95, 0.1); put(t, horn([[0, 0, 0, 0.09], [0.1, -0.35, 0.12, 0.09], [0, -0.7, 0.05, 0.08], [0.14, -1.0, 0.1, 0.07]], 4, 12), cloth('#e0405a'), [0, 0, 0], null, [1, 1, 0.4]);
-    ['#ffcf5a', '#5ad7ff', '#ff7ab8', '#7dffa0', '#c79bff'].forEach((k, i) => put(I, sbox(0.22, 0.17, 0.05, 0.015), glow(k, 1.6), [0.9, 0.62 - i * 0.28, -0.12 + i * 0.05])); return g; };
+    ['#ffcf5a', '#5ad7ff', '#ff7ab8', '#7dffa0', '#c79bff'].forEach((k, i) => put(I, sbox(0.22, 0.17, 0.05, 0.015), i < 4 ? glow(k, 1.6) : mat('#6b6480'), [0.9, 0.62 - i * 0.28, -0.12 + i * 0.05])); return g; };
   C.vesper = () => makeAvatar({ id: 'vesper', hd: true, skin: '#d9c8ee', iris: '#c04bff', hair: '#f4f0ff', brow: '#6a4a90', lashes: true, hairStyle: 'long', top: '#1d1733', rib: '#8f5cff', bottom: '#151026', shoe: '#0e0a1c', robe: '#1d1733', leg: 1.75, torso: 1.12, w: 0.9, headS: 0.98, armW: 0.82,
     extra(b) {
       const K = gem('#2a1d4d', '#5a2bd0', 0.5), L = gem('#8a4bff', '#8a3bff', 0.9), P = glow('#d79bff', 2.2);
