@@ -18,7 +18,7 @@ import argparse, hashlib, json, os, re, shutil, subprocess, sys, time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent; ROOT = HERE.parents[1]; V3 = HERE / "v3d"; CACHE = ROOT / ".cache/cat100"; PY = ROOT / ".venv/bin/python"; FPS = 24
-VOICE = ["--voice", "am_fenrir", "--lang", "en-us", "--speed", "1.08", "--snap", "24"]
+VOICE = ["--voice", "am_fenrir", "--lang", "en-us", "--speed", "1.0", "--snap", "24"]
 sha = lambda s: hashlib.sha1(s if isinstance(s, bytes) else s.encode()).hexdigest()[:20]
 def run(*c, **k): return subprocess.run([str(x) for x in c], check=True, **k)
 def ep(day): d = HERE / f"day{int(day):02d}"; assert d.exists(), f"{d} does not exist"; return d

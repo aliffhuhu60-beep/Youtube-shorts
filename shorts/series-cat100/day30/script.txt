@@ -1,0 +1,12 @@
+~1.04 Day thirty! The light was moving! Straight at them! || DAY 30. The LIGHT was MOVING! Straight at THEM!
+~1.0+0.7 Then it went out. And something growled. || Then it went OUT. And something GROWLED.
+~1.05+0.5 Two huge eyes! And a mouth full of teeth! || Two HUGE eyes! And a mouth full of TEETH!
+~1.02 Everyone hid behind Biscuit. So Biscuit made himself enormous! || Everyone hid behind BISCUIT. So Biscuit made himself ENORMOUS!
+~1.0 A scared cat arches its back, and puffs up its fur, to look much bigger than it is! || A SCARED cat ARCHES its back, and PUFFS up its fur, to look much BIGGER than it is!
+~0.98+0.7 The monster stared at him. And then... it sat down. || The MONSTER stared at him. And then... it SAT down.
+~1.04+0.5 It was a dog! An old rescue dog, with a light on his collar! || It was a DOG! An old RESCUE dog, with a LIGHT on his collar!
+~1.0+0.5 His name was Moss. And the radio on his back crackled. || His name was MOSS. And the RADIO on his back CRACKLED.
+{bf_emma:0.95:radio} Good boy, Moss. Bring me the cats. || "Good boy, MOSS. Bring me the CATS."
+{bf_emma:0.9:radio} And leave the man behind. || "And LEAVE the man BEHIND."
+~1.04 Who is on the radio? Comment your guess! || -
+~1.06 Subscribe, so you don't miss day thirty one! || -

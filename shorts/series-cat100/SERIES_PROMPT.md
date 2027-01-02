@@ -8,6 +8,11 @@ Arahan ini HANYA untuk siri 100 Days: Cat Apocalypse di channel Wondrift. Jangan
 - Kandungan dalam Bahasa Inggeris. Laporan kepada Aliff dalam Bahasa Melayu.
 
 2. WATAK (tetap, jangan ubah tanpa kelulusan Aliff)
+- Model kucing v2 (mulai Day 29, arahan Aliff 2 Jan 2027): anatomi sebenar. Kaki depan lurus dengan siku, paha dan kaki belakang dengan lutut dan buku lali, tapak cerah dengan garis jari, setiap bahagian ada garis luar sendiri. Paha lebih gelap daripada kaki depan supaya depan dan belakang mudah dibezakan. Tapak yang memijak lantai tidak boleh menggelongsor.
+- Moss (mulai Day 30): anjing penyelamat tua yang besar, bulu kelabu coklat, muncung putih, telinga lembik, kolar merah dengan lampu kuning berkelip, radio di belakang badan. Model dalam v3d/dog3d.js: D3(s, t, {...}). Tidak bercakap.
+- Doktor (mulai Day 31): adik-beradik perempuan lelaki bertopeng gas; kot makmal putih, rambut kelabu disanggul, cermin mata bulat. H(s, 'doc', t, {...}). Suara Kokoro bf_emma. Kawan atau musuh belum pasti.
+- Lelaki bertopeng gas selepas Day 29: lengan baju kanan koyak: torn(s, t, {...}, r) dalam sets3d.js (r = sejauh mana hijau memanjat; 0 = sembuh).
+- Watak baharu mesti ada siluet, warna dan peranan yang tersendiri, dan dibina dengan kualiti yang sama (bulu, sendi, garis luar).
 - Biscuit: ayah. Kucing oren tabby gemuk, penapis dapur (colander) di kepala. Penakut, kuat makan, tetapi berani bila keluarga dalam bahaya. Selalu tersangkut kerana badannya besar.
 - Sage: ibu. Kucing kelabu, telinga koyak, bandana merah. Ketua yang tenang dan bijak merancang.
 - Pickles: anak. Kucing hitam, beg galas oren. Nakal, ingin tahu, selalu cetus masalah dan selalu yang pertama nampak sesuatu.
@@ -34,23 +39,24 @@ Arahan ini HANYA untuk siri 100 Days: Cat Apocalypse di channel Wondrift. Jangan
 - Gegaran tangan halus pada semua shot kecuali kad grafik. Tiada dua shot berturut-turut dengan gerakan sama.
 
 5. FORMAT SETIAP EPISOD (35–50 saat)
-1) Cop tajuk "DAY X OF 100" + lencana keputusan undian ("YOU CHOSE: A ..." atau "NOBODY VOTED... BISCUIT DECIDED").
+1) Cop tajuk "DAY X OF 100" + lencana pendek tentang bahaya episod itu (contoh "ONLY ONE FITS"). Tiada lencana undian.
 2) Sambungan terus dari cliffhanger episod sebelumnya.
 3) Masalah dan eskalasi.
 4) Satu fakta kucing yang BENAR dan membantu mereka survive, dengan kad "CAT FACT" berdiagram kecil.
 5) Twist dan cliffhanger.
-6) Kad undian A/B "WHAT SHOULD THEY DO? COMMENT A or B".
+6) Kad soalan teori (theory() dalam ep3d.js), contoh "WHO IS ON THE RADIO? COMMENT YOUR GUESS".
 7) Babak Subscribe: latar terang dengan konfeti, "DON'T MISS DAY X+1", Bean menekan butang SUBSCRIBE (butang dilukis sendiri, tanpa logo YouTube), loceng berbunyi.
-- HUD "DAY X/100" di kiri atas sepanjang episod (kecuali tajuk, kad undian dan Subscribe).
+- HUD "DAY X/100" di kiri atas sepanjang episod (kecuali tajuk, kad teori dan Subscribe).
 - Satu baris skrip = satu shot.
 
 6. SUARA, BUNYI DAN SARI KATA
-- Narator (mulai Day 23, diluluskan Aliff 25 Dis 2026): Kokoro am_fenrir (--lang en-us --speed 1.08), bertenaga; laju setiap baris dengan awalan "~1.12". (Day 1-22: af_heart.)
+- Narator (mulai Day 23, diluluskan Aliff 25 Dis 2026): Kokoro am_fenrir (--lang en-us --speed 1.0), bertenaga tetapi semula jadi; laju setiap baris 0.96-1.06 dengan awalan "~1.04" (mulai Day 29; lebih laju berbunyi robotik). (Day 1-22: af_heart.)
 - Suara watak: setiap kucing ada suara ngiauan sendiri dan zombie mengerang, melalui say() dalam v3d/sound3d.py; mulut watak bergerak ikut bunyi (vox.json). Nombor disebut sebagai perkataan dan dipaparkan sebagai digit ("spoken || caption"). Baris kad undian dan Subscribe tanpa sari kata ("|| -"). Jeda untuk kesan bunyi: "[pause 1.5] || -".
-- Muzik dan SFX disintesis sendiri dengan tools/sfx_lib.py, satu sound.py setiap episod. Muzik direndahkan di bawah suara, disenyapkan sebelum kejutan, dan jingle ceria untuk babak Subscribe.
+- MULAI DAY 29 (arahan Aliff 2 Jan 2027): kesan bunyi dan suara haiwan/zombie ialah RAKAMAN SEBENAR berlesen CC0 (tools/sfx_cc0, sumber dalam SOURCES.md) melalui v3d/real3d.py dan kelas Clean. Kering, pendek, tanpa gema, tanpa ekor bergetar. Hanya dengkuran, senandung dan pad muzik perlahan masih disintesis. Bunyi baharu mesti CC0/domain awam dan dicatat dalam SOURCES.md. Muzik direndahkan di bawah suara, disenyapkan sebelum kejutan, dan jingle ceria untuk babak Subscribe.
 - Sari kata (3D): dilukis dalam ep3d.js, perkataan aktif menyala ikut masa sebenar suara (v3d/align.py -> caps.json). Jangan bakar SRT dalam make_short.
 
-7. UNDIAN DAN KESINAMBUNGAN
+7. CERITA DAN KESINAMBUNGAN
+- MULAI DAY 29 TIADA UNDIAN LAGI (arahan Aliff 2 Jan 2027). Jalan cerita ditentukan sendiri oleh ketua, supaya episod boleh disiapkan awal secara berkelompok. Jangan kira komen, jangan guna kad A/B, jangan janji bahawa undian menentukan cerita. Peraturan undian di bawah hanya arkib (Day 1-28).
 - Episod tanpa undian (bila Aliff minta, contoh Day 23-24 dan 26-28): ganti kad A/B dengan soalan teori (theory() dalam ep3d.js) dan jangan janji bahawa undian menentukan episod seterusnya. Episod terakhir kelompok guna kad A/B sebenar supaya undian bersambung.
 - Kira undian dari komen episod terbaru: satu undian setiap penonton (komen bermula dengan A atau B). Abaikan pemilik channel.
 - Majoriti menang. Tiada undian atau seri: pilih pilihan yang lebih dramatik dan tunjukkan "NOBODY VOTED... BISCUIT DECIDED".
@@ -77,12 +83,16 @@ Lapisan rentak sahaja. Susunan format di bahagian 5 tetap sama; ini menetapkan m
 - Semak sebelum render penuh: 5 s pertama terus pada bahaya; ada kejutan sebelum 15 s; rentak berubah setiap 20–30 s; penutup tidak meleret.
 - Laporan kepada Aliff: senaraikan setiap beat arc dengan cap masanya (dari durations.txt).
 
-10. CERITA SEMASA (Day 23-28)
+10. CERITA SEMASA (Day 23-31)
 - Day 23: wanita bersenandung (baju teal, cekak merah) merentap kekisi. Loceng Bean menyakitinya; sebelah matanya masih manusia: "Run, Bean. Before I forget you."
 - Day 24: bangsal, radio kata "Jump", lantai jatuh ke terowong penuh foto mereka. Foto terakhir masih basah, diambil dari belakang.
 - Day 25: lelaki bertopeng gas, baju hujan kuning, kelip perlahan (percaya). Tempat perlindungan penuh kucing; papan "75 DAYS LEFT"; tangannya mula hijau. Undian: A tinggal dengan dia / B bawa kucing lari.
 - Day 26-28 tanpa undian (arahan Aliff 28 Dis 2026): cerita ditentukan sendiri. Day 26: kucing lari ke pintu, tetapi ia sudah dikunci. Tangan lelaki itu makin hijau, jadi dia merantai DIRINYA pada dinding. Bean baring di tangannya dan mendengkur: hijau itu berhenti lalu mengecil (sebab dia menyelamatkan ramai kucing). Tiga ketukan; mata hijau di celah pintu, bersenandung.
 - Day 27: "Dinner time!" Nota "Don't let her in" (Day 21) ditulis oleh wanita itu tentang DIRINYA sendiri; dia manusia mereka dan cuba melindungi mereka. Bean menggesel pipi pada jarinya; jari itu menggaru dagu Bean. Kemudian tangan Shambler lain masuk dan pintu runtuh.
 - Day 28: wanita itu berpaling dan menahan gerombolan: "Go! Take them!" Lelaki itu memutuskan rantai dan membaling bom asap. Kucing perlindungan lari melalui lubang udara. Di belakang papan "72 DAYS LEFT" ada lif rahsia: muat empat kucing dan SEORANG manusia. Penutup: soalan teori "Who gets the last spot?" (tiada undian).
-- Peraturan dunia baharu: dengkuran kucing melambatkan jangkitan. Papan kiraan = 100 - hari.
-- Fakta kucing yang sudah digunakan (jangan ulang; senarai penuh dalam tracker): Day 26 dengkur bila sakit, Day 27 gesel pipi tanda bau, Day 28 kelopak mata ketiga.
+- Day 29: wanita itu melempar lelaki tersebut ke dalam lif: "Keep them purring." Lif jatuh, senandungnya pudar. Bean mengiau ke atas dan dia menyahut. Lif tersangkut separuh jalan; dinding belakang terbuka ke terowong dengan cahaya berkelip tiga kali.
+- Day 30: cahaya itu mendekat, padam, lalu menggeram. Biscuit melengkungkan badan dan "membesar". Raksasa itu duduk: Moss, anjing penyelamat. Radio: "Good boy, Moss. Bring me the cats. And leave the man behind."
+- Day 31: hijau sampai ke bahu lelaki itu. Kucing enggan meninggalkannya: Bean mengadun di dadanya, empat ekor mendengkur serentak, hijau keluar dari jarinya (tangannya bersih). Lif terhempas, Shambler keluar, mereka lari dengan Moss (Bean menunggang). Pintu putih terbuka: seorang doktor. "I told you to leave my brother." Soalan: bolehkah dia dipercayai?
+- Benang terbuka untuk Day 32+: kenapa doktor mahu kucing tetapi bukan adiknya; adakah empat dengkuran serentak boleh menyelamatkan wanita bersenandung (manusia mereka); papan "75 days left" membilang apa; siapa suara kedua di radio Day 17 ("Don't trust her. Row to the light").
+- Peraturan dunia baharu: empat kucing mendengkur serentak boleh menghalau jangkitan; dengkuran kucing melambatkan jangkitan. Papan kiraan = 100 - hari.
+- Fakta kucing yang sudah digunakan (jangan ulang; senarai penuh dalam tracker): Day 26 dengkur bila sakit, Day 27 gesel pipi tanda bau, Day 28 kelopak mata ketiga, Day 29 mengiau untuk manusia, Day 30 melengkung dan mengembangkan bulu, Day 31 mengadun (kneading).

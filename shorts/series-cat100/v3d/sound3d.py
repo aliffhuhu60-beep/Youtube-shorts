@@ -68,7 +68,7 @@ def audible(x, bed, floor=-7.0):
         q = (f >= lo) * (f < lo * 2); b.append(10 * np.log10((X[q].sum() + 1e-9) / (B[q].sum() + 1e-9)) if X[q].sum() > X.sum() * .04 else -99)
     return max(b)
 class Sound:
-    def __init__(s, here): s.H = Path(here); s.d = [float(x) for x in (s.H / "durations.txt").read_text().split(",")]; s.s = np.concatenate([[0], np.cumsum(s.d)]); s.T = sum(s.d) + .4; s.m = Mix(s.T); s.f = Mix(s.T); s.v = Mix(s.T); s.vx = []; p = s.H / "nominal.txt"; N = [float(x) for x in p.read_text().split(",")] if p.exists() else s.d; s.k = [a / b for a, b in zip(s.d, N)] + [1]; g = s.H / "segs.json"; s.vx = [{"who": {"af_nicole": "woman"}.get(q["voice"], "?"), "t": q["t"], "d": q["d"]} for q in (json.loads(g.read_text()) if g.exists() else [])]
+    def __init__(s, here): s.H = Path(here); s.d = [float(x) for x in (s.H / "durations.txt").read_text().split(",")]; s.s = np.concatenate([[0], np.cumsum(s.d)]); s.T = sum(s.d) + .4; s.m = Mix(s.T); s.f = Mix(s.T); s.v = Mix(s.T); s.vx = []; p = s.H / "nominal.txt"; N = [float(x) for x in p.read_text().split(",")] if p.exists() else s.d; s.k = [a / b for a, b in zip(s.d, N)] + [1]; g = s.H / "segs.json"; s.vx = [{"who": {"af_nicole": "woman", "bf_emma": "doc"}.get(q["voice"], "?"), "t": q["t"], "d": q["d"]} for q in (json.loads(g.read_text()) if g.exists() else [])]
     def cues(s, name):
         """Times of a cue declared in shots.js (cues.json, written by studio.py)."""
         if not hasattr(s, "ct"): s.ct = json.loads((s.H / "cues.json").read_text()); s.used = set(); s.log = []
@@ -111,3 +111,34 @@ class Sound:
         if L: (s.H / "sound_report.json").write_text(json.dumps(rep, indent=0)); w = [f"{r['cue']}@{r['t']}s ({r['db']} dB)" for r in rep if not r["ok"]]; print(f"{len(rep)} synced sounds, {sum(u > 0 for u in up)} lifted, {len(w)} hard to hear" + (": " + ", ".join(w) if w else ""))
         x = np.tanh((V + C * .5 + MM + F * .42) * 1.1) * .9; fo = int(.25 * SR); x[-fo:] *= np.linspace(1, 0, fo)
         sf.write(s.H / "mix.wav", x.astype(np.float32), SR); subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(s.H / "mix.wav"), "-af", "loudnorm=I=-14:TP=-1.5", "-ar", "48000", "-b:a", "192k", str(s.H / "mix.mp3")], check=True); (s.H / "mix.wav").unlink(); print("mix", s.H.name, round(s.T, 2))
+
+# ---------------------------------------------------------------- Day 29+: real recordings and a clean, dry mix
+from real3d import rec, layer, loop, cat as real_cat, undead, hum, dog as real_dog, shape, tone  # noqa
+class Clean(Sound):
+    """Sound() with recorded voices and effects. Differences: act() uses recordings; no saturation on the voice, no added tails or reverb, effects stay below the narrator."""
+    def act(s, who, kind, name, g=0.0, dt=0.0, **k):
+        for i, t in enumerate(s.cues(name)):
+            q = {"seed": i + 1, **k}; x = real_dog(kind, **q) if who == "dog" else undead(kind, **q) if who.startswith(("woman", "shambler", "sh", "guard")) else cat_voice(who, "purr", **q) if kind == "purr" else real_cat(who, kind, **q)
+            s.v.add(x, t + dt, g); s.log.append((name, t + dt, x * 10 ** (g / 20), "v", kind in ("purr", "pant")))
+            if kind not in ("purr", "growl", "trill", "pant"): s.vx.append({"who": who, "t": round(t + dt, 3), "d": round(len(x) / SR, 3)})
+    def bed(s, x, a, b, g=0.0, xf=.3):
+        """Background recording from line a to line b (0-based, b not included)."""
+        t0, t1 = s.s[a], s.s[b]; s.m.add(loop(x, t1 - t0 + .2, xf), t0, g)
+    def write(s, music=-17.0, fx=-7.5, act=-6.0):
+        """Levels in dB below the narrator's loudest moments."""
+        v, r = sf.read(s.H / "voice.flac"); assert r == SR; n = int(s.T * SR); V = np.zeros(n); V[:min(n, len(v))] = v[:n]; V /= np.percentile(np.abs(V), 99.9); M, F, C = s.m.buf[:n].copy(), s.f.buf[:n].copy(), s.v.buf[:n].copy()
+        k = int(.08 * SR); e = np.convolve(np.abs(V), np.hanning(k) / np.hanning(k).sum(), "same"); q = np.clip(e / .22, 0, 1); rel = int(.25 * SR); q = np.convolve(q, np.ones(rel) / rel, "same")
+        (s.H / "vox.json").write_text(json.dumps(sorted(s.vx, key=lambda z: z["t"])))
+        if (miss := sorted({c["name"] for c in s.ct} - s.used)): raise SystemExit(f"these actions are on screen but have NO sound: {miss}")
+        gm, gf, gc = 10 ** (music / 20), 10 ** (fx / 20), 10 ** (act / 20); M = M * gm * (1 - .45 * q); duF, duC = 1 - .42 * q, 1 - .3 * q; up = [0.0] * len(s.log)
+        for turn in range(4):  # lift a masked effect by 5 dB at most
+            tot, rep = V + M + F * gf * duF + C * gc * duC, []
+            for i, (name, t, y, bus, soft) in enumerate(s.log):
+                a = int(t * SR); y = y[:max(0, n - a)]; G = gf * duF[a:a + len(y)] if bus == "f" else gc * duC[a:a + len(y)]; z = y * 10 ** (up[i] / 20) * G; d = float(audible(z, tot[a:a + len(z)] - z)) if len(z) > 400 else -99.
+                rep.append({"cue": name, "t": round(t, 2), "db": round(d, 1), "lift": round(up[i], 1), "ok": bool(soft or d > -12)})
+                if not soft and d < -10 and up[i] < 5 and turn < 3: g = min(5 - up[i], max(1, -8 - d)); (F if bus == "f" else C)[a:a + len(y)] += y * (10 ** ((up[i] + g) / 20) - 10 ** (up[i] / 20)); up[i] += g
+            if all(r["ok"] for r in rep): break
+        (s.H / "sound_report.json").write_text(json.dumps(rep, indent=0)); w = [f"{r['cue']}@{r['t']}s ({r['db']} dB)" for r in rep if not r["ok"]]; print(f"{len(rep)} synced sounds, {sum(u > 0 for u in up)} lifted, {len(w)} hard to hear" + (": " + ", ".join(w) if w else ""))
+        x = V + M + F * gf * duF + C * gc * duC; fo = int(.25 * SR); x[-fo:] *= np.linspace(1, 0, fo); x /= np.abs(x).max() * 1.02; w = s.H / "mix.wav"; sf.write(w, x.astype(np.float32), SR, subtype="FLOAT")
+        import re; o = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(w), "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr; I = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", o)[-1])
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(w), "-af", f"volume={-14 - I:.2f}dB,alimiter=limit=0.82:attack=4:release=80:level=0", "-ar", "48000", "-b:a", "320k", str(s.H / "mix.mp3")], check=True); w.unlink(); print("mix", s.H.name, round(s.T, 2), f"(raised {-14 - I:.1f} dB)")

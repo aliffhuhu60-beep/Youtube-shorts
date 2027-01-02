@@ -1,0 +1,324 @@
+[
+{
+"cue": "pad",
+"t": 0.25,
+"db": 5.2,
+"lift": 0.0,
+"ok": true
+},
+{
+"cue": "pad",
+"t": 0.6,
+"db": -2.8,
+"lift": 0.0,
+"ok": true
+},
+{
+"cue": "pad",
+"t": 0.95,
+"db": -8.0,
+"lift": 4.8,
+"ok": true
+},
+{
+"cue": "pad",
+"t": 1.3,
+"db": -8.0,
+"lift": 3.9,
+"ok": true
+},
+{
+"cue": "pad",
+"t": 1.65,
+"db": -9.2,
+"lift": 5.0,
+"ok": true
+},
+{
+"cue": "pad",
+"t": 2.0,
+"db": 8.0,
+"lift": 0.0,
+"ok": true
+},
+{
+"cue": "heart",
+"t": 1.08,
+"db": -9.8,
+"lift": 5.0,
+"ok": true
+},
+{
+"cue": "out",
+"t": 2.69,
+"db": -9.2,
+"lift": 0.0,
+"ok": true
+},
+{
+"cue": "growl",
+"t": 3.27,
+"db": -5.3,
+"lift": 0.0,
+"ok": true
+},
+{
+"cue": "eyes",
+"t": 4.9,
+"db": -8.2,
+"lift": 0.0,
+"ok": true
+},
+{
+"cue": "roar",
+"t": 6.04,
+"db": 8.4,
+"lift": 0.0,
+"ok": true
+},
+{
+"cue": "roar",
+"t": 6.04,
+"db": -4.0,
+"lift": 0.0,
+"ok": true
+},
+{
+"cue": "snap",
+"t": 6.64,
+"db": -8.9,
+"lift": 0.0,
+"ok": true
+},
+{
+"cue": "yelp",
+"t": 7.72,
+"db": 14.5,
+"lift": 0.0,
+"ok": true
+},
+{
+"cue": "scurry",
+"t": 7.75,
+"db": 14.7,
+"lift": 0.0,
+"ok": true
+},
+{
+"cue": "scurry",
+"t": 7.87,
+"db": 14.4,
+"lift": 0.0,
+"ok": true
+},
+{
+"cue": "scurry",
+"t": 7.99,
+"db": -3.6,
+"lift": 0.0,
+"ok": true
+},
+{
+"cue": "scurry",
+"t": 8.11,
+"db": 2.2,
+"lift": 0.0,
+"ok": true
+},
+{
+"cue": "scurry",
+"t": 8.22,
+"db": -7.4,
+"lift": 0.0,
+"ok": true
+},
+{
+"cue": "scurry",
+"t": 8.35,
+"db": 3.0,
+"lift": 0.0,
+"ok": true
+},
+{
+"cue": "puff",
+"t": 10.54,
+"db": -6.2,
+"lift": 0.0,
+"ok": true
+},
+{
+"cue": "hiss",
+"t": 10.77,
+"db": 14.9,
+"lift": 0.0,
+"ok": true
+},
+{
+"cue": "factpop",
+"t": 11.83,
+"db": -5.0,
+"lift": 0.0,
+"ok": true
+},
+{
+"cue": "spit",
+"t": 13.54,
+"db": 0.7,
+"lift": 0.0,
+"ok": true
+},
+{
+"cue": "breath",
+"t": 16.65,
+"db": 3.3,
+"lift": 0.0,
+"ok": true
+},
+{
+"cue": "sit",
+"t": 18.38,
+"db": -9.2,
+"lift": 5.0,
+"ok": true
+},
+{
+"cue": "whine",
+"t": 18.63,
+"db": 12.8,
+"lift": 0.0,
+"ok": true
+},
+{
+"cue": "bark",
+"t": 20.3,
+"db": -5.9,
+"lift": 0.0,
+"ok": true
+},
+{
+"cue": "wag",
+"t": 20.86,
+"db": -6.3,
+"lift": 0.0,
+"ok": true
+},
+{
+"cue": "wag",
+"t": 21.26,
+"db": 0.6,
+"lift": 0.0,
+"ok": true
+},
+{
+"cue": "pant",
+"t": 22.04,
+"db": -7.3,
+"lift": 0.0,
+"ok": true
+},
+{
+"cue": "lamp",
+"t": 22.24,
+"db": 9.9,
+"lift": 0.0,
+"ok": true
+},
+{
+"cue": "lamp",
+"t": 22.69,
+"db": -0.1,
+"lift": 0.0,
+"ok": true
+},
+{
+"cue": "lamp",
+"t": 22.84,
+"db": 10.1,
+"lift": 0.0,
+"ok": true
+},
+{
+"cue": "tag",
+"t": 24.51,
+"db": -2.5,
+"lift": 0.0,
+"ok": true
+},
+{
+"cue": "crackle",
+"t": 26.3,
+"db": 6.2,
+"lift": 0.0,
+"ok": true
+},
+{
+"cue": "led",
+"t": 27.77,
+"db": -4.6,
+"lift": 0.0,
+"ok": true
+},
+{
+"cue": "gasp",
+"t": 29.19,
+"db": 4.0,
+"lift": 0.0,
+"ok": true
+},
+{
+"cue": "gasp",
+"t": 29.26,
+"db": -2.6,
+"lift": 0.0,
+"ok": true
+},
+{
+"cue": "boom",
+"t": 31.03,
+"db": -8.0,
+"lift": 4.5,
+"ok": true
+},
+{
+"cue": "pulse",
+"t": 31.27,
+"db": 9.0,
+"lift": 0.0,
+"ok": true
+},
+{
+"cue": "card",
+"t": 32.59,
+"db": -8.1,
+"lift": 3.2,
+"ok": true
+},
+{
+"cue": "pill",
+"t": 32.99,
+"db": -9.1,
+"lift": 5.0,
+"ok": true
+},
+{
+"cue": "leap",
+"t": 35.02,
+"db": -8.0,
+"lift": 4.8,
+"ok": true
+},
+{
+"cue": "press",
+"t": 35.62,
+"db": 5.3,
+"lift": 0.0,
+"ok": true
+},
+{
+"cue": "ding",
+"t": 35.72,
+"db": -4.6,
+"lift": 0.0,
+"ok": true
+}
+]

@@ -28,8 +28,13 @@ Satu arahan untuk semua: `python3 shorts/series-cat100/studio.py <arahan> NN`. B
 - Muzik: `S.mu(...)`, `S.beat(...)`, `S.hush(...)`. Audio gagal dibina jika ada aksi tanpa bunyi, dan bunyi yang ditenggelami disenaraikan.
 - Sebutan: `check` mendengar video siap (Whisper tempatan) dan membandingkan dengan skrip.
 
-## Versi undian
-Baris `[A] …`, `[B] …`, `[N] …` (N = tiada undi) dalam `script.txt` ialah versi bagi baris yang sama, sama panjang. `--variant` memilihnya; hanya frame baris itu berubah. `chips: { A, B, N }` = lencana.
+## Bunyi sebenar (mulai Day 29)
+- `S = Clean(H)` (v3d/sound3d.py) menggantikan `Sound(H)`. `rec('chain-1', semiton, d=saat, lo=, hi=)` = satu rakaman dari `tools/sfx_cc0`; `layer((bunyi, saat, dB), ...)` = beberapa sekali; `S.bed(...)` = latar; `hum()` = senandung wanita.
+- `S.act('bean', 'meow|ask|sad|yowl|trill|growl|hiss|purr', cue)`, `S.act('dog', 'bark|woof|growl|pant|whine', cue)`, `S.act('shambler', 'groan|roar|strain|far', cue)`.
+- Jangan tambah gema, `tail()` atau `ring()`. Jika bunyi tenggelam, pilih rakaman dengan frekuensi lain dahulu sebelum menaikkan dB.
+
+## Terowong dan watak baharu
+`deep(s, {bulb, key, hemi, nb, door})` = cahaya terowong (panggil dalam act); `lampAt(s, id, x,y,z, warna, kuasa)`; `D3` = Moss; `torn` = lelaki dengan lengan koyak; kucing `arch: 0..1` = melengkung, `arm: [kiri, kanan]` = angkat kaki depan. `scene.html` mesti memuat `dog3d.js` (salin dari day31).
 
 ## Pasukan (`.claude/agents/`)
 `cat-ketua` (Opus 5.6: cerita, koreografi, kelulusan) → `cat-animator`, `cat-sound`, `cat-qa` (Sonnet 5.6), `cat-render` (Haiku). Satu render pada satu masa.

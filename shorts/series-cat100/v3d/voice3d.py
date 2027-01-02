@@ -38,21 +38,24 @@ GAP = 0.09  # seconds of silence between lines
 
 
 def radio(x, sr):
-    """Old radio speaker: band-pass, grit and hiss."""
-    X = np.fft.rfft(np.concatenate([np.zeros(int(.25 * sr)), x, np.zeros(int(.45 * sr))])); f = np.fft.rfftfreq(len(x) + int(.25 * sr) + int(.45 * sr), 1 / sr); X *= (f > 380) * (f < 3000)
-    y = np.fft.irfft(X); y = np.tanh(y / (np.abs(y).max() + 1e-9) * 3) * .5; return (y + np.random.default_rng(3).standard_normal(len(y)) * .018).astype(np.float32)
+    """Small radio speaker: narrow band, a breath of real-sounding hiss, no grit."""
+    x = np.concatenate([np.zeros(int(.2 * sr)), x, np.zeros(int(.3 * sr))]); X = np.fft.rfft(x); f = np.fft.rfftfreq(len(x), 1 / sr); g = 1 / np.sqrt(1 + (420 / np.maximum(f, 1)) ** 6) / np.sqrt(1 + (f / 3400) ** 8)
+    y = np.fft.irfft(X * g, len(x)); y = y / (np.abs(y).max() + 1e-9) * .75; n = np.fft.irfft(np.fft.rfft(np.random.default_rng(3).standard_normal(len(x))) * g, len(x)); return (y + n * .012).astype(np.float32)
+
+
+def _lp(x, sr, fc, n=4):
+    X = np.fft.rfft(x); f = np.fft.rfftfreq(len(x), 1 / sr); return np.fft.irfft(X / np.sqrt(1 + (f / fc) ** (2 * n)), len(x))
 
 
 def ghost(x, sr):
-    """Infected whisper: the voice plus a detuned low double and a short room tail."""
-    n = len(x); lo = np.interp(np.arange(n) * .84, np.arange(n), x); lo = np.interp(np.linspace(0, n - 1, n), np.arange(n), lo); y = np.concatenate([x * 1.0 + .0 * lo, np.zeros(int(.5 * sr))])
-    r = np.random.default_rng(5); ir = r.standard_normal(int(.45 * sr)) * np.exp(-np.arange(int(.45 * sr)) / sr * 9); ir /= np.sqrt((ir ** 2).sum()); w = np.fft.irfft(np.fft.rfft(y, 2 * len(y)) * np.fft.rfft(ir, 2 * len(y)))[:len(y)]
-    y = y + .33 * w; return (y / np.abs(y).max() * .8).astype(np.float32)
+    """Infected whisper: dry and close, a little darker, with breath that follows the words. No room, no doubling."""
+    e = np.sqrt(np.maximum(0, _lp(x ** 2, sr, 18, 2))); r = np.random.default_rng(5); n = r.standard_normal(len(x)); n = _lp(n, sr, 5200) - _lp(n, sr, 1400)
+    y = _lp(x, sr, 5200, 2) + n * e * .16; return (y / np.abs(y).max() * .8).astype(np.float32)
 
 
 def mask(x, sr):
-    """Muffled by a gas mask: hollow low-pass with a tube resonance."""
-    X = np.fft.rfft(x); f = np.fft.rfftfreq(len(x), 1 / sr); X *= (f > 110) / (1 + (f / 1150) ** 4) * (1 + 2.2 * np.exp(-((f - 520) / 130) ** 2)); y = np.fft.irfft(X, len(x)); return (np.tanh(y / np.abs(y).max() * 1.6) * .75).astype(np.float32)
+    """Behind a gas mask: softened highs and a gentle chest tone, no distortion."""
+    y = .8 * _lp(x, sr, 2300, 2) + .2 * x; return (y / np.abs(y).max() * .8).astype(np.float32)
 
 
 CACHE = Path(__file__).resolve().parents[3] / ".cache/cat100/voice"
@@ -66,7 +69,7 @@ class TTS:
         f.parent.mkdir(parents=True, exist_ok=True); np.save(f, y); s.new += 1; return y, sr
 
 
-FX = {"ghost": ghost, "mask": mask, "radio": lambda x, sr: radio(x, sr)}
+FX = {"dry": lambda x, sr: x, "ghost": ghost, "mask": mask, "radio": lambda x, sr: radio(x, sr)}
 
 
 def chunk(line: str) -> list[str]:
@@ -124,7 +127,7 @@ def main() -> None:
         else:
             parts_, cur = [], (spk or a.voice, .8 if spk else sp, None)
             for tok in re.split(r"(\{[^}]*\})", spoken):
-                if tok.startswith("{"): q = tok[1:-1].split(":"); cur = (q[0], float(q[1]), q[2]) if q[0] else (a.voice, sp, None)
+                if tok.startswith("{"): q = tok[1:-1].split(":"); cur = (q[0], float(q[1]), q[2] if len(q) > 2 else 'dry') if q[0] else (a.voice, sp, None)
                 elif tok.strip():
                     y, sr = tts.create(tok.strip(), voice=cur[0], speed=cur[1], lang=a.lang)
                     if cur[2]: y = FX[cur[2]](y, sr); segs.append({"voice": cur[0], "t": round(t + sum(map(len, parts_)) / sr, 3), "d": round(len(y) / sr, 3)})
@@ -162,14 +165,14 @@ def main() -> None:
     sf.write(wav, np.concatenate(audio), sr)
     CACHE.mkdir(parents=True, exist_ok=True); np.save(CACHE / f"raw-{out.resolve().name}.npy", np.concatenate(audio).astype(np.float32))  # for align.py: word times must not depend on the mastering of other lines
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(wav),
-                    "-af", "highpass=f=75,equalizer=f=220:t=q:w=1:g=1.5,equalizer=f=3400:t=q:w=1:g=3,treble=g=2:f=8500,acompressor=threshold=-20dB:ratio=3:attack=6:release=90:makeup=4,loudnorm=I=-14:TP=-1.5", "-b:a", "192k", str(out / "voice.mp3")], check=True)
+                    "-af", "aresample=48000:resampler=soxr:precision=28,highpass=f=70,equalizer=f=190:t=q:w=1:g=1.2,equalizer=f=3000:t=q:w=1.2:g=1.2,equalizer=f=6500:t=q:w=2:g=-1.5,acompressor=threshold=-22dB:ratio=2:attack=15:release=180:makeup=2", "-c:a", "flac", str(out / "voice.flac")], check=True)
     wav.unlink()
     (out / "durations.txt").write_text(",".join(f"{d:.6f}" for d in durs))
     (out / "segs.json").write_text(json.dumps(segs))
     (out / "subs.srt").write_text("\n".join(srt))
     if a.variant: (out / "variant.txt").write_text(a.variant)
     print(f"{tts.new} new phrases;", end=" ")
-    print(f"✅ {len(lines)} lines, {t:.1f}s -> {out}/voice.mp3, subs.srt, durations.txt")
+    print(f"✅ {len(lines)} lines, {t:.1f}s -> {out}/voice.flac, subs.srt, durations.txt")
 
 
 if __name__ == "__main__":

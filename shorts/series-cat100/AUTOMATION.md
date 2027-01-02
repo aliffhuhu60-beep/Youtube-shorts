@@ -1,5 +1,12 @@
 # Daily automation — 100 Days: Cat Apocalypse
 
+> **2 JAN 2027 (arahan Aliff) - MENGATASI SEMUA NOTA UNDIAN DI BAWAH:**
+> 1. **Tiada undian lagi** mulai Day 29. Jangan baca komen untuk memilih cerita. Ketua menentukan jalan cerita (SERIES_PROMPT §7 dan benang terbuka §10). Penutup = kad teori.
+> 2. **Pasukan:** ketua `claude-opus-5-6` (cerita, skrip, koreografi, kelulusan); `cat-animator`, `cat-sound`, `cat-qa` Sonnet 5.6; `cat-render` Haiku.
+> 3. **Model kucing v2, bunyi rakaman sebenar (CC0), campuran Clean**: contoh lengkap `day29/sound.py`, `day31/shots.js`.
+> 4. **Berkelompok:** bila tugasan 18:37 ET berjalan dan tiada episod yang masih menunggu terbit, hasilkan **3 episod** sekali gus dan jadualkan satu setiap hari 00:00 ET. Satu render pada satu masa (~17 min seepisod).
+> 5. `upload.json` dengan `status: PENDING_UPLOAD` = sesi lain sedang menguruskannya: berhenti senyap.
+
 > **26 Dis 2026:** versi baharu Day 23, 24, 25 dijadualkan 27, 28, 29 Dis 00:00 ET (versi lama dipadam atas arahan Aliff). (Undian Day 25 dibatalkan 28 Dis: lihat nota di bawah.)
 
 > **29 Dis 2026: DAY 26, 27, 28 SUDAH DIUPLOAD DAN DIJADUALKAN** (30 Dis, 31 Dis, 1 Jan 00:00 ET; ID dalam `upload.json`). Tanpa undian, atas arahan Aliff: jalan cerita ditentukan sendiri. Tugasan 18:37 ET berhenti senyap sehingga Day 28 public.
